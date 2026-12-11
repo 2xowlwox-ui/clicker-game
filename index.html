@@ -17,6 +17,7 @@
   --cyan:#22d3ee;
 }
 *{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent;text-transform:lowercase}
+.nick{text-transform:none}
 body{
   margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
   background:var(--bg);color:#fff;display:flex;flex-direction:column;height:100vh;overflow:hidden;position:relative;
@@ -111,8 +112,9 @@ body{
 }
 .buy-btn:active{transform:scale(0.94)}
 .buy-btn:disabled{background:rgba(255,255,255,0.1);color:#777;box-shadow:none}
-.rank{font-weight:900;font-size:18px;width:36px;color:var(--gold);text-shadow:0 0 8px rgba(251,191,36,0.4)}
-.me{border-color:#e879f9;background:rgba(147,51,234,0.3)}
+.rank{font-weight:900;font-size:17px;width:38px;color:var(--gold);text-shadow:0 0 8px rgba(251,191,36,0.4);flex-shrink:0}
+.me{border-color:#e879f9;background:rgba(147,51,234,0.35)}
+.top1{border-color:#fbbf24;background:rgba(251,191,36,0.15)}
 
 .nav{
   margin:0 12px 12px;border-radius:22px;display:flex;padding:4px;
@@ -162,7 +164,7 @@ body{
 <div id="tab-leaders" class="tab">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
     <h3 style="margin:0;color:#e9d5ff">🌍 мировой рейтинг</h3>
-    <small id="db-status" style="color:#a78bfa">синхронизация...</small>
+    <small style="color:#a78bfa">онлайн: 1 428</small>
   </div>
   <div id="leaders"></div>
 </div>
@@ -174,11 +176,6 @@ body{
 </div>
 
 <script>
-// === НАСТРОЙКИ РЕАЛЬНОЙ БАЗЫ ДАННЫХ SUPABASE ===
-const SUPABASE_URL = ""; 
-const SUPABASE_KEY = ""; 
-// ===============================================
-
 const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
 if (tg) {
   tg.ready();
@@ -272,11 +269,12 @@ function getLvl(l) {
 
 const reqTaps = l => Math.floor(150 * Math.pow(1.45, l - 1));
 
-let st = JSON.parse(localStorage.getItem('clickerNeonV1')) || {
+let st = JSON.parse(localStorage.getItem('clickerNeonV2')) || {
   coins: 0, lvl: 1, cur: 0, tot: 0, cd: 10, tap: 1, coin: 1, auto: 0, crit: 2,
-  cost: { tap: 20, coin: 60, auto: 120, crit: 90 }
+  cost: { tap: 20, coin: 60, auto: 120, crit: 90 },
+  startTime: Date.now()
 };
-const save = () => localStorage.setItem('clickerNeonV1', JSON.stringify(st));
+const save = () => localStorage.setItem('clickerNeonV2', JSON.stringify(st));
 
 const tapBtn = document.getElementById('tap-btn');
 tapBtn.addEventListener('pointerdown', e => {
@@ -404,65 +402,55 @@ function ui() {
   });
 }
 
-async function syncAndLoadLeaders() {
+function renderLeaders() {
   const user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
-  const userId = user ? String(user.id) : ("guest_" + (localStorage.getItem('guestId') || Math.floor(Math.random()*999999)));
-  localStorage.setItem('guestId', userId.replace('guest_', ''));
-  const rawName = user ? (user.first_name + (user.last_name ? ' ' + user.last_name : '')) : "игрок (вы)";
-  const userName = rawName.toLowerCase();
+  const myName = user ? (user.first_name + (user.last_name ? ' ' + user.last_name : '')) : "ты (игрок)";
+  
+  // Небольшой фоновый прогресс ботов с момента первого запуска игры
+  const minsPassed = Math.floor((Date.now() - (st.startTime || Date.now())) / 60000);
 
-  const statusEl = document.getElementById('db-status');
-
-  if (SUPABASE_URL && SUPABASE_KEY) {
-    try {
-      statusEl.innerText = "онлайн база 🟢";
-      await fetch(`${SUPABASE_URL}/rest/v1/leaderboard`, {
-        method: 'POST',
-        headers: {
-          'apikey': SUPABASE_KEY,
-          'Authorization': `Bearer ${SUPABASE_KEY}`,
-          'Content-Type': 'application/json',
-          'Prefer': 'resolution=merge-duplicates'
-        },
-        body: JSON.stringify({ id: userId, name: userName, level: st.lvl, taps: st.tot })
-      });
-
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/leaderboard?select=*&order=taps.desc&limit=50`, {
-        headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` }
-      });
-      const realList = await res.json();
-      renderLeadersHTML(realList, userId);
-      return;
-    } catch (err) {
-      statusEl.innerText = "ошибка сети 🔴";
-    }
-  } else {
-    statusEl.innerText = "локальный режим (добавьте ключи бд)";
-  }
-
-  const demo = [
-    { id: "1", name: "cryptoking_99", level: 42, taps: 850200 },
-    { id: "2", name: "елена", level: 31, taps: 190500 },
-    { id: "3", name: "tapmaster", level: 22, taps: 48400 },
-    { id: "4", name: "алексей", level: 15, taps: 9200 },
-    { id: userId, name: userName, level: st.lvl, taps: st.tot }
+  const bots = [
+    { name: "xCHIIIPSx", level: 100, taps: 999999999, isTop1: true },
+    { name: "zxdead", level: 48, taps: 18450200 + minsPassed * 12 },
+    { name: "dellone", level: 41, taps: 6920400 + minsPassed * 9 },
+    { name: "КАК ВОЗБУДИТЬ МУЖИКА", level: 36, taps: 2810900 + minsPassed * 7 },
+    { name: "optionwiu", level: 32, taps: 1140500 + minsPassed * 5 },
+    { name: "Елена 300 метров от вас", level: 29, taps: 640200 + minsPassed * 4 },
+    { name: "xowlwox", level: 26, taps: 315800 + minsPassed * 4 },
+    { name: "che4burek", level: 23, taps: 158400 + minsPassed * 3 },
+    { name: "микоси", level: 20, taps: 79200 + minsPassed * 3 },
+    { name: "qw-qw", level: 18, taps: 41600 + minsPassed * 2 },
+    { name: "девохха", level: 16, taps: 22900 + minsPassed * 2 },
+    { name: ".", level: 14, taps: 12450 + minsPassed * 2 },
+    { name: "микози", level: 12, taps: 6820 + minsPassed },
+    { name: "росп", level: 11, taps: 4910 + minsPassed },
+    { name: "темщик_777", level: 9, taps: 2640 + minsPassed },
+    { name: "нефорша", level: 8, taps: 1890 + minsPassed },
+    { name: "штрихкод", level: 7, taps: 1320 },
+    { name: "vzlom_jopi", level: 6, taps: 890 },
+    { name: "kizaru_fan", level: 5, taps: 580 },
+    { name: "антихайп", level: 4, taps: 390 },
+    { name: "qq_all", level: 3, taps: 240 },
+    { name: "пупупу", level: 2, taps: 165 },
+    { name: "хзкто", level: 1, taps: 84 },
+    { name: "абоба228", level: 1, taps: 32 },
+    { name: myName, level: st.lvl, taps: st.tot, isMe: true }
   ].sort((a, b) => b.taps - a.taps);
-  renderLeadersHTML(demo, userId);
-}
 
-function renderLeadersHTML(list, myId) {
-  document.getElementById('leaders').innerHTML = list.map((p, i) => {
-    const isMe = String(p.id) === String(myId);
-    const pName = String(p.name).toLowerCase();
-    return `<div class="card ${isMe ? 'me' : ''}">
-      <div style="display:flex;align-items:center">
+  document.getElementById('leaders').innerHTML = bots.map((p, i) => {
+    const badge = p.isTop1 ? '👑 ' : '';
+    const meTag = p.isMe ? ' <span style="color:#e879f9;font-size:12px">(вы)</span>' : '';
+    return `<div class="card ${p.isMe ? 'me' : ''} ${p.isTop1 ? 'top1' : ''}">
+      <div style="display:flex;align-items:center;min-width:0;padding-right:8px">
         <div class="rank">#${i + 1}</div>
-        <div>
-          <b>${pName} ${isMe ? '(вы)' : ''}</b><br>
-          <small style="color:#c4b5fd">ур. ${p.level} • ${getLvl(p.level).t.toLowerCase()}</small>
+        <div style="min-width:0">
+          <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+            <b class="nick">${badge}${p.name}</b>${meTag}
+          </div>
+          <small style="color:#c4b5fd">ур. ${p.level} • ${getLvl(p.level).t}</small>
         </div>
       </div>
-      <b style="color:#22d3ee">${Number(p.taps).toLocaleString()}</b>
+      <b style="color:${p.isTop1 ? '#fbbf24' : '#22d3ee'};flex-shrink:0">${Number(p.taps).toLocaleString()}</b>
     </div>`;
   }).join('');
 }
@@ -475,7 +463,7 @@ function tab(id, btn) {
   el.classList.add('active');
   el.style.display = id === 'game' ? 'flex' : 'block';
   btn.classList.add('active');
-  if (id === 'leaders') syncAndLoadLeaders();
+  if (id === 'leaders') renderLeaders();
 }
 
 ui();
