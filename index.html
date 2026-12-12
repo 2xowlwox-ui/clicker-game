@@ -309,26 +309,22 @@ function spinWheel(isFree){
   },3300);
 }
 const tapBtn=document.getElementById('tap-btn');
-let activeEffects=0,lastTapTime=0,lastTapX=0,lastTapY=0,botScore=0,scaleTimer=null;
+let activeEffects=0,lastTapTime=0,lastTapX=0,lastTapY=0,botScore=0,scaleTimer=null,combo=0,comboTimer=null;
+
+const comboBadge=document.createElement('div');
+comboBadge.style.cssText='margin-top:10px;font-size:14px;font-weight:900;color:var(--cyan);text-shadow:0 0 10px var(--neon);min-height:20px;transition:transform .1s';
+document.getElementById('tab-game').appendChild(comboBadge);
 
 function checkAntiCheat(x,y){
   const now=Date.now();
   if(now<st.banUntil)return false;
   const dt=now-lastTapTime;
   const dist=Math.hypot(x-lastTapX,y-lastTapY);
-  if(lastTapTime>0 && dt>15 && dt<350 && dist<1.5){
-    botScore+=2;
-  }else{
-    botScore=Math.max(0,botScore-1);
-  }
+  if(lastTapTime>0 && dt>15 && dt<350 && dist<1.5){botScore+=2}
+  else{botScore=Math.max(0,botScore-1)}
   lastTapTime=now;lastTapX=x;lastTapY=y;
   if(botScore>=28){
-    botScore=0;
-    st.banUntil=now+300000;
-    vibrate('error');
-    save();
-    updateBanScreen();
-    return false;
+    botScore=0;st.banUntil=now+300000;vibrate('error');save();updateBanScreen();return false;
   }
   return true;
 }
@@ -339,82 +335,92 @@ function updateBanScreen(){
     modal.style.display='flex';
     const left=Math.ceil((st.banUntil-now)/1000);
     document.getElementById('ban-timer').innerText=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
-  }else if(modal.style.display==='flex'){
-    modal.style.display='none';
-  }
+  }else if(modal.style.display==='flex'){modal.style.display='none'}
 }
 
 tapBtn.addEventListener('pointerdown',e=>{
   if(!checkAntiCheat(e.clientX,e.clientY))return;
-  tapBtn.style.transform='scale(0.93)';
+
+  combo++;
+  clearTimeout(comboTimer);
+  comboBadge.innerText=combo>2?(st.lang==='ru'?'🔥 комбо x'+combo:'🔥 combo x'+combo):'';
+  comboBadge.style.transform='scale(1.18)';
+  setTimeout(()=>comboBadge.style.transform='scale(1)',80);
+  comboTimer=setTimeout(()=>{combo=0;comboBadge.innerText=''},1100);
+
+  const now=Date.now(),multTap=now<st.boostX2End?2:1,multCoin=now<st.boostCoinEnd?3:1;
+  const crit=Math.random()*100<st.crit;
+  const gain=(crit?st.tap*5:st.tap)*multTap;
+
+  tapBtn.style.transform=crit?'scale(0.88) rotate('+(Math.random()*8-4)+'deg)':'scale(0.92)';
+  tapBtn.style.boxShadow=crit?'0 0 65px #22d3ee, inset 0 0 35px rgba(34,211,238,0.5)':'0 0 55px var(--pink), inset 0 0 30px rgba(255,255,255,0.3)';
   clearTimeout(scaleTimer);
-  scaleTimer=setTimeout(()=>tapBtn.style.transform='scale(1)',85);
-  if(activeEffects<10){
+  scaleTimer=setTimeout(()=>{
+    tapBtn.style.transform='scale(1) rotate(0deg)';
+    tapBtn.style.boxShadow='0 0 40px var(--neon), inset 0 0 25px rgba(255,255,255,.15)';
+  },95);
+
+  if(crit){
+    vibrate('heavy');playCrunch('crit');
+    const g=document.getElementById('tab-game');
+    g.style.transform='translate('+(Math.random()*10-5)+'px,'+(Math.random()*10-5)+'px)';
+    setTimeout(()=>g.style.transform='translate(0,0)',70);
+  }else{
+    vibrate('light');playCrunch('tap');
+  }
+
+  if(activeEffects<14){
     activeEffects++;
     const rip=document.createElement('div');
     rip.className='ripple';
+    if(crit)rip.style.borderColor='#fbbf24';
     tapBtn.appendChild(rip);
     setTimeout(()=>{rip.remove();activeEffects--},550);
-    spawnSparks(e.clientX,e.clientY);
+    spawnCrumbs(e.clientX,e.clientY,crit?8:5);
   }
-  const now=Date.now();
-  const multTap=now<st.boostX2End?2:1;
-  const multCoin=now<st.boostCoinEnd?3:1;
-  const crit=Math.random()*100<st.crit;
-  const gain=(crit?st.tap*5:st.tap)*multTap;
-  if(crit){vibrate('heavy');playCrunch('crit')}else{vibrate('light');playCrunch('tap')}
+
   add(gain);
-  if(activeEffects<12){
+  if(activeEffects<16){
     float(e.clientX,e.clientY,crit?i18n[st.lang].crit_pop+' +'+gain:'+'+gain,crit?'#22d3ee':'#fff');
   }
+
   if(--st.cd<=0){
-    const cGain=st.coin*multCoin;
-    st.coins+=cGain;
-    st.cd=10;
-    vibrate('success');
-    playCrunch('coin');
+    const cGain=st.coin*multCoin;st.coins+=cGain;st.cd=10;
+    vibrate('success');playCrunch('coin');
     float(e.clientX,e.clientY-35,'+'+cGain+' 🪙','#fbbf24');
   }
-  ui();
-  save();
+  ui();save();
 });
 
-function spawnSparks(x,y){
-  const colors=['#e879f9','#22d3ee','#fbbf24','#a855f7'];
-  for(let i=0;i<4;i++){
-    const s=document.createElement('div');
-    s.className='spark';
-    s.style.left=x+'px';
-    s.style.top=y+'px';
-    s.style.background=colors[i];
-    const a=(Math.PI*2*i)/4+Math.random();
-    const d=35+Math.random()*35;
-    s.style.setProperty('--dx',Math.cos(a)*d+'px');
-    s.style.setProperty('--dy',Math.sin(a)*d+'px');
-    document.body.appendChild(s);
-    setTimeout(()=>s.remove(),550);
+function spawnCrumbs(x,y,count){
+  const colors=['#fde047','#f59e0b','#fbbf24','#e879f9','#22d3ee'];
+  for(let i=0;i<count;i++){
+    const c=document.createElement('div');
+    const isChip=i<count-2;
+    const size=isChip?(7+Math.random()*6):5;
+    c.style.cssText='position:fixed;left:'+x+'px;top:'+y+'px;width:'+size+'px;height:'+size+'px;pointer-events:none;z-index:25;background:'+colors[i%colors.length]+';'+(isChip?'clip-path:polygon(50% 0%,0% 100%,100% 100%);':'border-radius:50%;box-shadow:0 0 6px currentColor;');
+    document.body.appendChild(c);
+    const angle=(Math.PI*2*i)/count+(Math.random()-0.5)*0.6;
+    const dist=55+Math.random()*65;
+    const dx=Math.cos(angle)*dist;
+    const dy=Math.sin(angle)*dist+25;
+    const rot=(Math.random()*540-270);
+    c.animate([
+      {transform:'translate3d(0,0,0) rotate(0deg) scale(1)',opacity:1},
+      {transform:'translate3d('+dx+'px,'+dy+'px,0) rotate('+rot+'deg) scale(0.3)',opacity:0}
+    ],{duration:480+Math.random()*180,easing:'cubic-bezier(.15,.85,.35,1)'}).onfinish=()=>c.remove();
   }
 }
 
 function add(n){
-  st.tot+=n;
-  st.cur+=n;
-  let r=reqTaps(st.lvl);
-  while(st.cur>=r && st.lvl<100){
-    st.cur-=r;
-    st.lvl++;
-    r=reqTaps(st.lvl);
-    vibrate('warning');
-  }
+  st.tot+=n;st.cur+=n;let r=reqTaps(st.lvl);
+  while(st.cur>=r && st.lvl<100){st.cur-=r;st.lvl++;r=reqTaps(st.lvl);vibrate('warning')}
 }
 
 setInterval(()=>{
   const multTap=Date.now()<st.boostX2End?2:1;
   if(st.auto>0){add(st.auto*2*multTap);save()}
-  updateBanScreen();
-  updateTimers();
-  checkAchDot();
-  ui();
+  updateBanScreen();updateTimers();checkAchDot();ui();
 },1000);
 function buy(k){
   if(st.coins>=st.cost[k]){
@@ -425,7 +431,6 @@ function buy(k){
     if(k==='crit'){st.crit+=2;st.cost.crit=Math.floor(st.cost.crit*1.45)}
     vibrate('medium');playCrunch('coin');ui();save();
   }
-}
 function checkAchDot(){
   const hasReady=achievementsList.some(a=>!st.claimedAch.includes(a.id)&&a.check(st));
   const btn=document.getElementById('nav-ach-btn'),baseText=i18n[st.lang].nav_ach;
@@ -505,12 +510,12 @@ function renderLeaders(){
   const m=Math.floor((Date.now()-(st.startTime||Date.now()))/60000);
   const bots=[
     {name:"xCHIIIPSx",level:100,taps:999999999,isTop1:true},{name:"zxdead",level:48,taps:18450200+m*12},
-    {name:"dellone",level:41,taps:6920400+m*9},{name:"КАК ВОЗБУДИТЬ МУЖИКА",level:36,taps:2810900+m*7},
+    {name:"Елена Дилдо",level:41,taps:6920400+m*9},{name:"КАК ВОЗБУДИТЬ МУЖИКА",level:36,taps:2810900+m*7},
     {name:"optionwiu",level:32,taps:1140500+m*5},{name:"Елена 300 метров от вас",level:29,taps:640200+m*4},
     {name:"xowlwox",level:26,taps:315800+m*4},{name:"che4burek",level:23,taps:158400+m*3},
-    {name:"микоси",level:20,taps:79200+m*3},{name:"qw-qw",level:18,taps:41600+m*2},
-    {name:"девохха",level:16,taps:22900+m*2},{name:".",level:14,taps:12450+m*2},
-    {name:"микози",level:12,taps:6820+m},{name:"росп",level:11,taps:4910+m},
+    {name:"денис 032",level:20,taps:79200+m*3},{name:"qw-qw",level:18,taps:41600+m*2},
+    {name:"ххх",level:16,taps:22900+m*2},{name:".",level:14,taps:12450+m*2},
+    {name:"перски твоей мамы",level:12,taps:6820+m},{name:"росп",level:11,taps:4910+m},
     {name:"темщик_777",level:9,taps:2640+m},{name:"нефорша",level:8,taps:1890+m},
     {name:"штрихкод",level:7,taps:1320},{name:"vzlom_jopi",level:6,taps:890},
     {name:"kizaru_fan",level:5,taps:580},{name:"антихайп",level:4,taps:390},
