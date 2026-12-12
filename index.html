@@ -306,8 +306,8 @@ body{margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',
 <div id="tab-leaders" class="tab"><h3 style="margin:5px 0 12px" data-i18n="top_title">🌍 мировой топ-50</h3><div id="leaders"></div></div>
 
 <div id="tab-settings" class="tab">
+  
   <h3 style="margin:5px 0 12px" data-i18n="set_title">⚙️ настройки</h3>
-
   <button class="card sec-btn" onclick="toggleSetSec('sec-audio')">
     <span data-i18n="sec_audio_btn">🎵 музыка и звуки</span>
     <span id="arr-sec-audio">▼</span>
@@ -356,6 +356,35 @@ body{margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',
       </div>
     </div>
   </div>
+  <div class="card" style="flex-direction:column;align-items:stretch">
+    <b data-i18n="lang_label">🌐 язык игры</b>
+    <div class="theme-grid">
+      <button class="theme-opt" id="lang-ru" onclick="setLang('ru')">🇷🇺 русский</button>
+      <button class="theme-opt" id="lang-en" onclick="setLang('en')">🇬🇧 english</button>
+    </div>
+  </div>
+  <div class="card" style="flex-direction:column;align-items:stretch">
+    <b data-i18n="promo_label">🎟️ секретный промокод</b>
+    <div class="promo-row">
+      <input type="text" id="promo-in" class="promo-input keep-case" placeholder="введите код...">
+      <button class="buy-btn" onclick="applyPromo()" data-i18n="promo_btn">ввод</button>
+    </div>
+    <div id="promo-msg" class="promo-msg"></div>
+  </div>
+  <div class="card">
+    <div><small style="opacity:.8" data-i18n="my_id_lbl">твой игровой ID</small><br><b id="my-player-id" class="keep-case" style="color:var(--cyan)">CHIPS-000000</b></div>
+    <button class="buy-btn" onclick="copyPlayerId()" data-i18n="copy_btn">копия</button>
+  </div>
+</div>
+
+<div class="nav liquid">
+  <button class="nav-btn active" onclick="tab('game',this)" data-i18n="nav_tap">🥔 тап</button>
+  <button class="nav-btn" onclick="tab('shop',this)" data-i18n="nav_shop">🛒 шоп</button>
+  <button class="nav-btn" onclick="tab('boosts',this)" data-i18n="nav_boost">⚡ буст</button>
+  <button class="nav-btn" id="nav-ach-btn" onclick="tab('ach',this)" data-i18n="nav_ach">🏅 ачивки</button>
+  <button class="nav-btn" onclick="tab('leaders',this)" data-i18n="nav_top">🏆 топ</button>
+  <button class="nav-btn" onclick="tab('settings',this)" data-i18n="nav_set">⚙️ опции</button>
+</div>
 <script>
 function vibrate(style){
   try{
@@ -505,8 +534,7 @@ const nounRu=["чипс","хруст","правитель","владыка","м�
 const baseTitlesEn=["homeless","drunkard","vagrant","beggar","street watcher","janitor","loader","handyman","courier","promoter","car washer","barista","seller","cashier","waiter","intern","office clerk","operator","dispatcher","secretary","specialist","analyst","marketer","manager","senior manager","head of dept","deputy director","branch director","entrepreneur","stall owner","bakery owner","restaurateur","businessman","investor","trader","shareholder","banker","financier","millionaire","multimillionaire","tycoon","oligarch","media mogul","oil king","advisor","deputy","senator","governor","minister","prime minister","vice president","president","chancellor","supreme leader","alliance head","continent ruler","earth lord","emperor","caesar","pharaoh","sultan","shah","shogun","khan","khagan","monarch","suzerain","archon","regent","patriarch","high priest","oracle","magister","archmage","secret keeper","elemental lord","thunderer","titan","colossus","demigod","celestial","guardian angel","seraph","archangel","deity","supreme deity","sky lord","star master","space wanderer","star lord","galaxy captain","fleet admiral","universe commander","world conqueror","galaxy ruler","time keeper","chronos lord","reality architect","world creator","universe maker"];
 const adjEn=["great","legendary","immortal","cosmic","invincible","almighty","absolute","divine","mythic","supernatural","galactic","astral","eternal","unbreakable","titanic","celestial","royal","imperial","supreme","true"];
 const nounEn=["chips","crunch","ruler","overlord","tycoon","titan","emperor","oracle","creator","absolute"];
-const adjEn=["great","legendary","immortal","cosmic","invincible","almighty","absolute","divine","mythic","supernatural","galactic","astral","eternal","unbreakable","titanic","celestial","royal","imperial","supreme","true"];
-const nounEn=["chip","crunch","ruler","overlord","tycoon","titan","emperor","oracle","creator","absolute"];
+
 
 function getUniqueTitle(l,lang){
   const isRu=lang==='ru',base=isRu?baseTitlesRu:baseTitlesEn;
