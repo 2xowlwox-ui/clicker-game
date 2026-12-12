@@ -697,23 +697,26 @@ function checkAdmPass(){
 }
 function closeAdm(){document.getElementById('adm-modal').style.display='none'}
 function admAct(act){
-  const tid=document.getElementById('adm-target-id').value.trim().toUpperCase()||st.playerId;
-  const num=Math.max(1,parseInt(document.getElementById('adm-val').value)||1000);
-  const log=document.getElementById('adm-log');
-  if(tid===st.playerId){
-    if(act==='coins'){st.coins+=num;log.innerText='выдано +'+num+' 🪙 игроку '+tid}
-    if(act==='gems'){addGems(num);log.innerText='выдано +'+num+' 💎 игроку '+tid}
-    if(act==='lvl'){st.lvl=Math.min(200,st.lvl+num);st.cur=0;log.innerText='повышен уровень до '+st.lvl+' ('+tid+')'}
-    if(act==='skins'){st.skins=skinsCatalog.map(s=>s.id);log.innerText='открыты все скины для '+tid}
-    if(act==='ban10'){st.banUntil=Date.now()+600000;updateBanScreen();log.innerText='бан на 10 мин для '+tid}
-    if(act==='banperm'){st.banUntil=Date.now()+315360000000;updateBanScreen();log.innerText='вечный бан для '+tid}
-    if(act==='unban'){st.banUntil=0;updateBanScreen();log.innerText='игрок '+tid+' разблокирован'}
-    if(act==='resetcd'){st.feverCdEnd=0;st.lastFreeSpin=0;updateFeverUI();updateTimers();log.innerText='таймеры сброшены для '+tid}
-    ui();renderShopSkins();checkAchDot();save();
-  }else{
-    log.innerText='команда ['+act+'] отправлена для ID '+tid;
-  }
+  const tid = document.getElementById('adm-target-id').value.trim().toUpperCase() || st.playerId;
+  const num = Math.max(0, parseInt(document.getElementById('adm-val').value) || 0);
+  const sk = document.getElementById('adm-skin-sel').value;
+  const log = document.getElementById('adm-log');
+  if(tid === st.playerId){
+    if(act === 'setcoins') st.coins = num;
+    if(act === 'addcoins') st.coins += num;
+    if(act === 'setgems'){ st.gems = num; st.totGems = Math.max(st.totGems, num); }
+    if(act === 'addgems') addGems(num);
+    if(act === 'setlvl'){ st.lvl = Math.min(200, Math.max(1, num)); st.cur = 0; }
+    if(act === 'addlvl'){ st.lvl = Math.min(200, st.lvl + num); st.cur = 0; }
+    if(act === 'giveskin') st.skins = sk === 'all' ? skinsCatalog.map(s => s.id) : [...new Set([...st.skins, sk])];
+    if(act === 'banmin'){ st.banUntil = Date.now() + num * 60000; updateBanScreen(); }
+    if(act === 'unban'){ st.banUntil = 0; updateBanScreen(); }
+    if(act === 'resetcd'){ st.feverCdEnd = 0; st.lastFreeSpin = 0; updateFeverUI(); updateTimers(); }
+    log.innerText = 'готово: ' + act + ' (' + num + ')';
+    ui(); renderShopSkins(); checkAchDot(); save();
+  } else log.innerText = 'отправлено для ' + tid;
   vibrate('success');
+}
 }
 let svgUid=0;
 function drawProChip(l,skinId){
@@ -1305,6 +1308,53 @@ document.querySelectorAll('[id^="fx-"]').forEach(el=>el.classList.remove('active
 const actFx=document.getElementById('fx-'+(st.fxType||'snow'));if(actFx)actFx.classList.add('active');
 
 initSafeGrid();renderShopSkins();setTheme(st.theme);setLang(st.lang);applySnow();applyMusic();updateBanScreen();updateTimers();checkAchDot();ui();runLoader();
+function buildAdmUI(){
+  const box = document.querySelector('#adm-modal .modal-card');
+  if(!box || box.dataset.ready) return;
+  box.dataset.ready = '1';
+  const sel = document.createElement('select');
+  sel.id = 'adm-skin'; sel.className = 'adm-input';
+  [['all','все скины'],['cheese','двойной сыр'],['chili','острый чили'],['ny2027','новый год 2027'],['cyber','кибер-хром'],['goldbar','золотой слиток']].forEach(([v,t])=>{
+    const o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o);
+  });
+  const grid = box.querySelector('.adm-grid');
+  box.insertBefore(sel, grid);
+  grid.innerHTML = '';
+  [['setcoins','🪙 задать монеты'],['addcoins','+ 🪙 монеты'],['setgems','💎 задать гемы'],['addgems','+ 💎 гемы'],['setlvl','⬆ задать ур.'],['addlvl','+ ⬆ уровни'],['skin','🧥 выдать скин'],['ban','🚫 бан (мин)'],['unban','✅ разбан'],['cd','🔥 сброс кд']].forEach(([act,lbl])=>{
+    const b = document.createElement('button'); b.className = 'buy-btn'; b.textContent = lbl;
+    b.onclick = () => admAct(act); grid.appendChild(b);
+  });
+}
+
+function checkAdmPass(){
+  if(document.getElementById('adm-pass-in').value.trim() !== 'CGAP25'){
+    document.getElementById('adm-pass-err').innerText = 'неверный пароль!'; return;
+  }
+  closeAdmPass(); buildAdmUI();
+  document.getElementById('adm-target-id').value = st.playerId;
+  document.getElementById('adm-modal').style.display = 'flex';
+}
+
+function admAct(act){
+  const tid = document.getElementById('adm-target-id').value.trim().toUpperCase() || st.playerId;
+  const n = Math.max(0, parseInt(document.getElementById('adm-val').value) || 0);
+  const sk = document.getElementById('adm-skin').value;
+  if(tid === st.playerId){
+    if(act === 'setcoins') st.coins = n;
+    if(act === 'addcoins') st.coins += n;
+    if(act === 'setgems'){ st.gems = n; st.totGems = Math.max(st.totGems, n); }
+    if(act === 'addgems') addGems(n);
+    if(act === 'setlvl'){ st.lvl = Math.min(200, Math.max(1, n)); st.cur = 0; }
+    if(act === 'addlvl'){ st.lvl = Math.min(200, st.lvl + n); st.cur = 0; }
+    if(act === 'skin') st.skins = sk === 'all' ? skinsCatalog.map(s=>s.id) : [...new Set([...st.skins, sk])];
+    if(act === 'ban'){ st.banUntil = Date.now() + n * 60000; updateBanScreen(); }
+    if(act === 'unban'){ st.banUntil = 0; updateBanScreen(); }
+    if(act === 'cd'){ st.feverCdEnd = 0; st.lastFreeSpin = 0; updateFeverUI(); updateTimers(); }
+    ui(); renderShopSkins(); checkAchDot(); save();
+  }
+  document.getElementById('adm-log').innerText = 'выполнено: ' + act + ' (' + n + ')';
+}
+
 </script>
 </body>
 </html>
