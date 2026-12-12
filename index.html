@@ -8,60 +8,68 @@
 (function(){var s=document.createElement('script');s.src='https://telegram.org'+'/js/telegram-web-app.js';s.onload=function(){if(window.Telegram&&window.Telegram.WebApp){window.Telegram.WebApp.ready();window.Telegram.WebApp.expand()}};document.head.appendChild(s)})();
 </script>
 <style>
-:root{--bg:#090514;--glass:rgba(30,18,56,0.48);--glass-border:rgba(192,132,252,0.28);--neon:#a855f7;--pink:#ec4899;--gold:#fbbf24;--cyan:#22d3ee;--orb1:#7e22ce;--orb2:#db2777;--orb3:#4f46e5}
+:root{--bg:#070410;--glass:rgba(255,255,255,0.07);--glass-hi:rgba(255,255,255,0.14);--border:rgba(255,255,255,0.22);--neon:#a855f7;--pink:#ec4899;--gold:#fbbf24;--cyan:#22d3ee;--orb1:#7e22ce;--orb2:#db2777;--orb3:#2563eb}
 *{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent;text-transform:lowercase}
 .nick,.keep-case{text-transform:none}
 body{margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:#fff;display:flex;flex-direction:column;height:100vh;overflow:hidden;position:relative;transition:background .4s}
-.orb{position:absolute;border-radius:50%;filter:blur(75px);z-index:0;pointer-events:none;opacity:.65;animation:drift 12s infinite alternate ease-in-out;transition:background .4s}
-.orb-1{width:260px;height:260px;background:var(--orb1);top:-50px;left:-60px}
-.orb-2{width:240px;height:240px;background:var(--orb2);bottom:60px;right:-60px;animation-delay:-4s}
-.orb-3{width:180px;height:180px;background:var(--orb3);top:40%;left:25%;animation-delay:-8s}
-@keyframes drift{0%{transform:translate(0,0) scale(1)}100%{transform:translate(25px,35px) scale(1.15)}}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);z-index:0;pointer-events:none;opacity:.7;animation:drift 11s infinite alternate ease-in-out;transition:background .4s}
+.orb-1{width:270px;height:270px;background:var(--orb1);top:-60px;left:-60px}
+.orb-2{width:250px;height:250px;background:var(--orb2);bottom:50px;right:-60px;animation-delay:-4s}
+.orb-3{width:200px;height:200px;background:var(--orb3);top:38%;left:22%;animation-delay:-7s}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}100%{transform:translate(28px,38px) scale(1.18)}}
 #snow-canvas{position:fixed;inset:0;pointer-events:none;z-index:1;display:none}
-.glass-panel{background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--glass-border);box-shadow:0 8px 32px rgba(0,0,0,.4),inset 0 1px 1px rgba(255,255,255,.2);z-index:2}
-.header{margin:10px 12px 0;padding:12px 16px;border-radius:20px;display:flex;justify-content:space-between;align-items:center}
-.coins{font-size:21px;font-weight:800;color:var(--gold);text-shadow:0 0 12px rgba(251,191,36,.5)}
-.taps-info{font-size:12px;color:#e9d5ff;margin-top:2px;opacity:.85}
-.level-badge{background:linear-gradient(135deg,var(--neon),var(--pink));padding:6px 14px;border-radius:16px;font-weight:800;font-size:14px;box-shadow:0 0 15px var(--neon),inset 0 1px 1px rgba(255,255,255,.4)}
-.progress-box{margin:10px 12px 0;padding:12px 16px;border-radius:20px}
+.liquid{background:linear-gradient(145deg,var(--glass-hi),var(--glass));backdrop-filter:blur(26px) saturate(180%);-webkit-backdrop-filter:blur(26px) saturate(180%);border:1px solid var(--border);box-shadow:0 12px 36px rgba(0,0,0,.45),inset 0 1.5px 1px rgba(255,255,255,.38),inset 0 -1px 2px rgba(255,255,255,.08);z-index:2}
+#loader{position:fixed;inset:0;z-index:100;background:radial-gradient(circle at 50% 30%,#1e103c,#070410);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px;transition:opacity .5s}
+.load-card{width:100%;max-width:300px;padding:28px 22px;border-radius:30px;text-align:center}
+.load-bar-bg{width:100%;height:14px;background:rgba(0,0,0,.45);border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.2);margin-top:16px;padding:2px}
+.load-bar-fill{height:100%;width:0%;border-radius:10px;background:linear-gradient(90deg,var(--cyan),var(--neon),var(--pink));box-shadow:0 0 14px var(--cyan);transition:width .1s linear}
+.header{margin:10px 12px 0;padding:12px 16px;border-radius:24px;display:flex;justify-content:space-between;align-items:center}
+.coins{font-size:21px;font-weight:800;color:var(--gold);text-shadow:0 0 14px rgba(251,191,36,.55)}
+.taps-info{font-size:12px;color:#f3e8ff;margin-top:2px;opacity:.9}
+.level-badge{background:linear-gradient(135deg,var(--neon),var(--pink));padding:7px 14px;border-radius:18px;font-weight:800;font-size:14px;box-shadow:0 4px 16px rgba(0,0,0,.35),inset 0 1.5px 1px rgba(255,255,255,.5)}
+.progress-box{margin:10px 12px 0;padding:12px 16px;border-radius:24px}
 .title-display{text-align:center;font-size:18px;font-weight:800;margin-bottom:8px;background:linear-gradient(90deg,#fff,var(--cyan),#fff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.bar-bg{width:100%;height:12px;background:rgba(10,5,25,.7);border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.1)}
-.bar-fill{height:100%;width:0%;transition:width .2s cubic-bezier(.4,0,.2,1);background:linear-gradient(90deg,var(--neon),var(--pink),var(--cyan));box-shadow:0 0 12px var(--pink)}
-.progress-txt{text-align:center;font-size:11px;color:#e9d5ff;margin-top:5px;font-weight:600;opacity:.85}
+.bar-bg{width:100%;height:12px;background:rgba(0,0,0,.45);border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.18)}
+.bar-fill{height:100%;width:0%;transition:width .2s cubic-bezier(.4,0,.2,1);background:linear-gradient(90deg,var(--neon),var(--pink),var(--cyan));box-shadow:0 0 14px var(--pink)}
+.progress-txt{text-align:center;font-size:11px;color:#f3e8ff;margin-top:5px;font-weight:600;opacity:.9}
 .active-boosts{display:flex;gap:8px;justify-content:center;margin-top:8px;min-height:24px;z-index:2}
-.boost-pill{font-size:11px;font-weight:800;padding:4px 10px;border-radius:12px;background:rgba(255,255,255,.12);border:1px solid var(--cyan);color:var(--cyan);box-shadow:0 0 10px rgba(34,211,238,.3)}
+.boost-pill{font-size:11px;font-weight:800;padding:4px 12px;border-radius:14px;background:rgba(255,255,255,.14);backdrop-filter:blur(12px);border:1px solid var(--cyan);color:var(--cyan);box-shadow:0 0 12px rgba(34,211,238,.35)}
 .game-area{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;position:relative;z-index:2}
-.char-btn{width:230px;height:230px;border-radius:50%;position:relative;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.18),rgba(15,10,35,.85));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:3px solid var(--glass-border);display:flex;justify-content:center;align-items:center;cursor:pointer;box-shadow:0 0 40px var(--neon),inset 0 0 25px rgba(255,255,255,.15);transition:transform .06s ease-out,box-shadow .08s;touch-action:manipulation;will-change:transform}
-.char-btn svg{width:195px;height:195px;pointer-events:none;filter:drop-shadow(0 8px 14px rgba(0,0,0,.65))}
-.ripple{position:absolute;border-radius:50%;border:2px solid var(--cyan);pointer-events:none;animation:rippleAnim .55s ease-out forwards;will-change:transform,opacity}
-@keyframes rippleAnim{0%{transform:scale(1);opacity:.85}100%{transform:scale(1.5);opacity:0}}
-.hint{margin-top:16px;font-size:12px;color:#fff;padding:6px 14px;border-radius:14px;background:var(--glass);border:1px solid var(--glass-border)}
-.float-txt{position:absolute;font-weight:900;font-size:24px;pointer-events:none;animation:up .75s cubic-bezier(.16,1,.3,1) forwards;z-index:20;text-shadow:0 0 10px var(--neon),0 2px 4px #000;will-change:transform,opacity}
+.char-btn{width:232px;height:232px;border-radius:50%;position:relative;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.28),rgba(255,255,255,.04) 60%,rgba(10,5,25,.65));backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:2px solid rgba(255,255,255,.35);display:flex;justify-content:center;align-items:center;cursor:pointer;box-shadow:0 16px 45px rgba(0,0,0,.5),0 0 40px var(--neon),inset 0 2px 4px rgba(255,255,255,.55),inset 0 -4px 12px rgba(0,0,0,.4);transition:transform .06s ease-out,box-shadow .08s;touch-action:manipulation;will-change:transform}
+.char-btn svg{width:195px;height:195px;pointer-events:none;filter:drop-shadow(0 10px 16px rgba(0,0,0,.6))}
+.ripple{position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.7);pointer-events:none;animation:rippleAnim .55s ease-out forwards;will-change:transform,opacity}
+@keyframes rippleAnim{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.52);opacity:0}}
+.hint{margin-top:16px;font-size:12px;color:#fff;padding:7px 16px;border-radius:16px}
+.float-txt{position:absolute;font-weight:900;font-size:24px;pointer-events:none;animation:up .75s cubic-bezier(.16,1,.3,1) forwards;z-index:20;text-shadow:0 0 12px var(--neon),0 2px 4px #000;will-change:transform,opacity}
 @keyframes up{0%{opacity:1;transform:translate3d(0,0,0) scale(.85)}40%{transform:translate3d(0,-35px,0) scale(1.1)}100%{opacity:0;transform:translate3d(0,-90px,0) scale(1)}}
 .tab{display:none;flex:1;overflow-y:auto;padding:12px;z-index:2}
 .tab.active{display:block}
-.card{background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--glass-border);padding:14px;border-radius:18px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 20px rgba(0,0,0,.3),inset 0 1px 1px rgba(255,255,255,.15)}
-.buy-btn{background:linear-gradient(135deg,var(--neon),var(--pink));color:#fff;border:none;padding:10px 14px;border-radius:12px;font-weight:800;cursor:pointer;font-size:13px;box-shadow:0 4px 15px rgba(0,0,0,.4),inset 0 1px 1px rgba(255,255,255,.4);transition:transform .1s;flex-shrink:0}
+.card{background:linear-gradient(145deg,var(--glass-hi),var(--glass));backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);border:1px solid var(--border);padding:14px;border-radius:22px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.35),inset 0 1px 1px rgba(255,255,255,.32)}
+.buy-btn{background:linear-gradient(135deg,var(--neon),var(--pink));color:#fff;border:1px solid rgba(255,255,255,.35);padding:10px 14px;border-radius:14px;font-weight:800;cursor:pointer;font-size:13px;box-shadow:0 4px 15px rgba(0,0,0,.35),inset 0 1.5px 1px rgba(255,255,255,.45);transition:transform .1s;flex-shrink:0}
 .buy-btn:active{transform:scale(.94)}
-.buy-btn:disabled{background:rgba(255,255,255,.1);color:#777;box-shadow:none}
+.buy-btn:disabled{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.1);color:#888;box-shadow:none}
 .rank{font-weight:900;font-size:16px;width:36px;color:var(--gold);flex-shrink:0}
-.me{border-color:var(--cyan);background:rgba(255,255,255,.15)}
-.top1{border-color:#fbbf24;background:rgba(251,191,36,.15)}
+.me{border-color:var(--cyan);box-shadow:0 0 20px rgba(34,211,238,.25),inset 0 1px 1px rgba(255,255,255,.4)}
+.top1{border-color:#fbbf24;box-shadow:0 0 20px rgba(251,191,36,.25),inset 0 1px 1px rgba(255,255,255,.4)}
 .theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.theme-opt{padding:10px;border-radius:12px;border:1px solid var(--glass-border);background:rgba(0,0,0,.3);color:#fff;font-weight:700;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:8px}
-.theme-opt.active{border-color:#fff;background:rgba(255,255,255,.15)}
+.theme-opt{padding:10px;border-radius:14px;border:1px solid var(--border);background:rgba(255,255,255,.06);color:#fff;font-weight:700;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:8px}
+.theme-opt.active{border-color:#fff;background:rgba(255,255,255,.18);box-shadow:inset 0 1px 1px rgba(255,255,255,.4)}
 .dot{width:14px;height:14px;border-radius:50%;display:inline-block}
 .promo-row{display:flex;gap:8px;margin-top:8px;width:100%}
-.promo-input{flex:1;background:rgba(0,0,0,.4);border:1px solid var(--glass-border);border-radius:12px;padding:10px 12px;color:#fff;font-weight:700;font-size:14px;outline:none}
+.promo-input{flex:1;background:rgba(0,0,0,.35);border:1px solid var(--border);border-radius:14px;padding:10px 12px;color:#fff;font-weight:700;font-size:14px;outline:none}
 .promo-msg{font-size:12px;margin-top:6px;font-weight:700}
-.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.82);backdrop-filter:blur(10px);display:none;justify-content:center;align-items:center;z-index:50;padding:20px}
-.modal-card{width:100%;max-width:320px;padding:22px;border-radius:24px;text-align:center;background:var(--glass);border:1px solid var(--cyan);box-shadow:0 0 40px var(--neon)}
+.modal-bg{position:fixed;inset:0;background:rgba(4,2,12,.78);backdrop-filter:blur(14px);display:none;justify-content:center;align-items:center;z-index:50;padding:20px}
+.modal-card{width:100%;max-width:320px;padding:24px;border-radius:28px;text-align:center}
 .wheel-box{position:relative;width:196px;height:196px;margin:10px auto}
-.wheel-svg{width:100%;height:100%;border-radius:50%;border:4px solid var(--gold);box-shadow:0 0 22px var(--neon);transition:transform 3.2s cubic-bezier(.15,.85,.25,1);will-change:transform}
-.wheel-pointer{position:absolute;top:-10px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-top:20px solid #fff;z-index:5;filter:drop-shadow(0 2px 4px #000)}
-.nav{margin:0 8px 10px;border-radius:22px;display:flex;padding:4px;gap:2px}
-.nav-btn{flex:1;padding:10px 1px;text-align:center;background:none;border:none;color:rgba(255,255,255,.6);font-size:10px;font-weight:700;cursor:pointer;border-radius:18px;transition:all .2s}
-.nav-btn.active{color:#fff;background:linear-gradient(135deg,var(--neon),var(--pink));box-shadow:inset 0 1px 1px rgba(255,255,255,.3)}
+.wheel-svg{width:100%;height:100%;border-radius:50%;border:3px solid rgba(255,255,255,.45);box-shadow:0 8px 28px rgba(0,0,0,.5),0 0 22px var(--neon);transition:transform 3.2s cubic-bezier(.15,.85,.25,1);will-change:transform}
+.wheel-pointer{position:absolute;top:-10px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-top:20px solid #fff;z-index:5;filter:drop-shadow(0 2px 6px #000)}
+.safe-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;margin:10px 0}
+.safe-box{aspect-ratio:1;border-radius:16px;background:linear-gradient(145deg,rgba(255,255,255,.18),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.28);display:flex;justify-content:center;align-items:center;font-size:22px;font-weight:900;cursor:pointer;box-shadow:inset 0 1px 1px rgba(255,255,255,.4);transition:transform .12s}
+.safe-box:active{transform:scale(.92)}
+.safe-box.opened{background:rgba(0,0,0,.35);border-color:var(--gold);cursor:default}
+.nav{margin:0 8px 10px;border-radius:26px;display:flex;padding:5px;gap:2px}
+.nav-btn{flex:1;padding:10px 1px;text-align:center;background:none;border:none;color:rgba(255,255,255,.65);font-size:10px;font-weight:700;cursor:pointer;border-radius:20px;transition:all .2s}
+.nav-btn.active{color:#fff;background:linear-gradient(135deg,var(--neon),var(--pink));box-shadow:0 4px 12px rgba(0,0,0,.3),inset 0 1px 1px rgba(255,255,255,.45)}
 .dot-badge{display:inline-block;width:7px;height:7px;background:#fbbf24;border-radius:50%;margin-left:2px;vertical-align:top}
 </style>
 </head>
@@ -69,45 +77,60 @@ body{margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',
 <div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div>
 <canvas id="snow-canvas"></canvas>
 
+<div id="loader">
+  <div class="load-card liquid">
+    <div style="font-size:52px;margin-bottom:10px;filter:drop-shadow(0 0 18px var(--gold))">🥔👑</div>
+    <div style="font-size:20px;font-weight:900;background:linear-gradient(90deg,#fff,var(--cyan),#fff);-webkit-background-clip:text;-webkit-text-fill-color:transparent">путь чипса к власти</div>
+    <div id="load-status" style="font-size:12px;opacity:.8;margin-top:6px">загрузка жидкого стекла...</div>
+    <div class="load-bar-bg"><div class="load-bar-fill" id="load-fill"></div></div>
+    <div id="load-pct" style="font-size:12px;font-weight:800;color:var(--cyan);margin-top:8px">0%</div>
+  </div>
+</div>
+
 <div class="modal-bg" id="ban-modal">
-  <div class="modal-card" style="border-color:#f43f5e">
+  <div class="modal-card liquid" style="border-color:#f43f5e">
     <div style="font-size:44px;margin-bottom:8px">🤖🚫</div>
     <h3 style="margin:0 0 8px;color:#fda4af" data-i18n="ban_title">обнаружен автокликер!</h3>
-    <p style="font-size:13px;opacity:.9;margin:0 0 14px" data-i18n="ban_desc">слишком ровные робо-клики. тапы заблокированы на 5 минут:</p>
+    <p style="font-size:13px;opacity:.9;margin:0 0 14px" data-i18n="ban_desc">зафиксированы робо-интервалы. тапы заблокированы на 5 минут:</p>
     <div style="font-size:28px;font-weight:900;color:#fbbf24" id="ban-timer">05:00</div>
   </div>
 </div>
 
 <div class="modal-bg" id="offline-modal">
-  <div class="modal-card">
+  <div class="modal-card liquid">
     <div style="font-size:42px;margin-bottom:8px">💤🥔</div>
-    <h3 style="margin:0 0 8px" data-i18n="off_title">пока тебя не было</h3>
-    <p style="font-size:13px;opacity:.85;margin:0 0 14px" data-i18n="off_desc">чипс работал на автокликере и натапал:</p>
-    <div style="font-size:24px;font-weight:900;color:var(--cyan);margin-bottom:18px">+<span id="off-amount">0</span> <span data-i18n="taps">тапов</span></div>
+    <h3 style="margin:0 0 6px" data-i18n="off_title">пока тебя не было</h3>
+    <div style="font-size:12px;color:var(--cyan);font-weight:800;margin-bottom:12px"><span data-i18n="off_time_lbl">прошло времени</span>: <span id="off-time">0м</span></div>
+    <div style="background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.15);border-radius:18px;padding:12px;margin-bottom:16px">
+      <div style="font-size:12px;opacity:.8;margin-bottom:4px" data-i18n="off_desc">чипс натапал на автокликере:</div>
+      <div style="font-size:22px;font-weight:900;color:var(--cyan)">+<span id="off-amount">0</span> 👆</div>
+      <div style="font-size:14px;font-weight:800;color:var(--gold);margin-top:4px">+<span id="off-coins">0</span> 🪙</div>
+    </div>
     <button class="buy-btn" style="width:100%;padding:12px;font-size:15px" onclick="claimOffline()" data-i18n="claim">забрать</button>
   </div>
 </div>
 
-<div class="header glass-panel">
+<div class="header liquid">
   <div>
     <div class="coins">🪙 <span id="coins">0</span></div>
     <div class="taps-info"><span data-i18n="taps">тапов</span>: <span id="taps">0</span> • <span data-i18n="auto">авто</span>: +<span id="cps">0</span>/<span data-i18n="sec">с</span></div>
   </div>
   <div class="level-badge"><span data-i18n="lvl">ур.</span> <span id="lvl">1</span> / 100</div>
 </div>
-<div class="progress-box glass-panel">
+
+<div class="progress-box liquid">
   <div class="title-display" id="title">бомж</div>
   <div class="bar-bg"><div class="bar-fill" id="bar"></div></div>
   <div class="progress-txt"><span data-i18n="to_next">до след. уровня</span>: <span id="prog">0 / 150</span></div>
 </div>
+
 <div class="active-boosts" id="active-boosts"></div>
 
 <div id="tab-game" class="game-area tab active" style="display:flex">
   <div class="char-btn" id="tap-btn"></div>
-  <div class="hint"><span data-i18n="to_coin">до бонусной монеты</span>: <b id="coin-cd" style="color:#fbbf24">10</b> <span data-i18n="clicks">кликов</span></div>
+  <div class="hint liquid"><span data-i18n="to_coin">до бонусной монеты</span>: <b id="coin-cd" style="color:#fbbf24">10</b> <span data-i18n="clicks">кликов</span></div>
   <div id="combo-badge" style="margin-top:10px;font-size:14px;font-weight:900;color:var(--cyan);text-shadow:0 0 10px var(--neon);min-height:20px;transition:transform .1s"></div>
 </div>
-
 <div id="tab-shop" class="tab">
   <h3 style="margin:5px 0 12px" data-i18n="shop_title">🛒 прокачка чипса</h3>
   <div class="card"><div><b data-i18n="upg_tap">👆 сила тапа (+1)</b><br><small style="opacity:.8"><span data-i18n="cur_power">текущая сила</span>: <span id="u-tap">1</span></small></div><button class="buy-btn" id="b-tap" onclick="buy('tap')">🪙 20</button></div>
@@ -117,7 +140,8 @@ body{margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',
 </div>
 
 <div id="tab-boosts" class="tab">
-  <h3 style="margin:5px 0 12px" data-i18n="boosts_title">⚡ бусты и рулетка</h3>
+  <h3 style="margin:5px 0 12px" data-i18n="boosts_title">⚡ бусты и мини-игры</h3>
+
   <div class="card" style="flex-direction:column;text-align:center">
     <b data-i18n="wheel_title">🎰 рулетка удачи</b>
     <div class="wheel-box">
@@ -146,16 +170,27 @@ body{margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',
       <button class="buy-btn" style="flex:1" id="btn-spin-paid" onclick="spinWheel(false)">🪙 100</button>
     </div>
   </div>
+
+  <div class="card" style="flex-direction:column;text-align:center">
+    <b data-i18n="safe_title">🔐 сейф чипса (3 попытки)</b>
+    <small style="opacity:.8;margin-top:4px" data-i18n="safe_desc">открой 3 ячейки из 9 и забери монеты</small>
+    <div class="safe-grid" id="safe-grid"></div>
+    <div id="safe-status" style="font-size:12px;font-weight:800;color:var(--cyan);min-height:18px;margin-bottom:8px"></div>
+    <button class="buy-btn" style="width:100%" id="btn-safe-start" onclick="startSafeGame()" data-i18n="safe_btn">начать игру (🪙 150)</button>
+  </div>
+
   <div class="card"><div><b data-i18n="daily_title">🎁 ежедневный бонус</b><br><small style="opacity:.8"><span data-i18n="daily_day">день</span> <span id="daily-streak">1</span> • +<span id="daily-reward">250</span> 🪙</small></div><button class="buy-btn" id="btn-daily" onclick="claimDaily()">забрать</button></div>
   <div class="card"><div><b data-i18n="b_x2_title">🔥 турбо-тап (x2 тапов)</b><br><small style="opacity:.8" data-i18n="b_dur">действует 30 секунд</small></div><button class="buy-btn" id="btn-bx2" onclick="buyBoost('x2')">🪙 150</button></div>
   <div class="card"><div><b data-i18n="b_coin_title">💎 золотая лихорадка (x3 монет)</b><br><small style="opacity:.8" data-i18n="b_dur">действует 30 секунд</small></div><button class="buy-btn" id="btn-bcoin" onclick="buyBoost('coin3')">🪙 200</button></div>
 </div>
 
 <div id="tab-ach" class="tab"><h3 style="margin:5px 0 12px" data-i18n="ach_title">🏅 достижения чипса</h3><div id="ach-list"></div></div>
+
 <div id="tab-leaders" class="tab"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 style="margin:0" data-i18n="top_title">🌍 мировой рейтинг</h3><small style="opacity:.8"><span data-i18n="online">онлайн</span>: 1 428</small></div><div id="leaders"></div></div>
 
 <div id="tab-settings" class="tab">
   <h3 style="margin:5px 0 12px" data-i18n="set_title">⚙️ настройки</h3>
+  <div class="card"><div><b data-i18n="music_label">🎵 музыка </b><br><small style="opacity:.8" data-i18n="music_desc">атмосферный фоновый вайб</small></div><button class="buy-btn" id="btn-music" onclick="toggleMusic()">выкл</button></div>
   <div class="card"><div><b data-i18n="snow_label">❄️ зимний снег</b><br><small style="opacity:.8" data-i18n="snow_desc">плавные снежинки на экране</small></div><button class="buy-btn" id="btn-snow" onclick="toggleSnow()">выкл</button></div>
   <div class="card"><div><b data-i18n="sound_label">🔊 звук хруста</b><br><small style="opacity:.8" data-i18n="sound_desc">хруст чипса при нажатии</small></div><button class="buy-btn" id="btn-sound" onclick="toggleSound()">вкл</button></div>
   <div class="card" style="flex-direction:column;align-items:stretch"><b data-i18n="lang_label">🌐 язык игры</b><div class="theme-grid"><button class="theme-opt" id="lang-ru" onclick="setLang('ru')">🇷🇺 русский</button><button class="theme-opt" id="lang-en" onclick="setLang('en')">🇬🇧 english</button></div></div>
@@ -163,7 +198,7 @@ body{margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',
   <div class="card" style="flex-direction:column;align-items:stretch"><b data-i18n="promo_label">🎟️ секретный промокод</b><div class="promo-row"><input type="text" id="promo-in" class="promo-input keep-case" placeholder="введите код..."><button class="buy-btn" onclick="applyPromo()" data-i18n="promo_btn">ввод</button></div><div id="promo-msg" class="promo-msg"></div></div>
 </div>
 
-<div class="nav glass-panel">
+<div class="nav liquid">
   <button class="nav-btn active" onclick="tab('game',this)" data-i18n="nav_tap">🥔 тап</button>
   <button class="nav-btn" onclick="tab('shop',this)" data-i18n="nav_shop">🛒 шоп</button>
   <button class="nav-btn" onclick="tab('boosts',this)" data-i18n="nav_boost">⚡ буст</button>
@@ -184,25 +219,66 @@ function vibrate(style){
 }
 
 let audioCtx=null;
+function getAudio(){
+  if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==='suspended')audioCtx.resume();
+  return audioCtx;
+}
+
 function playCrunch(type){
   if(!st.sound)return;
   try{
-    if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();
-    if(audioCtx.state==='suspended')audioCtx.resume();
-    const now=audioCtx.currentTime;
+    const ctx=getAudio(),now=ctx.currentTime;
     if(type==='coin'){
-      const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+      const osc=ctx.createOscillator(),gain=ctx.createGain();
       osc.type='sine';osc.frequency.setValueAtTime(980,now);osc.frequency.exponentialRampToValueAtTime(1480,now+0.12);
       gain.gain.setValueAtTime(0.18,now);gain.gain.exponentialRampToValueAtTime(0.001,now+0.15);
-      osc.connect(gain);gain.connect(audioCtx.destination);osc.start(now);osc.stop(now+0.15);return;
+      osc.connect(gain);gain.connect(ctx.destination);osc.start(now);osc.stop(now+0.15);return;
     }
-    const dur=type==='crit'?0.15:0.07,bufSize=audioCtx.sampleRate*dur,buf=audioCtx.createBuffer(1,bufSize,audioCtx.sampleRate),data=buf.getChannelData(0);
+    const dur=type==='crit'?0.15:0.07,bufSize=ctx.sampleRate*dur,buf=ctx.createBuffer(1,bufSize,ctx.sampleRate),data=buf.getChannelData(0);
     for(let i=0;i<bufSize;i++)data[i]=(Math.random()*2-1)*Math.exp(-i/(bufSize*0.35))*(Math.sin(i*0.4)>0?1:0.3);
-    const noise=audioCtx.createBufferSource();noise.buffer=buf;
-    const filter=audioCtx.createBiquadFilter();filter.type='bandpass';filter.frequency.value=type==='crit'?1400:2200;filter.Q.value=1.2;
-    const gain=audioCtx.createGain();gain.gain.setValueAtTime(type==='crit'?0.32:0.2,now);gain.gain.exponentialRampToValueAtTime(0.01,now+dur);
-    noise.connect(filter);filter.connect(gain);gain.connect(audioCtx.destination);noise.start(now);
+    const noise=ctx.createBufferSource();noise.buffer=buf;
+    const filter=ctx.createBiquadFilter();filter.type='bandpass';filter.frequency.value=type==='crit'?1400:2200;filter.Q.value=1.2;
+    const gain=ctx.createGain();gain.gain.setValueAtTime(type==='crit'?0.32:0.2,now);gain.gain.exponentialRampToValueAtTime(0.01,now+dur);
+    noise.connect(filter);filter.connect(gain);gain.connect(ctx.destination);noise.start(now);
   }catch(e){}
+}
+
+let musicTimer=null,musicStep=0;
+function toggleMusic(){
+  st.music=!st.music;
+  document.getElementById('btn-music').innerText=st.music?i18n[st.lang].on:i18n[st.lang].off;
+  applyMusic();vibrate('light');save();
+}
+function applyMusic(){
+  if(musicTimer){clearInterval(musicTimer);musicTimer=null}
+  if(!st.music)return;
+  const chords=[[220.00,261.63,329.63,392.00],[174.61,220.00,261.63,349.23],[130.81,196.00,246.94,329.63],[164.81,196.00,246.94,293.66]];
+  const lead=[659.25,587.33,523.25,493.88,523.25,659.25,587.33,440.00,523.25,493.88,392.00,440.00,493.88,587.33,523.25,493.88];
+  musicStep=0;
+  const tick=()=>{
+    if(!st.music)return;
+    try{
+      const ctx=getAudio(),now=ctx.currentTime,c=chords[Math.floor(musicStep/4)%4];
+      if(musicStep%4===0){
+        c.forEach(freq=>{
+          const o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();
+          o.type='triangle';o.frequency.setValueAtTime(freq,now);
+          f.type='lowpass';f.frequency.setValueAtTime(650,now);
+          g.gain.setValueAtTime(0.001,now);g.gain.linearRampToValueAtTime(0.028,now+0.3);g.gain.exponentialRampToValueAtTime(0.0008,now+2.1);
+          o.connect(f);f.connect(g);g.connect(ctx.destination);o.start(now);o.stop(now+2.2);
+        });
+      }
+      const nFreq=lead[musicStep%lead.length];
+      const lo=ctx.createOscillator(),lg=ctx.createGain();
+      lo.type='sine';lo.frequency.setValueAtTime(nFreq,now);
+      lg.gain.setValueAtTime(0.001,now);lg.gain.linearRampToValueAtTime(0.035,now+0.04);lg.gain.exponentialRampToValueAtTime(0.0008,now+0.48);
+      lo.connect(lg);lg.connect(ctx.destination);lo.start(now);lo.stop(now+0.5);
+      musicStep++;
+    }catch(e){}
+  };
+  tick();
+  musicTimer=setInterval(tick,520);
 }
 
 const SAVE_KEY='chipsClicker_MainSave';
@@ -210,22 +286,21 @@ function loadSave(){
   let saved=localStorage.getItem(SAVE_KEY);
   if(!saved)for(const k of['clickerNeonV2','clickerNeonV1','clickerV4','clickerV3','clickerSaveV2','clickerSave']){const old=localStorage.getItem(k);if(old){saved=old;break}}
   const p=saved?JSON.parse(saved):{};
-  return{coins:p.coins||0,lvl:p.lvl||p.level||1,cur:p.cur||p.currentLevelTaps||0,tot:p.tot||p.totalTaps||0,cd:p.cd||p.clicksUntilCoin||10,tap:p.tap||p.tapPower||1,coin:p.coin||p.coinMult||1,auto:p.auto||p.autoLevel||0,crit:p.crit||p.critChance||2,cost:p.cost||p.costs||{tap:20,coin:50,auto:100,crit:80},startTime:p.startTime||Date.now(),lastSeen:p.lastSeen||Date.now(),lang:p.lang||'ru',theme:p.theme||'purple',promos:p.promos||[],claimedAch:p.claimedAch||[],lastDaily:p.lastDaily||0,dailyStreak:p.dailyStreak||1,boostX2End:p.boostX2End||0,boostCoinEnd:p.boostCoinEnd||0,lastFreeSpin:p.lastFreeSpin||0,snow:p.snow!==undefined?p.snow:false,sound:p.sound!==undefined?p.sound:true,banUntil:p.banUntil||0};
+  return{coins:p.coins||0,lvl:p.lvl||p.level||1,cur:p.cur||p.currentLevelTaps||0,tot:p.tot||p.totalTaps||0,cd:p.cd||p.clicksUntilCoin||10,tap:p.tap||p.tapPower||1,coin:p.coin||p.coinMult||1,auto:p.auto||p.autoLevel||0,crit:p.crit||p.critChance||2,cost:p.cost||p.costs||{tap:20,coin:50,auto:100,crit:80},startTime:p.startTime||Date.now(),lastSeen:p.lastSeen||Date.now(),lang:p.lang||'ru',theme:p.theme||'purple',promos:p.promos||[],claimedAch:p.claimedAch||[],lastDaily:p.lastDaily||0,dailyStreak:p.dailyStreak||1,boostX2End:p.boostX2End||0,boostCoinEnd:p.boostCoinEnd||0,lastFreeSpin:p.lastFreeSpin||0,snow:p.snow!==undefined?p.snow:false,sound:p.sound!==undefined?p.sound:true,music:p.music!==undefined?p.music:false,banUntil:p.banUntil||0};
 }
 let st=loadSave();
 const save=()=>{st.lastSeen=Date.now();localStorage.setItem(SAVE_KEY,JSON.stringify(st))};
 
 const i18n={
-  ru:{taps:"тапов",auto:"авто",sec:"с",lvl:"ур.",to_next:"до след. уровня",to_coin:"до бонусной монеты",clicks:"кликов",max_lvl:"максимальный уровень",shop_title:"🛒 прокачка чипса",upg_tap:"👆 сила тапа (+1)",cur_power:"текущая сила",upg_coin:"💰 множитель монет (+1)",coins_cycle:"монет за цикл",upg_auto:"🤖 автокликер (+2/сек)",bot_lvl:"уровень ботов",upg_crit:"⚡ шанс крита (+2%)",crit_desc:"удар х5 тапов",boosts_title:"⚡ бусты и рулетка",wheel_title:"🎰 рулетка удачи",spin_free:"бесплатно",daily_title:"🎁 ежедневный бонус",daily_day:"день",claim:"забрать",claimed:"получено",b_x2_title:"🔥 турбо-тап (x2 тапов)",b_dur:"действует 30 секунд",b_coin_title:"💎 золотая лихорадка (x3 монет)",top_title:"🌍 мировой рейтинг",online:"онлайн",ach_title:"🏅 достижения чипса",off_title:"пока тебя не было",off_desc:"чипс работал на автокликере и натапал:",ban_title:"обнаружен автокликер!",ban_desc:"слишком ровные робо-клики. тапы заблокированы на 5 минут:",set_title:"⚙️ настройки",snow_label:"❄️ зимний снег",snow_desc:"плавные снежинки на экране",sound_label:"🔊 звук хруста",sound_desc:"хруст чипса при нажатии",on:"вкл",off:"выкл",lang_label:"🌐 язык игры",theme_label:"🎨 цвет интерфейса",th_purple:"неон фиолет",th_blue:"кибер синий",th_green:"токсик неон",th_red:"красный закат",promo_label:"🎟️ секретный промокод",promo_btn:"ввод",promo_ph:"введите код...",nav_tap:"🥔 тап",nav_shop:"🛒 шоп",nav_boost:"⚡ буст",nav_ach:"🏅 ачивки",nav_top:"🏆 топ",nav_set:"⚙️ опции",crit_pop:"⚡ крит",you_tag:"(вы)",rank_word:"ранг",promo_ok:"успешно! начислено +5 000 🪙 и +1 500 тапов",promo_used:"этот промокод уже активирован",promo_bad:"неверный промокод",win_msg:"выпало: "},
-  en:{taps:"taps",auto:"auto",sec:"s",lvl:"lvl",to_next:"to next level",to_coin:"until bonus coin",clicks:"clicks",max_lvl:"max level reached",shop_title:"🛒 chip upgrades",upg_tap:"👆 tap power (+1)",cur_power:"current power",upg_coin:"💰 coin multiplier (+1)",coins_cycle:"coins per cycle",upg_auto:"🤖 autoclicker (+2/sec)",bot_lvl:"bot level",upg_crit:"⚡ crit chance (+2%)",crit_desc:"x5 taps hit",boosts_title:"⚡ boosts & wheel",wheel_title:"🎰 lucky wheel",spin_free:"free spin",daily_title:"🎁 daily bonus",daily_day:"day",claim:"claim",claimed:"claimed",b_x2_title:"🔥 turbo tap (x2 taps)",b_dur:"lasts 30 seconds",b_coin_title:"💎 gold rush (x3 coins)",top_title:"🌍 global leaderboard",online:"online",ach_title:"🏅 chip achievements",off_title:"while you were away",off_desc:"your chip worked offline and earned:",ban_title:"autoclicker detected!",ban_desc:"robotic tap intervals detected. tapping locked for 5 minutes:",set_title:"⚙️ settings",snow_label:"❄️ winter snow",snow_desc:"gentle snowflakes on screen",sound_label:"🔊 crunch sound",sound_desc:"chip crunch on tap",on:"on",off:"off",lang_label:"🌐 game language",theme_label:"🎨 interface color",th_purple:"neon purple",th_blue:"cyber blue",th_green:"toxic green",th_red:"crimson neon",promo_label:"🎟️ secret promo code",promo_btn:"apply",promo_ph:"enter code...",nav_tap:"🥔 tap",nav_shop:"🛒 shop",nav_boost:"⚡ boost",nav_ach:"🏅 feats",nav_top:"🏆 top",nav_set:"⚙️ setup",crit_pop:"⚡ crit",you_tag:"(you)",rank_word:"rank",promo_ok:"success! added +5,000 🪙 and +1,500 taps",promo_used:"promo code already used",promo_bad:"invalid promo code",win_msg:"you won: "}
+  ru:{taps:"тапов",auto:"авто",sec:"с",lvl:"ур.",to_next:"до след. уровня",to_coin:"до бонусной монеты",clicks:"кликов",max_lvl:"максимальный уровень",shop_title:"🛒 прокачка чипса",upg_tap:"👆 сила тапа (+1)",cur_power:"текущая сила",upg_coin:"💰 множитель монет (+1)",coins_cycle:"монет за цикл",upg_auto:"🤖 автокликер (+2/сек)",bot_lvl:"уровень ботов",upg_crit:"⚡ шанс крита (+2%)",crit_desc:"удар х5 тапов",boosts_title:"⚡ бусты и мини-игры",wheel_title:"🎰 рулетка удачи",spin_free:"бесплатно",safe_title:"🔐 сейф чипса (3 попытки)",safe_desc:"открой 3 ячейки из 9 и забери монеты",safe_btn:"начать игру (🪙 150)",safe_pick:"выбери ячейку! осталось: ",safe_done:"игра окончена! выигрыш: ",daily_title:"🎁 ежедневный бонус",daily_day:"день",claim:"забрать",claimed:"получено",b_x2_title:"🔥 турбо-тап (x2 тапов)",b_dur:"действует 30 секунд",b_coin_title:"💎 золотая лихорадка (x3 монет)",top_title:"🌍 мировой рейтинг",online:"онлайн",ach_title:"🏅 достижения чипса",off_title:"пока тебя не было",off_time_lbl:"прошло времени",off_desc:"чипс натапал на автокликере:",ban_title:"обнаружен автокликер!",ban_desc:"зафиксированы робо-интервалы. тапы заблокированы на 5 минут:",set_title:"⚙️ настройки",music_label:"🎵 музыка «зима 2021»",music_desc:"атмосферный фоновый вайб",snow_label:"❄️ зимний снег",snow_desc:"плавные снежинки на экране",sound_label:"🔊 звук хруста",sound_desc:"хруст чипса при нажатии",on:"вкл",off:"выкл",lang_label:"🌐 язык игры",theme_label:"🎨 цвет интерфейса",th_purple:"неон фиолет",th_blue:"кибер синий",th_green:"токсик неон",th_red:"красный закат",promo_label:"🎟️ секретный промокод",promo_btn:"ввод",promo_ph:"введите код...",nav_tap:"🥔 тап",nav_shop:"🛒 шоп",nav_boost:"⚡ буст",nav_ach:"🏅 ачивки",nav_top:"🏆 топ",nav_set:"⚙️ опции",crit_pop:"⚡ крит",you_tag:"(вы)",rank_word:"ранг",promo_ok:"успешно! начислено +5 000 🪙 и +1 500 тапов",promo_used:"этот промокод уже активирован",promo_bad:"неверный промокод",win_msg:"выпало: "},
+  en:{taps:"taps",auto:"auto",sec:"s",lvl:"lvl",to_next:"to next level",to_coin:"until bonus coin",clicks:"clicks",max_lvl:"max level reached",shop_title:"🛒 chip upgrades",upg_tap:"👆 tap power (+1)",cur_power:"current power",upg_coin:"💰 coin multiplier (+1)",coins_cycle:"coins per cycle",upg_auto:"🤖 autoclicker (+2/sec)",bot_lvl:"bot level",upg_crit:"⚡ crit chance (+2%)",crit_desc:"x5 taps hit",boosts_title:"⚡ boosts & mini-games",wheel_title:"🎰 lucky wheel",spin_free:"free spin",safe_title:"🔐 chip safe (3 tries)",safe_desc:"open 3 of 9 cells and grab coins",safe_btn:"play safe (🪙 150)",safe_pick:"pick a cell! tries left: ",safe_done:"game over! total won: ",daily_title:"🎁 daily bonus",daily_day:"day",claim:"claim",claimed:"claimed",b_x2_title:"🔥 turbo tap (x2 taps)",b_dur:"lasts 30 seconds",b_coin_title:"💎 gold rush (x3 coins)",top_title:"🌍 global leaderboard",online:"online",ach_title:"🏅 chip achievements",off_title:"while you were away",off_time_lbl:"time passed",off_desc:"your chip earned offline:",ban_title:"autoclicker detected!",ban_desc:"robotic tap intervals detected. tapping locked for 5 minutes:",set_title:"⚙️ settings",music_label:"🎵 «winter 2021» music",music_desc:"atmospheric lo-fi vibe",snow_label:"❄️ winter snow",snow_desc:"gentle snowflakes on screen",sound_label:"🔊 crunch sound",sound_desc:"chip crunch on tap",on:"on",off:"off",lang_label:"🌐 game language",theme_label:"🎨 interface color",th_purple:"neon purple",th_blue:"cyber blue",th_green:"toxic green",th_red:"crimson neon",promo_label:"🎟️ secret promo code",promo_btn:"apply",promo_ph:"enter code...",nav_tap:"🥔 tap",nav_shop:"🛒 shop",nav_boost:"⚡ boost",nav_ach:"🏅 feats",nav_top:"🏆 top",nav_set:"⚙️ setup",crit_pop:"⚡ crit",you_tag:"(you)",rank_word:"rank",promo_ok:"success! added +5,000 🪙 and +1,500 taps",promo_used:"promo code already used",promo_bad:"invalid promo code",win_msg:"you won: "}
 };
 const titlesDict={ru:["бомж","пьяница","несостоятельная личность","разнорабочий","обычный человек","офисный клерк","менеджер","предприниматель","бизнесмен","миллионер","олигарх","депутат","министр","президент","властелин мира"],en:["homeless","drunkard","broke chip","handyman","regular chip","office clerk","manager","entrepreneur","businessman","millionaire","oligarch","senator","minister","president","world ruler"]};
 const highRanksDict={ru:["магнат","император","повелитель","титан","божество","владыка галактики","создатель вселенной"],en:["tycoon","emperor","overlord","titan","deity","galaxy lord","universe creator"]};
 const achievementsList=[{id:'t100',ru:'первые крошки (100 тапов)',en:'first crumbs (100 taps)',reward:100,check:s=>s.tot>=100},{id:'t2500',ru:'хрустящий палец (2 500 тапов)',en:'crispy finger (2,500 taps)',reward:400,check:s=>s.tot>=2500},{id:'t25k',ru:'машина тапов (25 000 тапов)',en:'tap machine (25,000 taps)',reward:1500,check:s=>s.tot>=25000},{id:'lvl3',ru:'выбрался со дна (3 уровень)',en:'off the bottom (level 3)',reward:200,check:s=>s.lvl>=3},{id:'lvl9',ru:'серьезный чипс (9 уровень)',en:'business chip (level 9)',reward:1000,check:s=>s.lvl>=9},{id:'lvl14',ru:'президент пачки (14 уровень)',en:'bag president (level 14)',reward:5000,check:s=>s.lvl>=14},{id:'c500',ru:'первый капитал (500 монет)',en:'first capital (500 coins)',reward:300,check:s=>s.coins>=500},{id:'auto1',ru:'пассивный доход (купить автокликер)',en:'passive income (buy autoclicker)',reward:250,check:s=>s.auto>=1}];
-const themes={purple:{bg:'#090514',glass:'rgba(30,18,56,0.48)',border:'rgba(192,132,252,0.28)',neon:'#a855f7',pink:'#ec4899',cyan:'#22d3ee',o1:'#7e22ce',o2:'#db2777',o3:'#4f46e5'},blue:{bg:'#040b18',glass:'rgba(15,35,70,0.48)',border:'rgba(56,189,248,0.28)',neon:'#3b82f6',pink:'#06b6d4',cyan:'#38bdf8',o1:'#1d4ed8',o2:'#0284c7',o3:'#312e81'},green:{bg:'#04120c',glass:'rgba(12,48,34,0.48)',border:'rgba(52,211,153,0.28)',neon:'#10b981',pink:'#059669',cyan:'#a3e635',o1:'#047857',o2:'#15803d',o3:'#065f46'},red:{bg:'#140409',glass:'rgba(58,16,28,0.48)',border:'rgba(251,113,133,0.28)',neon:'#f43f5e',pink:'#e11d48',cyan:'#fbbf24',o1:'#be123c',o2:'#9f1239',o3:'#7f1d1d'}};
-
-function setTheme(name){st.theme=name;const t=themes[name]||themes.purple,r=document.documentElement.style;r.setProperty('--bg',t.bg);r.setProperty('--glass',t.glass);r.setProperty('--glass-border',t.border);r.setProperty('--neon',t.neon);r.setProperty('--pink',t.pink);r.setProperty('--cyan',t.cyan);r.setProperty('--orb1',t.o1);r.setProperty('--orb2',t.o2);r.setProperty('--orb3',t.o3);if(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.setHeaderColor)window.Telegram.WebApp.setHeaderColor(t.bg);document.querySelectorAll('[id^="th-"]').forEach(el=>el.classList.remove('active'));const btn=document.getElementById('th-'+name);if(btn)btn.classList.add('active');vibrate('light');save()}
-function setLang(l){st.lang=l;const dict=i18n[l]||i18n.ru;document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.getAttribute('data-i18n');if(dict[k])el.innerText=dict[k]});document.getElementById('promo-in').placeholder=dict.promo_ph;document.querySelectorAll('[id^="lang-"]').forEach(el=>el.classList.remove('active'));const btn=document.getElementById('lang-'+l);if(btn)btn.classList.add('active');document.getElementById('btn-snow').innerText=st.snow?dict.on:dict.off;document.getElementById('btn-sound').innerText=st.sound?dict.on:dict.off;vibrate('light');renderAchievements();ui();save()}
+const themes={purple:{bg:'#070410',glass:'rgba(255,255,255,0.07)',glassHi:'rgba(255,255,255,0.14)',border:'rgba(255,255,255,0.22)',neon:'#a855f7',pink:'#ec4899',cyan:'#22d3ee',o1:'#7e22ce',o2:'#db2777',o3:'#2563eb'},blue:{bg:'#040914',glass:'rgba(56,189,248,0.08)',glassHi:'rgba(56,189,248,0.16)',border:'rgba(125,211,252,0.25)',neon:'#3b82f6',pink:'#06b6d4',cyan:'#38bdf8',o1:'#1d4ed8',o2:'#0284c7',o3:'#312e81'},green:{bg:'#03100b',glass:'rgba(52,211,153,0.08)',glassHi:'rgba(52,211,153,0.16)',border:'rgba(110,231,183,0.25)',neon:'#10b981',pink:'#059669',cyan:'#a3e635',o1:'#047857',o2:'#15803d',o3:'#065f46'},red:{bg:'#120408',glass:'rgba(251,113,133,0.08)',glassHi:'rgba(251,113,133,0.16)',border:'rgba(253,164,175,0.25)',neon:'#f43f5e',pink:'#e11d48',cyan:'#fbbf24',o1:'#be123c',o2:'#9f1239',o3:'#7f1d1d'}};
+function setTheme(name){st.theme=name;const t=themes[name]||themes.purple,r=document.documentElement.style;r.setProperty('--bg',t.bg);r.setProperty('--glass',t.glass);r.setProperty('--glass-hi',t.glassHi);r.setProperty('--border',t.border);r.setProperty('--neon',t.neon);r.setProperty('--pink',t.pink);r.setProperty('--cyan',t.cyan);r.setProperty('--orb1',t.o1);r.setProperty('--orb2',t.o2);r.setProperty('--orb3',t.o3);if(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.setHeaderColor)window.Telegram.WebApp.setHeaderColor(t.bg);document.querySelectorAll('[id^="th-"]').forEach(el=>el.classList.remove('active'));const btn=document.getElementById('th-'+name);if(btn)btn.classList.add('active');vibrate('light');save()}
+function setLang(l){st.lang=l;const dict=i18n[l]||i18n.ru;document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.getAttribute('data-i18n');if(dict[k])el.innerText=dict[k]});document.getElementById('promo-in').placeholder=dict.promo_ph;document.querySelectorAll('[id^="lang-"]').forEach(el=>el.classList.remove('active'));const btn=document.getElementById('lang-'+l);if(btn)btn.classList.add('active');document.getElementById('btn-snow').innerText=st.snow?dict.on:dict.off;document.getElementById('btn-sound').innerText=st.sound?dict.on:dict.off;document.getElementById('btn-music').innerText=st.music?dict.on:dict.off;vibrate('light');renderAchievements();ui();save()}
 function toggleSound(){st.sound=!st.sound;document.getElementById('btn-sound').innerText=st.sound?i18n[st.lang].on:i18n[st.lang].off;if(st.sound)playCrunch('tap');vibrate('light');save()}
 let snowAnimId=null,flakes=[];
 function toggleSnow(){st.snow=!st.snow;document.getElementById('btn-snow').innerText=st.snow?i18n[st.lang].on:i18n[st.lang].off;applySnow();vibrate('light');save()}
@@ -260,61 +335,99 @@ function drawProChip(l){
 }
 function getLvl(l){const base=titlesDict[st.lang]||titlesDict.ru,ranks=highRanksDict[st.lang]||highRanksDict.ru,rWord=i18n[st.lang].rank_word;return{t:l<=base.length?base[l-1]:ranks[Math.floor((l-16)/13)%ranks.length]+' ('+rWord+' '+(l-15)+')',svg:drawProChip(l)}}
 const reqTaps=l=>Math.floor(150*Math.pow(1.45,l-1));
-let pendingOfflineTaps=0;
+
+let pendingOfflineTaps=0,pendingOfflineCoins=0;
 function checkOfflineIncome(){
-  if(st.auto>0 && st.lastSeen){
+  if(st.lastSeen){
     const diff=Math.floor((Date.now()-st.lastSeen)/1000);
     if(diff>=60){
-      pendingOfflineTaps=Math.min(diff,14400)*(st.auto*2);
+      const capped=Math.min(diff,28800);
+      pendingOfflineTaps=st.auto>0?capped*(st.auto*2):0;
+      pendingOfflineCoins=st.auto>0?Math.floor(pendingOfflineTaps/25)*st.coin:0;
       if(pendingOfflineTaps>0){
+        const h=Math.floor(diff/3600),m=Math.floor((diff%3600)/60);
+        document.getElementById('off-time').innerText=(h>0?h+(st.lang==='ru'?'ч ':'h '):'')+m+(st.lang==='ru'?'м':'m');
         document.getElementById('off-amount').innerText=pendingOfflineTaps.toLocaleString();
+        document.getElementById('off-coins').innerText=pendingOfflineCoins.toLocaleString();
         document.getElementById('offline-modal').style.display='flex';
       }
     }
   }
 }
 function claimOffline(){
-  if(pendingOfflineTaps>0){add(pendingOfflineTaps);pendingOfflineTaps=0;vibrate('success');playCrunch('coin');ui();save()}
+  if(pendingOfflineTaps>0){add(pendingOfflineTaps);st.coins+=pendingOfflineCoins;pendingOfflineTaps=0;pendingOfflineCoins=0;vibrate('success');playCrunch('coin');ui();save()}
   document.getElementById('offline-modal').style.display='none';
 }
 
 let wheelAngle=0,isSpinning=false;
 function spinWheel(isFree){
-  if(isSpinning)return;
-  const now=Date.now(),freeCd=43200000;
-  if(isFree){if(now-st.lastFreeSpin<freeCd)return;st.lastFreeSpin=now}
-  else{if(st.coins<100)return;st.coins-=100}
+  if(isSpinning)return;const now=Date.now(),freeCd=43200000;
+  if(isFree){if(now-st.lastFreeSpin<freeCd)return;st.lastFreeSpin=now}else{if(st.coins<100)return;st.coins-=100}
   isSpinning=true;vibrate('medium');ui();save();
   const prizes=[
-    {lbl:'+50 🪙',fn:()=>st.coins+=50},
-    {lbl:'🔥 x2 (30с)',fn:()=>st.boostX2End=Math.max(Date.now(),st.boostX2End)+30000},
-    {lbl:'+500 👆',fn:()=>add(500)},
-    {lbl:'+300 🪙',fn:()=>st.coins+=300},
-    {lbl:'+100 🪙',fn:()=>st.coins+=100},
-    {lbl:'+2 500 🪙',fn:()=>st.coins+=2500}
+    {lbl:'+50 🪙',w:38,fn:()=>st.coins+=50},
+    {lbl:'🔥 x2 (30с)',w:16,fn:()=>st.boostX2End=Math.max(Date.now(),st.boostX2End)+30000},
+    {lbl:'+500 👆',w:18,fn:()=>add(500)},
+    {lbl:'+300 🪙',w:7,fn:()=>st.coins+=300},
+    {lbl:'+100 🪙',w:19,fn:()=>st.coins+=100},
+    {lbl:'+2 500 🪙',w:2,fn:()=>st.coins+=2500}
   ];
-  const idx=Math.floor(Math.random()*6),targetAngle=(360-(idx*60+30))%360,currentMod=((wheelAngle%360)+360)%360,delta=(targetAngle-currentMod+360)%360;
+  let roll=Math.random()*100,idx=0;
+  for(let i=0;i<prizes.length;i++){if(roll<prizes[i].w){idx=i;break}roll-=prizes[i].w}
+  const targetAngle=(360-(idx*60+30))%360,currentMod=((wheelAngle%360)+360)%360,delta=(targetAngle-currentMod+360)%360;
   wheelAngle+=1800+delta;
-  document.getElementById('wheel').style.transform='rotate('+wheelAngle+'deg)';
-  document.getElementById('wheel-res').innerText='...';
-  setTimeout(()=>{
-    prizes[idx].fn();isSpinning=false;
-    document.getElementById('wheel-res').innerText=i18n[st.lang].win_msg+prizes[idx].lbl;
-    vibrate('success');playCrunch('coin');updateTimers();ui();save();
-  },3300);
+  document.getElementById('wheel').style.transform='rotate('+wheelAngle+'deg)';document.getElementById('wheel-res').innerText='...';
+  setTimeout(()=>{prizes[idx].fn();isSpinning=false;document.getElementById('wheel-res').innerText=i18n[st.lang].win_msg+prizes[idx].lbl;vibrate('success');playCrunch('coin');updateTimers();ui();save()},3300);
 }
 
+let safeBoard=[],safeTries=0,safeWon=0,safeActive=false;
+function initSafeGrid(){
+  const g=document.getElementById('safe-grid');if(!g)return;
+  g.innerHTML=Array.from({length:9},(_,i)=>'<div class="safe-box" onclick="pickSafe('+i+',this)">🔒</div>').join('');
+}
+function startSafeGame(){
+  if(safeActive||st.coins<150)return;
+  st.coins-=150;safeActive=true;safeTries=3;safeWon=0;
+  const pool=[0,0,20,40,60,100,150,250,600].sort(()=>Math.random()-0.5);
+  safeBoard=pool;initSafeGrid();
+  document.getElementById('safe-status').innerText=i18n[st.lang].safe_pick+'3';
+  vibrate('medium');ui();save();
+}
+function pickSafe(idx,el){
+  if(!safeActive||el.classList.contains('opened'))return;
+  el.classList.add('opened');const val=safeBoard[idx];safeWon+=val;safeTries--;
+  el.innerHTML=val>0?'<span style="font-size:13px;color:var(--gold)">+'+val+'🪙</span>':'💨';
+  vibrate(val>0?'success':'light');if(val>0)playCrunch('coin');
+  if(safeTries>0){document.getElementById('safe-status').innerText=i18n[st.lang].safe_pick+safeTries}
+  else{safeActive=false;st.coins+=safeWon;document.getElementById('safe-status').innerText=i18n[st.lang].safe_done+'+'+safeWon+' 🪙';ui();save()}
+}
 const tapBtn=document.getElementById('tap-btn');
 const comboBadge=document.getElementById('combo-badge');
-let activeEffects=0,lastTapTime=0,lastTapX=0,lastTapY=0,botScore=0,scaleTimer=null,combo=0,comboTimer=null;
+let activeEffects=0,lastTapTime=0,lastTapX=0,lastTapY=0,tapIntervals=[],botScore=0,scaleTimer=null,combo=0,comboTimer=null;
 
 function checkAntiCheat(x,y){
-  const now=Date.now();if(now<st.banUntil)return false;
-  const dt=now-lastTapTime,dist=Math.hypot(x-lastTapX,y-lastTapY);
-  if(lastTapTime>0 && dt>15 && dt<350 && dist<1.5)botScore+=2;
-  else botScore=Math.max(0,botScore-1);
+  const now=Date.now();
+  if(now<st.banUntil)return false;
+  const dt=now-lastTapTime;
+  const dist=Math.hypot(x-lastTapX,y-lastTapY);
+  if(lastTapTime>0 && dt>8 && dt<500){
+    tapIntervals.push(dt);
+    if(tapIntervals.length>12)tapIntervals.shift();
+    let sameSpot=dist<2.0;
+    let roboticRhythm=false;
+    if(tapIntervals.length>=8){
+      const avg=tapIntervals.reduce((a,b)=>a+b,0)/tapIntervals.length;
+      const variance=tapIntervals.reduce((a,b)=>a+Math.abs(b-avg),0)/tapIntervals.length;
+      if(variance<4.5 && avg<160)roboticRhythm=true;
+    }
+    if(sameSpot || roboticRhythm)botScore+=3;
+    else botScore=Math.max(0,botScore-1);
+  }
   lastTapTime=now;lastTapX=x;lastTapY=y;
-  if(botScore>=28){botScore=0;st.banUntil=now+300000;vibrate('error');save();updateBanScreen();return false}
+  if(botScore>=24){
+    botScore=0;tapIntervals=[];st.banUntil=now+300000;
+    vibrate('error');save();updateBanScreen();return false;
+  }
   return true;
 }
 
@@ -340,7 +453,7 @@ tapBtn.addEventListener('pointerdown',e=>{
   tapBtn.style.transform=crit?'scale(0.88) rotate('+(Math.random()*8-4)+'deg)':'scale(0.92)';
   tapBtn.style.boxShadow=crit?'0 0 65px #22d3ee, inset 0 0 35px rgba(34,211,238,0.5)':'0 0 55px var(--pink), inset 0 0 30px rgba(255,255,255,0.3)';
   clearTimeout(scaleTimer);
-  scaleTimer=setTimeout(()=>{tapBtn.style.transform='scale(1) rotate(0deg)';tapBtn.style.boxShadow='0 0 40px var(--neon), inset 0 0 25px rgba(255,255,255,.15)'},95);
+  scaleTimer=setTimeout(()=>{tapBtn.style.transform='scale(1) rotate(0deg)';tapBtn.style.boxShadow='0 16px 45px rgba(0,0,0,.5),0 0 40px var(--neon),inset 0 2px 4px rgba(255,255,255,.55)'},95);
 
   if(crit){
     vibrate('heavy');playCrunch('crit');
@@ -375,134 +488,58 @@ function spawnCrumbs(x,y,count){
 
 function add(n){st.tot+=n;st.cur+=n;let r=reqTaps(st.lvl);while(st.cur>=r&&st.lvl<100){st.cur-=r;st.lvl++;r=reqTaps(st.lvl);vibrate('warning')}}
 setInterval(()=>{const multTap=Date.now()<st.boostX2End?2:1;if(st.auto>0){add(st.auto*2*multTap);save()}updateBanScreen();updateTimers();checkAchDot();ui()},1000);
-function buy(k){
-  if(st.coins>=st.cost[k]){
-    st.coins-=st.cost[k];
-    if(k==='tap'){st.tap++;st.cost.tap=Math.floor(st.cost.tap*1.42)}
-    if(k==='coin'){st.coin++;st.cost.coin=Math.floor(st.cost.coin*1.55)}
-    if(k==='auto'){st.auto++;st.cost.auto=Math.floor(st.cost.auto*1.48)}
-    if(k==='crit'){st.crit+=2;st.cost.crit=Math.floor(st.cost.crit*1.45)}
-    vibrate('medium');playCrunch('coin');ui();save();
-  }
-}
-
-function checkAchDot(){
-  const hasReady=achievementsList.some(a=>!st.claimedAch.includes(a.id)&&a.check(st));
-  const btn=document.getElementById('nav-ach-btn'),baseText=i18n[st.lang].nav_ach;
-  btn.innerHTML=hasReady?baseText+'<span class="dot-badge"></span>':baseText;
-}
-
-function renderAchievements(){
-  const dict=i18n[st.lang];
-  document.getElementById('ach-list').innerHTML=achievementsList.map(a=>{
-    const isClaimed=st.claimedAch.includes(a.id),isDone=a.check(st),title=st.lang==='ru'?a.ru:a.en;
-    const btnHtml=isClaimed?'<button class="buy-btn" disabled>✅ '+dict.claimed+'</button>':isDone?'<button class="buy-btn" onclick="claimAch(\''+a.id+'\')">'+dict.claim+' +'+a.reward+' 🪙</button>':'<button class="buy-btn" disabled>+'+a.reward+' 🪙</button>';
-    return'<div class="card" style="'+(isDone&&!isClaimed?'border-color:var(--gold)':'')+'"><div style="padding-right:8px"><b>'+title+'</b></div>'+btnHtml+'</div>';
-  }).join('');
-}
-
-function claimAch(id){
-  const ach=achievementsList.find(a=>a.id===id);
-  if(ach&&!st.claimedAch.includes(id)&&ach.check(st)){
-    st.claimedAch.push(id);st.coins+=ach.reward;vibrate('success');playCrunch('coin');renderAchievements();checkAchDot();ui();save();
-  }
-}
-
-function claimDaily(){
-  const now=Date.now(),dayMs=86400000;
-  if(now-st.lastDaily>=dayMs){
-    if(st.lastDaily>0&&now-st.lastDaily>dayMs*2)st.dailyStreak=1;
-    st.coins+=st.dailyStreak*250;st.lastDaily=now;st.dailyStreak++;
-    vibrate('success');playCrunch('coin');updateTimers();ui();save();
-  }
-}
-
-function buyBoost(type){
-  const now=Date.now();
-  if(type==='x2'&&st.coins>=150&&now>=st.boostX2End){st.coins-=150;st.boostX2End=now+30000;vibrate('success');playCrunch('coin')}
-  else if(type==='coin3'&&st.coins>=200&&now>=st.boostCoinEnd){st.coins-=200;st.boostCoinEnd=now+30000;vibrate('success');playCrunch('coin')}
-  updateTimers();ui();save();
-}
+function buy(k){if(st.coins>=st.cost[k]){st.coins-=st.cost[k];if(k==='tap'){st.tap++;st.cost.tap=Math.floor(st.cost.tap*1.42)}if(k==='coin'){st.coin++;st.cost.coin=Math.floor(st.cost.coin*1.55)}if(k==='auto'){st.auto++;st.cost.auto=Math.floor(st.cost.auto*1.48)}if(k==='crit'){st.crit+=2;st.cost.crit=Math.floor(st.cost.crit*1.45)}vibrate('medium');playCrunch('coin');ui();save()}}
+function checkAchDot(){const hasReady=achievementsList.some(a=>!st.claimedAch.includes(a.id)&&a.check(st)),btn=document.getElementById('nav-ach-btn'),baseText=i18n[st.lang].nav_ach;btn.innerHTML=hasReady?baseText+'<span class="dot-badge"></span>':baseText}
+function renderAchievements(){const dict=i18n[st.lang];document.getElementById('ach-list').innerHTML=achievementsList.map(a=>{const isClaimed=st.claimedAch.includes(a.id),isDone=a.check(st),title=st.lang==='ru'?a.ru:a.en,btnHtml=isClaimed?'<button class="buy-btn" disabled>✅ '+dict.claimed+'</button>':isDone?'<button class="buy-btn" onclick="claimAch(\''+a.id+'\')">'+dict.claim+' +'+a.reward+' 🪙</button>':'<button class="buy-btn" disabled>+'+a.reward+' 🪙</button>';return'<div class="card" style="'+(isDone&&!isClaimed?'border-color:var(--gold)':'')+'"><div style="padding-right:8px"><b>'+title+'</b></div>'+btnHtml+'</div>'}).join('')}
+function claimAch(id){const ach=achievementsList.find(a=>a.id===id);if(ach&&!st.claimedAch.includes(id)&&ach.check(st)){st.claimedAch.push(id);st.coins+=ach.reward;vibrate('success');playCrunch('coin');renderAchievements();checkAchDot();ui();save()}}
+function claimDaily(){const now=Date.now(),dayMs=86400000;if(now-st.lastDaily>=dayMs){if(st.lastDaily>0&&now-st.lastDaily>dayMs*2)st.dailyStreak=1;st.coins+=st.dailyStreak*250;st.lastDaily=now;st.dailyStreak++;vibrate('success');playCrunch('coin');updateTimers();ui();save()}}
+function buyBoost(type){const now=Date.now();if(type==='x2'&&st.coins>=150&&now>=st.boostX2End){st.coins-=150;st.boostX2End=now+30000;vibrate('success');playCrunch('coin')}else if(type==='coin3'&&st.coins>=200&&now>=st.boostCoinEnd){st.coins-=200;st.boostCoinEnd=now+30000;vibrate('success');playCrunch('coin')}updateTimers();ui();save()}
 
 function updateTimers(){
   const now=Date.now(),dict=i18n[st.lang];let pills='';
   if(now<st.boostX2End)pills+='<div class="boost-pill">🔥 x2 '+dict.taps+': '+Math.ceil((st.boostX2End-now)/1000)+dict.sec+'</div>';
   if(now<st.boostCoinEnd)pills+='<div class="boost-pill">💎 x3 🪙: '+Math.ceil((st.boostCoinEnd-now)/1000)+dict.sec+'</div>';
   document.getElementById('active-boosts').innerHTML=pills;
-  const bx2=document.getElementById('btn-bx2');
-  if(now<st.boostX2End){bx2.disabled=true;bx2.innerText=Math.ceil((st.boostX2End-now)/1000)+dict.sec}else{bx2.disabled=st.coins<150;bx2.innerText='🪙 150'}
-  const bc=document.getElementById('btn-bcoin');
-  if(now<st.boostCoinEnd){bc.disabled=true;bc.innerText=Math.ceil((st.boostCoinEnd-now)/1000)+dict.sec}else{bc.disabled=st.coins<200;bc.innerText='🪙 200'}
-  const dayMs=86400000;
-  document.getElementById('daily-streak').innerText=st.dailyStreak;
-  document.getElementById('daily-reward').innerText=(st.dailyStreak*250).toLocaleString();
-  const bd=document.getElementById('btn-daily');
-  if(now-st.lastDaily>=dayMs){bd.disabled=false;bd.innerText=dict.claim}else{bd.disabled=true;const left=dayMs-(now-st.lastDaily);bd.innerText=Math.floor(left/3600000)+'ч '+Math.floor((left%3600000)/60000)+'м'}
+  const bx2=document.getElementById('btn-bx2');if(now<st.boostX2End){bx2.disabled=true;bx2.innerText=Math.ceil((st.boostX2End-now)/1000)+dict.sec}else{bx2.disabled=st.coins<150;bx2.innerText='🪙 150'}
+  const bc=document.getElementById('btn-bcoin');if(now<st.boostCoinEnd){bc.disabled=true;bc.innerText=Math.ceil((st.boostCoinEnd-now)/1000)+dict.sec}else{bc.disabled=st.coins<200;bc.innerText='🪙 200'}
+  const dayMs=86400000;document.getElementById('daily-streak').innerText=st.dailyStreak;document.getElementById('daily-reward').innerText=(st.dailyStreak*250).toLocaleString();
+  const bd=document.getElementById('btn-daily');if(now-st.lastDaily>=dayMs){bd.disabled=false;bd.innerText=dict.claim}else{bd.disabled=true;const left=dayMs-(now-st.lastDaily);bd.innerText=Math.floor(left/3600000)+'ч '+Math.floor((left%3600000)/60000)+'м'}
   const freeCd=43200000,bf=document.getElementById('btn-spin-free'),bp=document.getElementById('btn-spin-paid');
   if(now-st.lastFreeSpin>=freeCd){bf.disabled=isSpinning;bf.innerText=dict.spin_free}else{bf.disabled=true;const fl=freeCd-(now-st.lastFreeSpin);bf.innerText=Math.floor(fl/3600000)+'ч '+Math.floor((fl%3600000)/60000)+'м'}
   bp.disabled=isSpinning||st.coins<100;
+  const bs=document.getElementById('btn-safe-start');if(bs)bs.disabled=safeActive||st.coins<150;
 }
 
-function float(x,y,txt,col){
-  const d=document.createElement('div');d.className='float-txt';d.innerText=txt.toLowerCase();d.style.color=col;
-  d.style.left=(x-25)+'px';d.style.top=(y-25)+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),750);
-}
-
+function float(x,y,txt,col){const d=document.createElement('div');d.className='float-txt';d.innerText=txt.toLowerCase();d.style.color=col;d.style.left=(x-25)+'px';d.style.top=(y-25)+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),750)}
 let lastL=-1,lastLang='';
-function ui(){
-  const dict=i18n[st.lang],multTap=Date.now()<st.boostX2End?2:1;
-  document.getElementById('coins').innerText=st.coins.toLocaleString();
-  document.getElementById('taps').innerText=st.tot.toLocaleString();
-  document.getElementById('cps').innerText=(st.auto*2*multTap).toLocaleString();
-  document.getElementById('lvl').innerText=st.lvl;
-  document.getElementById('coin-cd').innerText=st.cd;
-  const d=getLvl(st.lvl);document.getElementById('title').innerText=d.t.toLowerCase();
-  if(lastL!==st.lvl||lastLang!==st.lang){tapBtn.innerHTML=d.svg;lastL=st.lvl;lastLang=st.lang}
-  const r=reqTaps(st.lvl),pct=st.lvl>=100?100:Math.min(100,(st.cur/r)*100);
-  document.getElementById('bar').style.width=pct+'%';
-  document.getElementById('prog').innerText=st.lvl>=100?dict.max_lvl:st.cur.toLocaleString()+' / '+r.toLocaleString();
-  ['tap','coin','auto','crit'].forEach(k=>{
-    document.getElementById('u-'+k).innerText=st[k];
-    const b=document.getElementById('b-'+k);b.innerText='🪙 '+st.cost[k].toLocaleString();b.disabled=st.coins<st.cost[k];
-  });
-}
+function ui(){const dict=i18n[st.lang],multTap=Date.now()<st.boostX2End?2:1;document.getElementById('coins').innerText=st.coins.toLocaleString();document.getElementById('taps').innerText=st.tot.toLocaleString();document.getElementById('cps').innerText=(st.auto*2*multTap).toLocaleString();document.getElementById('lvl').innerText=st.lvl;document.getElementById('coin-cd').innerText=st.cd;const d=getLvl(st.lvl);document.getElementById('title').innerText=d.t.toLowerCase();if(lastL!==st.lvl||lastLang!==st.lang){tapBtn.innerHTML=d.svg;lastL=st.lvl;lastLang=st.lang}const r=reqTaps(st.lvl),pct=st.lvl>=100?100:Math.min(100,(st.cur/r)*100);document.getElementById('bar').style.width=pct+'%';document.getElementById('prog').innerText=st.lvl>=100?dict.max_lvl:st.cur.toLocaleString()+' / '+r.toLocaleString();['tap','coin','auto','crit'].forEach(k=>{document.getElementById('u-'+k).innerText=st[k];const b=document.getElementById('b-'+k);b.innerText='🪙 '+st.cost[k].toLocaleString();b.disabled=st.coins<st.cost[k]})}
 
 function renderLeaders(){
   const dict=i18n[st.lang],w=window.Telegram&&window.Telegram.WebApp?window.Telegram.WebApp:null,user=w&&w.initDataUnsafe&&w.initDataUnsafe.user?w.initDataUnsafe.user:null;
   const myName=user?(user.first_name+(user.last_name?' '+user.last_name:'')):(st.lang==='ru'?'ты':'you');
   const m=Math.floor((Date.now()-(st.startTime||Date.now()))/60000);
-  const bots=[
-    {name:"xCHIIIPSx",level:100,taps:999999999,isTop1:true},{name:"zxdead",level:48,taps:18450200+m*12},
-    {name:"баба чай",level:40,taps:6120230},{name:"ялквмом ❤️❤️❤️",level:38,taps:3410997},
-    {name:"eblan",level:41,taps:6920400+m*9},{name:"КАК ВОЗБУДИТЬ МУЖИКА",level:36,taps:2810900+m*7},
-    {name:"optionwiu",level:32,taps:1140500+m*5},{name:"chips",level:29,taps:640200+m*4},
-    {name:"xowlwox",level:26,taps:315800+m*4},{name:"lol",level:23,taps:158400+m*3},
-    {name:"тарелочница",level:20,taps:79200+m*3},{name:"STELLA",level:18,taps:41600+m*2},
-    {name:"ksu",level:16,taps:22900+m*2},{name:".",level:14,taps:12450+m*2},
-    {name:"dellone",level:12,taps:6820+m},{name:"Елена Дилдо",level:11,taps:4910+m},
-    {name:"темщик_777",level:9,taps:2640+m},{name:"нефорша",level:8,taps:1890+m},
-    {name:"штрихкод",level:7,taps:1320},{name:"vzlom_jopi",level:6,taps:890},
-    {name:"kizaru_fan",level:5,taps:580},{name:"антихайп",level:4,taps:390},
-    {name:"qq_all",level:3,taps:240},{name:"пупупу",level:2,taps:165},
-    {name:"хзкто",level:1,taps:84},{name:"абоба228",level:1,taps:32},
-    {name:myName,level:st.lvl,taps:st.tot,isMe:true}
-  ].sort((a,b)=>b.taps-a.taps);
-  document.getElementById('leaders').innerHTML=bots.map((p,i)=>{
-    const badge=p.isTop1?'👑 ':'',meTag=p.isMe?' <span style="color:var(--cyan);font-size:12px">'+dict.you_tag+'</span>':'',col=p.isTop1?'#fbbf24':'var(--cyan)';
-    return'<div class="card '+(p.isMe?'me':'')+' '+(p.isTop1?'top1':'')+'"><div style="display:flex;align-items:center;min-width:0;padding-right:8px"><div class="rank">#'+(i+1)+'</div><div style="min-width:0"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b class="nick">'+badge+p.name+'</b>'+meTag+'</div><small style="opacity:.8">'+dict.lvl+' '+p.level+' • '+getLvl(p.level).t+'</small></div></div><b style="color:'+col+';flex-shrink:0">'+Number(p.taps).toLocaleString()+'</b></div>';
-  }).join('');
+  const bots=[{name:"xCHIIIPSx",level:100,taps:999999999,isTop1:true},{name:"zxdead",level:48,taps:18450200+m*12},{name:"dellone",level:41,taps:6920400+m*9},{name:"КАК ВОЗБУДИТЬ МУЖИКА",level:36,taps:2810900+m*7},{name:"optionwiu",level:32,taps:1140500+m*5},{name:"Елена 300 метров от вас",level:29,taps:640200+m*4},{name:"xowlwox",level:26,taps:315800+m*4},{name:"che4burek",level:23,taps:158400+m*3},{name:"микоси",level:20,taps:79200+m*3},{name:"qw-qw",level:18,taps:41600+m*2},{name:"девохха",level:16,taps:22900+m*2},{name:".",level:14,taps:12450+m*2},{name:"микози",level:12,taps:6820+m},{name:"росп",level:11,taps:4910+m},{name:"темщик_777",level:9,taps:2640+m},{name:"нефорша",level:8,taps:1890+m},{name:"штрихкод",level:7,taps:1320},{name:"vzlom_jopi",level:6,taps:890},{name:"kizaru_fan",level:5,taps:580},{name:"антихайп",level:4,taps:390},{name:"qq_all",level:3,taps:240},{name:"пупупу",level:2,taps:165},{name:"хзкто",level:1,taps:84},{name:"абоба228",level:1,taps:32},{name:myName,level:st.lvl,taps:st.tot,isMe:true}].sort((a,b)=>b.taps-a.taps);
+  document.getElementById('leaders').innerHTML=bots.map((p,i)=>{const badge=p.isTop1?'👑 ':'',meTag=p.isMe?' <span style="color:var(--cyan);font-size:12px">'+dict.you_tag+'</span>':'',col=p.isTop1?'#fbbf24':'var(--cyan)';return'<div class="card '+(p.isMe?'me':'')+' '+(p.isTop1?'top1':'')+'"><div style="display:flex;align-items:center;min-width:0;padding-right:8px"><div class="rank">#'+(i+1)+'</div><div style="min-width:0"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b class="nick">'+badge+p.name+'</b>'+meTag+'</div><small style="opacity:.8">'+dict.lvl+' '+p.level+' • '+getLvl(p.level).t+'</small></div></div><b style="color:'+col+';flex-shrink:0">'+Number(p.taps).toLocaleString()+'</b></div>'}).join('');
 }
 
-function tab(id,btn){
-  vibrate('light');
-  document.querySelectorAll('.tab').forEach(e=>{e.classList.remove('active');e.style.display='none'});
-  document.querySelectorAll('.nav-btn').forEach(e=>e.classList.remove('active'));
-  const el=document.getElementById('tab-'+id);el.classList.add('active');el.style.display=id==='game'?'flex':'block';
-  btn.classList.add('active');
-  if(id==='leaders')renderLeaders();if(id==='boosts')updateTimers();if(id==='ach')renderAchievements();
+function tab(id,btn){vibrate('light');document.querySelectorAll('.tab').forEach(e=>{e.classList.remove('active');e.style.display='none'});document.querySelectorAll('.nav-btn').forEach(e=>e.classList.remove('active'));const el=document.getElementById('tab-'+id);el.classList.add('active');el.style.display=id==='game'?'flex':'block';btn.classList.add('active');if(id==='leaders')renderLeaders();if(id==='boosts')updateTimers();if(id==='ach')renderAchievements()}
+
+function runLoader(){
+  let pct=0;const fill=document.getElementById('load-fill'),txt=document.getElementById('load-pct'),stTxt=document.getElementById('load-status');
+  const iv=setInterval(()=>{
+    pct+=2;if(pct>100)pct=100;
+    fill.style.width=pct+'%';txt.innerText=pct+'%';
+    if(pct===40)stTxt.innerText=st.lang==='ru'?'настройка жидкого стекла...':'polishing liquid glass...';
+    if(pct===80)stTxt.innerText=st.lang==='ru'?'загрузка пачки чипсов...':'loading chip pack...';
+    if(pct>=100){
+      clearInterval(iv);
+      const ld=document.getElementById('loader');ld.style.opacity='0';
+      setTimeout(()=>{ld.style.display='none';checkOfflineIncome()},450);
+    }
+  },100);
 }
 
-setTheme(st.theme);setLang(st.lang);applySnow();updateBanScreen();checkOfflineIncome();updateTimers();checkAchDot();ui();
+initSafeGrid();setTheme(st.theme);setLang(st.lang);applySnow();applyMusic();updateBanScreen();updateTimers();checkAchDot();ui();runLoader();
 </script>
 </body>
 </html>
