@@ -1353,6 +1353,25 @@ function admAct(act){
   }
   document.getElementById('adm-log').innerText = 'выполнено: ' + act + ' (' + n + ')';
 }
+(function bindTgUser(){
+  const u = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user;
+  if(!u || !u.id) return;
+  const userKey = 'chipsClicker_tg_' + u.id;
+  const userSave = localStorage.getItem(userKey);
+  if(userSave){
+    st = Object.assign(loadSave(), JSON.parse(userSave));
+  } else {
+    localStorage.removeItem(SAVE_KEY);
+    st = loadSave();
+    st.playerId = 'CHIPS-' + String(u.id).slice(-6).padStart(6, '0');
+  }
+  window.save = function(){
+    if(isLoading) return;
+    st.lastSeen = Date.now();
+    localStorage.setItem(userKey, JSON.stringify(st));
+  };
+  ui(); renderShopSkins(); checkAchDot();
+})();
 
 </script>
 </body>
