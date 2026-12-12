@@ -4,9 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>чипс. путь к власти</title>
-<script>
-(function(){var s=document.createElement('script');s.src='https://telegram.org'+'/js/telegram-web-app.js';s.onload=function(){if(window.Telegram&&window.Telegram.WebApp){window.Telegram.WebApp.ready();window.Telegram.WebApp.expand()}};document.head.appendChild(s)})();
-</script>
+<script src="https://telegram.org"></script>
+<script>if(window.Telegram&&window.Telegram.WebApp){window.Telegram.WebApp.ready();window.Telegram.WebApp.expand();}</script>
 <style>
 :root{--bg:#070410;--txt:#ffffff;--glass:rgba(255,255,255,0.07);--glass-hi:rgba(255,255,255,0.14);--border:rgba(255,255,255,0.22);--neon:#a855f7;--pink:#ec4899;--gold:#fbbf24;--cyan:#22d3ee;--orb1:#7e22ce;--orb2:#db2777;--orb3:#2563eb}
 *{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent;text-transform:lowercase}
@@ -491,10 +490,11 @@ function applyMusic(){
 }
 
 let isLoading=true;
-const SAVE_KEY='chipsClicker_MainSave';
+const tgUser = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user;
+const tgUid = tgUser && tgUser.id ? String(tgUser.id) : 'guest';
+const SAVE_KEY = 'chipsClicker_Save_' + tgUid;
 function loadSave(){
   let saved=localStorage.getItem(SAVE_KEY);
-  if(!saved)for(const k of['clickerNeonV2','clickerNeonV1','clickerV4','clickerV3','clickerSaveV2','clickerSave']){const old=localStorage.getItem(k);if(old){saved=old;break}}
   const p=saved?JSON.parse(saved):{};
   const rndId='CHIPS-'+Math.floor(100000+Math.random()*900000);
   let pid=p.playerId||rndId;
