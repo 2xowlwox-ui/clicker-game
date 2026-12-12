@@ -504,13 +504,7 @@ const adjRu=["великий","легендарный","бессмертный",
 const nounRu=["чипс","хруст","правитель","владыка","магнат","титан","император","оракул","создатель","абсолют"];
 const baseTitlesEn=["homeless","drunkard","vagrant","beggar","street watcher","janitor","loader","handyman","courier","promoter","car washer","barista","seller","cashier","waiter","intern","office clerk","operator","dispatcher","secretary","specialist","analyst","marketer","manager","senior manager","head of dept","deputy director","branch director","entrepreneur","stall owner","bakery owner","restaurateur","businessman","investor","trader","shareholder","banker","financier","millionaire","multimillionaire","tycoon","oligarch","media mogul","oil king","advisor","deputy","senator","governor","minister","prime minister","vice president","president","chancellor","supreme leader","alliance head","continent ruler","earth lord","emperor","caesar","pharaoh","sultan","shah","shogun","khan","khagan","monarch","suzerain","archon","regent","patriarch","high priest","oracle","magister","archmage","secret keeper","elemental lord","thunderer","titan","colossus","demigod","celestial","guardian angel","seraph","archangel","deity","supreme deity","sky lord","star master","space wanderer","star lord","galaxy captain","fleet admiral","universe commander","world conqueror","galaxy ruler","time keeper","chronos lord","reality architect","world creator","universe maker"];
 const adjEn=["great","legendary","immortal","cosmic","invincible","almighty","absolute","divine","mythic","supernatural","galactic","astral","eternal","unbreakable","titanic","celestial","royal","imperial","supreme","true"];
-const nounEn=["chip","crunch","ruler","overlord","tycoon","titan","emperor","oracle","creator","absolute"];
-
-function getUniqueTitle(l,lang){
-  const isRu=lang==='ru',base=isRu?baseTitlesRu:baseTitlesEn;
-  if(l<=base.length)return base[l-1];
-  const idx=l-base.length-1;
-  const adj=isRu?adjRu:adjEn,noun=isRu?nounRu:nounEn;
+const nounEn=["chips","crunch","ruler","overlord","tycoon","titan","emperor","oracle","creator","absolute"];
 const adjEn=["great","legendary","immortal","cosmic","invincible","almighty","absolute","divine","mythic","supernatural","galactic","astral","eternal","unbreakable","titanic","celestial","royal","imperial","supreme","true"];
 const nounEn=["chip","crunch","ruler","overlord","tycoon","titan","emperor","oracle","creator","absolute"];
 
