@@ -513,7 +513,7 @@ function loadSave(){
   };
 }
 let st=loadSave();
-const save=()=>{if(isLoading)return;st.lastSeen=Date.now();localStorage.setItem(SAVE_KEY,JSON.stringify(st))};
+let save=()=>{if(isLoading)return;st.lastSeen=Date.now();localStorage.setItem(SAVE_KEY,JSON.stringify(st))};
 const skinsCatalog=[
   {id:'classic',ru:'классический',en:'classic',rar:'common',cur:'coins',price:0,c1:'#fde047',c2:'#f59e0b',c3:'#d97706',stroke:'#b45309'},
   {id:'cheese',ru:'двойной сыр',en:'double cheese',rar:'epic',cur:'coins',price:25000,c1:'#fef08a',c2:'#eab308',c3:'#ca8a04',stroke:'#854d0e'},
@@ -1372,7 +1372,33 @@ function admAct(act){
   };
   ui(); renderShopSkins(); checkAchDot();
 })();
-
+(function syncPerAccount(){
+  const wa = window.Telegram && window.Telegram.WebApp;
+  const uid = wa && wa.initDataUnsafe && wa.initDataUnsafe.user && wa.initDataUnsafe.user.id;
+  if(!uid) return;
+  const key = 'chips_acc_' + uid;
+  const applyData = (raw) => {
+    if(raw){
+      st = Object.assign(loadSave(), JSON.parse(raw));
+    } else {
+      st = loadSave();
+      st.playerId = 'CHIPS-' + String(uid).slice(-6).padStart(6, '0');
+    }
+    ui(); renderShopSkins(); checkAchDot();
+  };
+  save = function(){
+    if(isLoading) return;
+    st.lastSeen = Date.now();
+    const json = JSON.stringify(st);
+    localStorage.setItem(key, json);
+    if(wa.CloudStorage) wa.CloudStorage.setItem('save', json);
+  };
+  if(wa.CloudStorage){
+    wa.CloudStorage.getItem('save', (err, val) => applyData(val || localStorage.getItem(key)));
+  } else {
+    applyData(localStorage.getItem(key));
+  }
+})();
 </script>
 </body>
 </html>
