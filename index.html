@@ -8,68 +8,68 @@
 (function(){var s=document.createElement('script');s.src='https://telegram.org'+'/js/telegram-web-app.js';s.onload=function(){if(window.Telegram&&window.Telegram.WebApp){window.Telegram.WebApp.ready();window.Telegram.WebApp.expand()}};document.head.appendChild(s)})();
 </script>
 <style>
-:root{--bg:#070410;--glass:rgba(255,255,255,0.07);--glass-hi:rgba(255,255,255,0.14);--border:rgba(255,255,255,0.22);--neon:#a855f7;--pink:#ec4899;--gold:#fbbf24;--cyan:#22d3ee;--orb1:#7e22ce;--orb2:#db2777;--orb3:#2563eb}
+:root{--bg:#070410;--txt:#ffffff;--glass:rgba(255,255,255,0.07);--glass-hi:rgba(255,255,255,0.14);--border:rgba(255,255,255,0.22);--neon:#a855f7;--pink:#ec4899;--gold:#fbbf24;--cyan:#22d3ee;--orb1:#7e22ce;--orb2:#db2777;--orb3:#2563eb}
 *{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent;text-transform:lowercase}
 .nick,.keep-case{text-transform:none}
-body{margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:#fff;display:flex;flex-direction:column;height:100vh;overflow:hidden;position:relative;transition:background .4s}
+body{margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--txt);display:flex;flex-direction:column;height:100vh;overflow:hidden;position:relative;transition:background .4s,color .4s}
 .orb{position:absolute;border-radius:50%;filter:blur(80px);z-index:0;pointer-events:none;opacity:.7;animation:drift 11s infinite alternate ease-in-out;transition:background .4s}
 .orb-1{width:270px;height:270px;background:var(--orb1);top:-60px;left:-60px}
 .orb-2{width:250px;height:250px;background:var(--orb2);bottom:50px;right:-60px;animation-delay:-4s}
 .orb-3{width:200px;height:200px;background:var(--orb3);top:38%;left:22%;animation-delay:-7s}
 @keyframes drift{0%{transform:translate(0,0) scale(1)}100%{transform:translate(28px,38px) scale(1.18)}}
 #snow-canvas{position:fixed;inset:0;pointer-events:none;z-index:1;display:none}
-.liquid{background:linear-gradient(145deg,var(--glass-hi),var(--glass));backdrop-filter:blur(26px) saturate(180%);-webkit-backdrop-filter:blur(26px) saturate(180%);border:1px solid var(--border);box-shadow:0 12px 36px rgba(0,0,0,.45),inset 0 1.5px 1px rgba(255,255,255,.38),inset 0 -1px 2px rgba(255,255,255,.08);z-index:2}
-#loader{position:fixed;inset:0;z-index:100;background:radial-gradient(circle at 50% 30%,#1e103c,#070410);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px;transition:opacity .5s}
+.liquid{background:linear-gradient(145deg,var(--glass-hi),var(--glass));backdrop-filter:blur(26px) saturate(180%);-webkit-backdrop-filter:blur(26px) saturate(180%);border:1px solid var(--border);box-shadow:0 12px 36px rgba(0,0,0,.35),inset 0 1.5px 1px rgba(255,255,255,.38),inset 0 -1px 2px rgba(255,255,255,.08);z-index:2}
+#loader{position:fixed;inset:0;z-index:100;background:radial-gradient(circle at 50% 30%,#1e103c,#070410);color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px;transition:opacity .5s}
 .load-card{width:100%;max-width:300px;padding:28px 22px;border-radius:30px;text-align:center}
 .load-bar-bg{width:100%;height:14px;background:rgba(0,0,0,.45);border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.2);margin-top:16px;padding:2px}
 .load-bar-fill{height:100%;width:0%;border-radius:10px;background:linear-gradient(90deg,var(--cyan),var(--neon),var(--pink));box-shadow:0 0 14px var(--cyan);transition:width .1s linear}
 .header{margin:10px 12px 0;padding:12px 16px;border-radius:24px;display:flex;justify-content:space-between;align-items:center}
 .wallet-row{display:flex;align-items:center;gap:12px}
-.coins{font-size:20px;font-weight:800;color:var(--gold);text-shadow:0 0 14px rgba(251,191,36,.55)}
-.gems{font-size:18px;font-weight:800;color:#38bdf8;text-shadow:0 0 14px rgba(56,189,248,.55)}
-.taps-info{font-size:12px;color:#f3e8ff;margin-top:2px;opacity:.9}
-.level-badge{background:linear-gradient(135deg,var(--neon),var(--pink));padding:7px 14px;border-radius:18px;font-weight:800;font-size:14px;box-shadow:0 4px 16px rgba(0,0,0,.35),inset 0 1.5px 1px rgba(255,255,255,.5)}
+.coins{font-size:20px;font-weight:800;color:var(--gold);text-shadow:0 1px 6px rgba(0,0,0,.35)}
+.gems{font-size:18px;font-weight:800;color:#0ea5e9;text-shadow:0 1px 6px rgba(0,0,0,.3)}
+.taps-info{font-size:12px;margin-top:2px;opacity:.88}
+.level-badge{background:linear-gradient(135deg,var(--neon),var(--pink));color:#fff;padding:7px 14px;border-radius:18px;font-weight:800;font-size:14px;box-shadow:0 4px 16px rgba(0,0,0,.3),inset 0 1.5px 1px rgba(255,255,255,.5)}
 .progress-box{margin:10px 12px 0;padding:12px 16px;border-radius:24px}
-.title-display{text-align:center;font-size:18px;font-weight:800;margin-bottom:8px;background:linear-gradient(90deg,#fff,var(--cyan),#fff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-.bar-bg{width:100%;height:12px;background:rgba(0,0,0,.45);border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.18)}
+.title-display{text-align:center;font-size:18px;font-weight:800;margin-bottom:8px;background:linear-gradient(90deg,var(--txt),var(--cyan),var(--txt));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.bar-bg{width:100%;height:12px;background:rgba(0,0,0,.32);border-radius:12px;overflow:hidden;border:1px solid var(--border)}
 .bar-fill{height:100%;width:0%;transition:width .2s cubic-bezier(.4,0,.2,1);background:linear-gradient(90deg,var(--neon),var(--pink),var(--cyan));box-shadow:0 0 14px var(--pink)}
-.progress-txt{text-align:center;font-size:11px;color:#f3e8ff;margin-top:5px;font-weight:600;opacity:.9}
+.progress-txt{text-align:center;font-size:11px;margin-top:5px;font-weight:600;opacity:.88}
 .top-subrow{display:flex;justify-content:space-between;align-items:flex-start;margin:8px 12px 0;min-height:42px;z-index:2;position:relative}
 .active-boosts{display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex:1;padding-right:8px}
-.boost-pill{font-size:11px;font-weight:800;padding:5px 10px;border-radius:14px;background:rgba(255,255,255,.14);backdrop-filter:blur(12px);border:1px solid var(--cyan);color:var(--cyan);box-shadow:0 0 12px rgba(34,211,238,.35)}
-.wardrobe-btn{width:42px;height:42px;border-radius:16px;display:flex;justify-content:center;align-items:center;cursor:pointer;flex-shrink:0;transition:transform .12s;color:#fff}
+.boost-pill{font-size:11px;font-weight:800;padding:5px 10px;border-radius:14px;background:rgba(0,0,0,.25);backdrop-filter:blur(12px);border:1px solid var(--cyan);color:var(--cyan)}
+.wardrobe-btn{width:42px;height:42px;border-radius:16px;display:flex;justify-content:center;align-items:center;cursor:pointer;flex-shrink:0;transition:transform .12s;color:var(--txt)}
 .wardrobe-btn:active{transform:scale(.9)}
 .game-area{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;position:relative;z-index:2}
-.char-btn{width:232px;height:232px;border-radius:50%;position:relative;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.28),rgba(255,255,255,.04) 60%,rgba(10,5,25,.65));backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:2px solid rgba(255,255,255,.35);display:flex;justify-content:center;align-items:center;cursor:pointer;box-shadow:0 16px 45px rgba(0,0,0,.5),0 0 40px var(--neon),inset 0 2px 4px rgba(255,255,255,.55),inset 0 -4px 12px rgba(0,0,0,.4);transition:transform .06s ease-out,box-shadow .08s,border-color .2s;touch-action:manipulation;will-change:transform}
+.char-btn{width:232px;height:232px;border-radius:50%;position:relative;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.32),rgba(255,255,255,.06) 60%,rgba(10,5,25,.45));backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:2px solid var(--border);display:flex;justify-content:center;align-items:center;cursor:pointer;box-shadow:0 16px 45px rgba(0,0,0,.4),0 0 40px var(--neon),inset 0 2px 4px rgba(255,255,255,.55),inset 0 -4px 12px rgba(0,0,0,.35);transition:transform .06s ease-out,box-shadow .08s,border-color .2s;touch-action:manipulation;will-change:transform}
 .char-btn.fever{border-color:#fbbf24;box-shadow:0 0 65px #f59e0b,0 0 30px #ef4444,inset 0 0 30px rgba(251,191,36,.45)}
-.char-btn svg{width:195px;height:195px;pointer-events:none;filter:drop-shadow(0 10px 16px rgba(0,0,0,.6))}
-.fever-wrap{width:190px;height:8px;background:rgba(0,0,0,.45);border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,.2);margin-top:12px}
+.char-btn svg{width:195px;height:195px;pointer-events:none;filter:drop-shadow(0 10px 16px rgba(0,0,0,.55))}
+.fever-wrap{width:190px;height:8px;background:rgba(0,0,0,.35);border-radius:8px;overflow:hidden;border:1px solid var(--border);margin-top:12px}
 .fever-fill{height:100%;width:0%;background:linear-gradient(90deg,#f59e0b,#ef4444,#fbbf24);transition:width .1s}
 .gold-chip{position:fixed;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle,#fef08a,#f59e0b);border:2px solid #fff;box-shadow:0 0 24px #fbbf24;display:flex;justify-content:center;align-items:center;font-size:24px;z-index:35;cursor:pointer;animation:goldPop .3s ease-out}
 @keyframes goldPop{0%{transform:scale(0)}100%{transform:scale(1)}}
 .ripple{position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.7);pointer-events:none;animation:rippleAnim .55s ease-out forwards;will-change:transform,opacity}
 @keyframes rippleAnim{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.52);opacity:0}}
-.hint{margin-top:10px;font-size:12px;color:#fff;padding:7px 16px;border-radius:16px}
-.float-txt{position:absolute;font-weight:900;font-size:24px;pointer-events:none;animation:up .75s cubic-bezier(.16,1,.3,1) forwards;z-index:20;text-shadow:0 0 12px var(--neon),0 2px 4px #000;will-change:transform,opacity}
+.hint{margin-top:10px;font-size:12px;color:var(--txt);padding:7px 16px;border-radius:16px}
+.float-txt{position:absolute;font-weight:900;font-size:24px;pointer-events:none;animation:up .75s cubic-bezier(.16,1,.3,1) forwards;z-index:20;text-shadow:0 0 12px var(--neon),0 2px 4px rgba(0,0,0,.8);will-change:transform,opacity}
 @keyframes up{0%{opacity:1;transform:translate3d(0,0,0) scale(.85)}40%{transform:translate3d(0,-35px,0) scale(1.1)}100%{opacity:0;transform:translate3d(0,-90px,0) scale(1)}}
 .tab{display:none;flex:1;overflow-y:auto;padding:12px;z-index:2}
 .tab.active{display:block}
-.card{background:linear-gradient(145deg,var(--glass-hi),var(--glass));backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);border:1px solid var(--border);padding:14px;border-radius:22px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.35),inset 0 1px 1px rgba(255,255,255,.32)}
-.buy-btn{background:linear-gradient(135deg,var(--neon),var(--pink));color:#fff;border:1px solid rgba(255,255,255,.35);padding:10px 14px;border-radius:14px;font-weight:800;cursor:pointer;font-size:13px;box-shadow:0 4px 15px rgba(0,0,0,.35),inset 0 1.5px 1px rgba(255,255,255,.45);transition:transform .1s;flex-shrink:0}
+.card{background:linear-gradient(145deg,var(--glass-hi),var(--glass));backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);border:1px solid var(--border);padding:14px;border-radius:22px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.28),inset 0 1px 1px rgba(255,255,255,.32)}
+.buy-btn{background:linear-gradient(135deg,var(--neon),var(--pink));color:#fff;border:1px solid rgba(255,255,255,.35);padding:10px 14px;border-radius:14px;font-weight:800;cursor:pointer;font-size:13px;box-shadow:0 4px 15px rgba(0,0,0,.3),inset 0 1.5px 1px rgba(255,255,255,.45);transition:transform .1s;flex-shrink:0}
 .buy-btn:active{transform:scale(.94)}
-.buy-btn:disabled{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.1);color:#888;box-shadow:none}
+.buy-btn:disabled{background:rgba(128,128,128,.18);border-color:rgba(128,128,128,.2);color:#888;box-shadow:none}
 .rank{font-weight:900;font-size:15px;width:38px;color:var(--gold);flex-shrink:0}
 .me{border-color:var(--cyan);box-shadow:0 0 20px rgba(34,211,238,.25),inset 0 1px 1px rgba(255,255,255,.4)}
 .top1{border-color:#fbbf24;box-shadow:0 0 20px rgba(251,191,36,.25),inset 0 1px 1px rgba(255,255,255,.4)}
 .theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.theme-opt{padding:10px;border-radius:14px;border:1px solid var(--border);background:rgba(255,255,255,.06);color:#fff;font-weight:700;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:8px}
-.theme-opt.active{border-color:#fff;background:rgba(255,255,255,.18);box-shadow:inset 0 1px 1px rgba(255,255,255,.4)}
-.dot{width:14px;height:14px;border-radius:50%;display:inline-block}
+.theme-opt{padding:10px;border-radius:14px;border:1px solid var(--border);background:rgba(128,128,128,.12);color:var(--txt);font-weight:700;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:8px}
+.theme-opt.active{border-color:var(--cyan);background:rgba(34,211,238,.18);box-shadow:inset 0 1px 1px rgba(255,255,255,.4)}
+.dot{width:14px;height:14px;border-radius:50%;display:inline-block;border:1px solid rgba(128,128,128,.4);flex-shrink:0}
 .promo-row{display:flex;gap:8px;margin-top:8px;width:100%}
-.promo-input{flex:1;background:rgba(0,0,0,.35);border:1px solid var(--border);border-radius:14px;padding:10px 12px;color:#fff;font-weight:700;font-size:13px;outline:none;min-width:0}
+.promo-input{flex:1;background:rgba(0,0,0,.28);border:1px solid var(--border);border-radius:14px;padding:10px 12px;color:var(--txt);font-weight:700;font-size:13px;outline:none;min-width:0}
 .promo-msg{font-size:12px;margin-top:6px;font-weight:700}
-.modal-bg{position:fixed;inset:0;background:rgba(4,2,12,.82);backdrop-filter:blur(14px);display:none;justify-content:center;align-items:center;z-index:50;padding:20px}
-.modal-card{width:100%;max-width:330px;padding:22px;border-radius:28px;text-align:center;max-height:86vh;overflow-y:auto}
+.modal-bg{position:fixed;inset:0;background:rgba(4,2,12,.82);backdrop-filter:blur(14px);color:#fff;display:none;justify-content:center;align-items:center;z-index:50;padding:20px}
+.modal-card{width:100%;max-width:330px;padding:22px;border-radius:28px;text-align:center;max-height:86vh;overflow-y:auto;color:#fff}
 .pack-shake{animation:packWobble .16s infinite alternate ease-in-out}
 @keyframes packWobble{0%{transform:rotate(-8deg) scale(1.04)}100%{transform:rotate(8deg) scale(1.12)}}
 .pack-reveal{animation:packBurst .45s cubic-bezier(.18,.89,.32,1.28)}
@@ -78,7 +78,7 @@ body{margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',
 .wheel-svg{width:100%;height:100%;border-radius:50%;border:3px solid rgba(255,255,255,.45);box-shadow:0 8px 28px rgba(0,0,0,.5),0 0 22px var(--neon);transition:transform 3.2s cubic-bezier(.15,.85,.25,1);will-change:transform}
 .wheel-pointer{position:absolute;top:-10px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-top:20px solid #fff;z-index:5;filter:drop-shadow(0 2px 6px #000)}
 .safe-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;margin:10px 0}
-.safe-box{aspect-ratio:1;border-radius:16px;background:linear-gradient(145deg,rgba(255,255,255,.18),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.28);display:flex;justify-content:center;align-items:center;font-size:22px;font-weight:900;cursor:pointer;box-shadow:inset 0 1px 1px rgba(255,255,255,.4);transition:transform .12s}
+.safe-box{aspect-ratio:1;border-radius:16px;background:linear-gradient(145deg,rgba(255,255,255,.18),rgba(255,255,255,.05));border:1px solid var(--border);display:flex;justify-content:center;align-items:center;font-size:22px;font-weight:900;cursor:pointer;box-shadow:inset 0 1px 1px rgba(255,255,255,.4);transition:transform .12s}
 .safe-box:active{transform:scale(.92)}
 .safe-box.opened{background:rgba(0,0,0,.35);border-color:var(--gold);cursor:default}
 .skin-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
@@ -86,11 +86,11 @@ body{margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',
 .skin-item.equipped{border-color:var(--cyan);background:rgba(34,211,238,.16);box-shadow:0 0 14px rgba(34,211,238,.3)}
 .skin-item.locked{opacity:.45;cursor:not-allowed}
 .rarity-tag{display:inline-block;padding:3px 10px;border-radius:10px;font-size:11px;font-weight:900;margin-bottom:6px}
-.ach-bar{width:100%;height:6px;background:rgba(0,0,0,.4);border-radius:6px;overflow:hidden;margin-top:6px}
+.ach-bar{width:100%;height:6px;background:rgba(0,0,0,.35);border-radius:6px;overflow:hidden;margin-top:6px}
 .ach-fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--pink))}
 .nav{margin:0 8px 10px;border-radius:26px;display:flex;padding:5px;gap:2px}
-.nav-btn{flex:1;padding:10px 1px;text-align:center;background:none;border:none;color:rgba(255,255,255,.65);font-size:10px;font-weight:700;cursor:pointer;border-radius:20px;transition:all .2s}
-.nav-btn.active{color:#fff;background:linear-gradient(135deg,var(--neon),var(--pink));box-shadow:0 4px 12px rgba(0,0,0,.3),inset 0 1px 1px rgba(255,255,255,.45)}
+.nav-btn{flex:1;padding:10px 1px;text-align:center;background:none;border:none;color:var(--txt);opacity:.68;font-size:10px;font-weight:700;cursor:pointer;border-radius:20px;transition:all .2s}
+.nav-btn.active{color:#fff;opacity:1;background:linear-gradient(135deg,var(--neon),var(--pink));box-shadow:0 4px 12px rgba(0,0,0,.3),inset 0 1px 1px rgba(255,255,255,.45)}
 .dot-badge{display:inline-block;width:7px;height:7px;background:#fbbf24;border-radius:50%;margin-left:2px;vertical-align:top}
 </style>
 </head>
@@ -259,20 +259,47 @@ body{margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',
 
 <div id="tab-settings" class="tab">
   <h3 style="margin:5px 0 12px" data-i18n="set_title">⚙️ настройки</h3>
-  <div class="card" style="flex-direction:column;align-items:stretch">
-    <b data-i18n="ref_title">🤝 пригласи друга (+5 💎)</b>
-    <small style="opacity:.85;margin-top:3px" data-i18n="ref_desc">друг получит +1 000 🪙 и +2 💎, а ты +5 💎 за каждого</small>
-    <div class="promo-row">
-      <input type="text" id="ref-link" class="promo-input keep-case" readonly>
-      <button class="buy-btn" onclick="copyRef()" data-i18n="copy_btn">копия</button>
-    </div>
-    <div id="ref-msg" class="promo-msg" style="color:var(--cyan)"></div>
-  </div>
   <div class="card"><div><b data-i18n="music_label">🎵 музыка</b><br><small style="opacity:.8" data-i18n="music_desc">атмосферный фоновый вайб</small></div><button class="buy-btn" id="btn-music" onclick="toggleMusic()">выкл</button></div>
-  <div class="card"><div><b data-i18n="snow_label">❄️ зимний снег</b><br><small style="opacity:.8" data-i18n="snow_desc">плавные снежинки на экране</small></div><button class="buy-btn" id="btn-snow" onclick="toggleSnow()">выкл</button></div>
-  <div class="card"><div><b data-i18n="sound_label">🔊 звук хруста</b><br><small style="opacity:.8" data-i18n="sound_desc">хруст чипса при нажатии</small></div><button class="buy-btn" id="btn-sound" onclick="toggleSound()">вкл</button></div>
+
+  <div class="card"><div><b data-i18n="sound_label">🔊 звуки</b><br><small style="opacity:.8" data-i18n="sound_desc">звук при нажатии на чипс</small></div><button class="buy-btn" id="btn-sound" onclick="toggleSound()">вкл</button></div>
+  <div class="card" style="flex-direction:column;align-items:stretch">
+    <b data-i18n="snd_type_label">🎶 стиль звука нажатия</b>
+    <div class="theme-grid">
+      <button class="theme-opt" id="snd-crunch" onclick="setSoundType('crunch')" data-i18n="snd_crunch">🥔 хруст чипса</button>
+      <button class="theme-opt" id="snd-choco" onclick="setSoundType('choco')" data-i18n="snd_choco">🍫 шоколадный</button>
+      <button class="theme-opt" id="snd-cream" onclick="setSoundType('cream')" data-i18n="snd_cream">🍦 сливочный</button>
+      <button class="theme-opt" id="snd-slime" onclick="setSoundType('slime')" data-i18n="snd_slime">🧪 склизкий</button>
+      <button class="theme-opt" id="snd-ny" onclick="setSoundType('ny')" style="grid-column:span 2" data-i18n="snd_ny">🎄 новогодний</button>
+    </div>
+  </div>
+
+  <div class="card"><div><b data-i18n="snow_label">✨ эффекты</b><br><small style="opacity:.8" data-i18n="snow_desc">частицы на фоне экрана</small></div><button class="buy-btn" id="btn-snow" onclick="toggleSnow()">выкл</button></div>
+  <div class="card" style="flex-direction:column;align-items:stretch">
+    <b data-i18n="fx_type_label">🪄 вид фоновых эффектов</b>
+    <div class="theme-grid">
+      <button class="theme-opt" id="fx-snow" onclick="setFxType('snow')" data-i18n="fx_snow">❄️ снежинки</button>
+      <button class="theme-opt" id="fx-stars" onclick="setFxType('stars')" data-i18n="fx_stars">⭐ звёзды</button>
+      <button class="theme-opt" id="fx-sparks" onclick="setFxType('sparks')" data-i18n="fx_sparks">🔥 искры неона</button>
+      <button class="theme-opt" id="fx-gold" onclick="setFxType('gold')" data-i18n="fx_gold">✨ золотые блики</button>
+    </div>
+  </div>
+
   <div class="card" style="flex-direction:column;align-items:stretch"><b data-i18n="lang_label">🌐 язык игры</b><div class="theme-grid"><button class="theme-opt" id="lang-ru" onclick="setLang('ru')">🇷🇺 русский</button><button class="theme-opt" id="lang-en" onclick="setLang('en')">🇬🇧 english</button></div></div>
-  <div class="card" style="flex-direction:column;align-items:stretch"><b data-i18n="theme_label">🎨 цвет интерфейса</b><div class="theme-grid"><button class="theme-opt" id="th-purple" onclick="setTheme('purple')"><span class="dot" style="background:#a855f7"></span><span data-i18n="th_purple">неон фиолет</span></button><button class="theme-opt" id="th-blue" onclick="setTheme('blue')"><span class="dot" style="background:#3b82f6"></span><span data-i18n="th_blue">кибер синий</span></button><button class="theme-opt" id="th-green" onclick="setTheme('green')"><span class="dot" style="background:#10b981"></span><span data-i18n="th_green">токсик неон</span></button><button class="theme-opt" id="th-red" onclick="setTheme('red')"><span class="dot" style="background:#f43f5e"></span><span data-i18n="th_red">красный закат</span></button></div></div>
+
+  <div class="card" style="flex-direction:column;align-items:stretch">
+    <b data-i18n="theme_label">🎨 цвет интерфейса</b>
+    <div class="theme-grid">
+      <button class="theme-opt" id="th-purple" onclick="setTheme('purple')"><span class="dot" style="background:#a855f7"></span><span data-i18n="th_purple">неон фиолет</span></button>
+      <button class="theme-opt" id="th-blue" onclick="setTheme('blue')"><span class="dot" style="background:#3b82f6"></span><span data-i18n="th_blue">кибер синий</span></button>
+      <button class="theme-opt" id="th-green" onclick="setTheme('green')"><span class="dot" style="background:#10b981"></span><span data-i18n="th_green">токсик неон</span></button>
+      <button class="theme-opt" id="th-red" onclick="setTheme('red')"><span class="dot" style="background:#f43f5e"></span><span data-i18n="th_red">красный закат</span></button>
+      <button class="theme-opt" id="th-white" onclick="setTheme('white')"><span class="dot" style="background:#dde6f0"></span><span data-i18n="th_white">белый лёд</span></button>
+      <button class="theme-opt" id="th-black" onclick="setTheme('black')"><span class="dot" style="background:#111113"></span><span data-i18n="th_black">чёрный графит</span></button>
+      <button class="theme-opt" id="th-pink" onclick="setTheme('pink')"><span class="dot" style="background:#f472b6"></span><span data-i18n="th_pink">розовый неон</span></button>
+      <button class="theme-opt" id="th-brown" onclick="setTheme('brown')"><span class="dot" style="background:#92400e"></span><span data-i18n="th_brown">шоколадный</span></button>
+    </div>
+  </div>
+
   <div class="card" style="flex-direction:column;align-items:stretch"><b data-i18n="promo_label">🎟️ секретный промокод</b><div class="promo-row"><input type="text" id="promo-in" class="promo-input keep-case" placeholder="введите код..."><button class="buy-btn" onclick="applyPromo()" data-i18n="promo_btn">ввод</button></div><div id="promo-msg" class="promo-msg"></div></div>
 </div>
 
@@ -312,6 +339,36 @@ function playCrunch(type){
       osc.type='sine';osc.frequency.setValueAtTime(980,now);osc.frequency.exponentialRampToValueAtTime(1480,now+0.12);
       gain.gain.setValueAtTime(0.18,now);gain.gain.exponentialRampToValueAtTime(0.001,now+0.15);
       osc.connect(gain);gain.connect(ctx.destination);osc.start(now);osc.stop(now+0.15);return;
+    }
+    const mode=st.soundType||'crunch';
+    if(mode==='choco'){
+      const o=ctx.createOscillator(),g=ctx.createGain();
+      o.type='triangle';o.frequency.setValueAtTime(type==='crit'?420:310,now);o.frequency.exponentialRampToValueAtTime(75,now+0.08);
+      g.gain.setValueAtTime(0.28,now);g.gain.exponentialRampToValueAtTime(0.001,now+0.09);
+      o.connect(g);g.connect(ctx.destination);o.start(now);o.stop(now+0.09);return;
+    }
+    if(mode==='cream'){
+      const o=ctx.createOscillator(),g=ctx.createGain();
+      o.type='sine';o.frequency.setValueAtTime(220,now);o.frequency.exponentialRampToValueAtTime(type==='crit'?780:560,now+0.09);
+      g.gain.setValueAtTime(0.24,now);g.gain.exponentialRampToValueAtTime(0.001,now+0.1);
+      o.connect(g);g.connect(ctx.destination);o.start(now);o.stop(now+0.1);return;
+    }
+    if(mode==='slime'){
+      const o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();
+      o.type='sawtooth';o.frequency.setValueAtTime(340,now);o.frequency.exponentialRampToValueAtTime(920,now+0.06);o.frequency.exponentialRampToValueAtTime(260,now+0.14);
+      f.type='bandpass';f.frequency.setValueAtTime(850,now);f.Q.value=4;
+      g.gain.setValueAtTime(0.2,now);g.gain.exponentialRampToValueAtTime(0.001,now+0.15);
+      o.connect(f);f.connect(g);g.connect(ctx.destination);o.start(now);o.stop(now+0.15);return;
+    }
+    if(mode==='ny'){
+      const notes=type==='crit'?[1318.5,1567.98,2093]:[1318.5,1760];
+      notes.forEach((fr,idx)=>{
+        const o=ctx.createOscillator(),g=ctx.createGain();
+        o.type='sine';o.frequency.setValueAtTime(fr,now+idx*0.035);
+        g.gain.setValueAtTime(0.14,now+idx*0.035);g.gain.exponentialRampToValueAtTime(0.001,now+idx*0.035+0.22);
+        o.connect(g);g.connect(ctx.destination);o.start(now+idx*0.035);o.stop(now+idx*0.035+0.23);
+      });
+      return;
     }
     const dur=type==='crit'?0.15:0.07,bufSize=ctx.sampleRate*dur,buf=ctx.createBuffer(1,bufSize,ctx.sampleRate),data=buf.getChannelData(0);
     for(let i=0;i<bufSize;i++)data[i]=(Math.random()*2-1)*Math.exp(-i/(bufSize*0.35))*(Math.sin(i*0.4)>0?1:0.3);
@@ -371,9 +428,8 @@ function loadSave(){
     startTime:p.startTime||Date.now(),lastSeen:p.lastSeen||Date.now(),lang:p.lang||'ru',theme:p.theme||'purple',
     promos:p.promos||[],achStep:p.achStep||{},tutDone:p.tutDone||[],lastDaily:p.lastDaily||0,dailyStreak:p.dailyStreak||1,
     boostX2End:p.boostX2End||0,boostCoinEnd:p.boostCoinEnd||0,lastFreeSpin:p.lastFreeSpin||0,feverCdEnd:p.feverCdEnd||0,
-    snow:p.snow!==undefined?p.snow:false,sound:p.sound!==undefined?p.sound:true,music:p.music!==undefined?p.music:false,
-    banUntil:p.banUntil||0,skins:p.skins||['classic'],skin:p.skin||'classic',
-    refCode:p.refCode||('CHIP'+Math.random().toString(36).substring(2,8).toUpperCase()),refClaimed:p.refClaimed||false,friends:p.friends||0,
+    snow:p.snow!==undefined?p.snow:false,fxType:p.fxType||'snow',sound:p.sound!==undefined?p.sound:true,soundType:p.soundType||'crunch',
+    music:p.music!==undefined?p.music:false,banUntil:p.banUntil||0,skins:p.skins||['classic'],skin:p.skin||'classic',
     stats:p.stats||{spins:0,safes:0,maxCombo:0,packs:0,visitedSet:false,visitedTop:false,boughtBoost:false}
   };
 }
@@ -390,8 +446,8 @@ const skinsCatalog=[
 ];
 
 const i18n={
-  ru:{taps:"тапов",auto:"авто",sec:"с",lvl:"ур.",to_next:"до след. уровня",to_coin:"до бонусной монеты",clicks:"кликов",max_lvl:"максимальный уровень",shop_title:"🛒 прокачка чипса",shop_skins_title:"🧥 скины",pack_title:"🛍️ пачка чипсов",pack_sub:"монеты, кристаллы, бусты или редкий скин",pack_opening:"вскрываем пачку...",fever_idle:"🔥 перегрев: набивай темп",fever_on:"🔥 ПЕРЕГРЕВ x2 ТАПОВ!",fever_cd:"❄️ остывание перегрева: ",upg_tap:"👆 сила тапа (+1)",cur_power:"текущая сила",upg_coin:"💰 множитель монет (+1)",coins_cycle:"монет за цикл",upg_auto:"🤖 автокликер (+2/сек)",bot_lvl:"уровень ботов",upg_crit:"⚡ шанс крита (+2%)",crit_desc:"удар х5 тапов",boosts_title:"⚡ бусты и мини-игры",wheel_title:"🎰 рулетка удачи",spin_free:"бесплатно",safe_title:"🔐 сейф чипса (3 попытки)",safe_desc:"открой 3 ячейки из 9 и забери награды",safe_btn:"начать игру (🪙 500)",safe_pick:"выбери ячейку! осталось: ",safe_done:"игра окончена! выигрыш: ",daily_title:"🎁 ежедневный бонус",daily_day:"день",claim:"забрать",claimed:"выполнено",b_x2_title:"🔥 турбо-тап (x2 тапов)",b_dur:"действует 30 секунд",b_coin_title:"💎 золотая лихорадка (x3 монет)",top_title:"🌍 мировой топ-50",ach_title:"🏅 достижения чипса",off_title:"пока тебя не было",off_time_lbl:"прошло времени",off_desc:"заработано тапов:",ban_title:"обнаружен автокликер!",ban_desc:"вы были заблокированы на 5 минут:",set_title:"⚙️ настройки",ref_title:"🤝 пригласи друга (+5 💎)",ref_desc:"друг получит +1 000 🪙 и +2 💎, а ты +5 💎 за каждого",copy_btn:"копия",ref_copied:"ссылка скопирована!",music_label:"🎵 музыка",music_desc:"атмосферный фоновый вайб",snow_label:"❄️ зимний снег",snow_desc:"плавные снежинки на экране",sound_label:"🔊 звук хруста",sound_desc:"хруст чипса при нажатии",on:"вкл",off:"выкл",lang_label:"🌐 язык игры",theme_label:"🎨 цвет интерфейса",th_purple:"неон фиолет",th_blue:"кибер синий",th_green:"токсик неон",th_red:"красный закат",promo_label:"🎟️ секретный промокод",promo_btn:"ввод",promo_ph:"введите код...",nav_tap:"🥔 тап",nav_shop:"🛒 шоп",nav_boost:"⚡ буст",nav_ach:"🏅 ачивки",nav_top:"🏆 топ",nav_set:"⚙️ опции",crit_pop:"⚡ крит",you_tag:"(вы)",rank_word:"ранг",promo_ok:"успешно! начислено +5 000 🪙 и +1 500 тапов",promo_used:"этот промокод уже активирован",promo_bad:"неверный промокод",win_msg:"выпало: ",wardrobe_title:"🧥 гардероб чипса",wardrobe_sub:"покупай скины в шопе или выбивай из пачки",close_btn:"закрыть",equipped:"надето",owned_lbl:"куплено",locked:"закрыто",rar_common:"обычный",rar_rare:"редкий",rar_epic:"эпический",rar_legendary:"легендарный"},
-  en:{taps:"taps",auto:"auto",sec:"s",lvl:"lvl",to_next:"to next level",to_coin:"until bonus coin",clicks:"clicks",max_lvl:"max level reached",shop_title:"🛒 chip upgrades",shop_skins_title:"🧥 skins",pack_title:"🛍️ chip pack",pack_sub:"coins, gems, boosts or a rare skin",pack_opening:"opening pack...",fever_idle:"🔥 fever: keep tapping fast",fever_on:"🔥 FEVER MODE x2 TAPS!",fever_cd:"❄️ fever cooldown: ",upg_tap:"👆 tap power (+1)",cur_power:"current power",upg_coin:"💰 coin multiplier (+1)",coins_cycle:"coins per cycle",upg_auto:"🤖 autoclicker (+2/sec)",bot_lvl:"bot level",upg_crit:"⚡ crit chance (+2%)",crit_desc:"x5 taps hit",boosts_title:"⚡ boosts & mini-games",wheel_title:"🎰 lucky wheel",spin_free:"free spin",safe_title:"🔐 chip safe (3 tries)",safe_desc:"open 3 of 9 cells and grab rewards",safe_btn:"play safe (🪙 500)",safe_pick:"pick a cell! tries left: ",safe_done:"game over! total won: ",daily_title:"🎁 daily bonus",daily_day:"day",claim:"claim",claimed:"done",b_x2_title:"🔥 turbo tap (x2 taps)",b_dur:"lasts 30 seconds",b_coin_title:"💎 gold rush (x3 coins)",top_title:"🌍 global top-50",ach_title:"🏅 chip achievements",off_title:"while you were away",off_time_lbl:"time passed",off_desc:"earned taps:",ban_title:"autoclicker detected!",ban_desc:"you have been locked for 5 minutes:",set_title:"⚙️ settings",ref_title:"🤝 invite a friend (+5 💎)",ref_desc:"friend gets +1,000 🪙 & +2 💎, you get +5 💎 each",copy_btn:"copy",ref_copied:"link copied!",music_label:"🎵 music",music_desc:"atmospheric lo-fi vibe",snow_label:"❄️ winter snow",snow_desc:"gentle snowflakes on screen",sound_label:"🔊 crunch sound",sound_desc:"chip crunch on tap",on:"on",off:"off",lang_label:"🌐 game language",theme_label:"🎨 interface color",th_purple:"neon purple",th_blue:"cyber blue",th_green:"toxic green",th_red:"crimson neon",promo_label:"🎟️ secret promo code",promo_btn:"apply",promo_ph:"enter code...",nav_tap:"🥔 tap",nav_shop:"🛒 shop",nav_boost:"⚡ boost",nav_ach:"🏅 feats",nav_top:"🏆 top",nav_set:"⚙️ setup",crit_pop:"⚡ crit",you_tag:"(you)",rank_word:"rank",promo_ok:"success! added +5,000 🪙 and +1,500 taps",promo_used:"promo code already used",promo_bad:"invalid promo code",win_msg:"you won: ",wardrobe_title:"🧥 chip wardrobe",wardrobe_sub:"buy skins in shop or get from chip packs",close_btn:"close",equipped:"equipped",owned_lbl:"owned",locked:"locked",rar_common:"common",rar_rare:"rare",rar_epic:"epic",rar_legendary:"legendary"}
+  ru:{taps:"тапов",auto:"авто",sec:"с",lvl:"ур.",to_next:"до след. уровня",to_coin:"до бонусной монеты",clicks:"кликов",max_lvl:"максимальный уровень",shop_title:"🛒 прокачка чипса",shop_skins_title:"🧥 скины",pack_title:"🛍️ пачка чипсов",pack_sub:"монеты, кристаллы, бусты или редкий скин",pack_opening:"вскрываем пачку...",fever_idle:"🔥 перегрев: набивай темп",fever_on:"🔥 ПЕРЕГРЕВ x2 ТАПОВ!",fever_cd:"❄️ остывание перегрева: ",upg_tap:"👆 сила тапа (+1)",cur_power:"текущая сила",upg_coin:"💰 множитель монет (+1)",coins_cycle:"монет за цикл",upg_auto:"🤖 автокликер (+2/сек)",bot_lvl:"уровень ботов",upg_crit:"⚡ шанс крита (+2%)",crit_desc:"удар х5 тапов",boosts_title:"⚡ бусты и мини-игры",wheel_title:"🎰 рулетка удачи",spin_free:"бесплатно",safe_title:"🔐 сейф чипса (3 попытки)",safe_desc:"открой 3 ячейки из 9 и забери награды",safe_btn:"начать игру (🪙 500)",safe_pick:"выбери ячейку! осталось: ",safe_done:"игра окончена! выигрыш: ",daily_title:"🎁 ежедневный бонус",daily_day:"день",claim:"забрать",claimed:"выполнено",b_x2_title:"🔥 турбо-тап (x2 тапов)",b_dur:"действует 30 секунд",b_coin_title:"💎 золотая лихорадка (x3 монет)",top_title:"🌍 мировой топ-50",ach_title:"🏅 достижения чипса",off_title:"пока тебя не было",off_time_lbl:"прошло времени",off_desc:"заработано тапов:",ban_title:"обнаружен автокликер!",ban_desc:"вы были заблокированы на 5 минут:",set_title:"⚙️ настройки",music_label:"🎵 музыка",music_desc:"атмосферный фоновый вайб",snow_label:"✨ эффекты",snow_desc:"частицы на фоне экрана",fx_type_label:"🪄 вид фоновых эффектов",fx_snow:"❄️ снежинки",fx_stars:"⭐ звёзды",fx_sparks:"🔥 искры неона",fx_gold:"✨ золотые блики",sound_label:"🔊 звуки",sound_desc:"звук при нажатии на чипс",snd_type_label:"🎶 стиль звука нажатия",snd_crunch:"🥔 хруст чипса",snd_choco:"🍫 шоколадный",snd_cream:"🍦 сливочный",snd_slime:"🧪 склизкий",snd_ny:"🎄 новогодний",on:"вкл",off:"выкл",lang_label:"🌐 язык игры",theme_label:"🎨 цвет интерфейса",th_purple:"неон фиолет",th_blue:"кибер синий",th_green:"токсик неон",th_red:"красный закат",th_white:"белый лёд",th_black:"чёрный графит",th_pink:"розовый неон",th_brown:"шоколадный",promo_label:"🎟️ секретный промокод",promo_btn:"ввод",promo_ph:"введите код...",nav_tap:"🥔 тап",nav_shop:"🛒 шоп",nav_boost:"⚡ буст",nav_ach:"🏅 ачивки",nav_top:"🏆 топ",nav_set:"⚙️ опции",crit_pop:"⚡ крит",you_tag:"(вы)",rank_word:"ранг",promo_ok:"успешно! начислено +5 000 🪙 и +1 500 тапов",promo_used:"этот промокод уже активирован",promo_bad:"неверный промокод",win_msg:"выпало: ",wardrobe_title:"🧥 гардероб чипса",wardrobe_sub:"покупай скины в шопе или выбивай из пачки",close_btn:"закрыть",equipped:"надето",owned_lbl:"куплено",locked:"закрыто",rar_common:"обычный",rar_rare:"редкий",rar_epic:"эпический",rar_legendary:"легендарный"},
+  en:{taps:"taps",auto:"auto",sec:"s",lvl:"lvl",to_next:"to next level",to_coin:"until bonus coin",clicks:"clicks",max_lvl:"max level reached",shop_title:"🛒 chip upgrades",shop_skins_title:"🧥 skins",pack_title:"🛍️ chip pack",pack_sub:"coins, gems, boosts or a rare skin",pack_opening:"opening pack...",fever_idle:"🔥 fever: keep tapping fast",fever_on:"🔥 FEVER MODE x2 TAPS!",fever_cd:"❄️ fever cooldown: ",upg_tap:"👆 tap power (+1)",cur_power:"current power",upg_coin:"💰 coin multiplier (+1)",coins_cycle:"coins per cycle",upg_auto:"🤖 autoclicker (+2/sec)",bot_lvl:"bot level",upg_crit:"⚡ crit chance (+2%)",crit_desc:"x5 taps hit",boosts_title:"⚡ boosts & mini-games",wheel_title:"🎰 lucky wheel",spin_free:"free spin",safe_title:"🔐 chip safe (3 tries)",safe_desc:"open 3 of 9 cells and grab rewards",safe_btn:"play safe (🪙 500)",safe_pick:"pick a cell! tries left: ",safe_done:"game over! total won: ",daily_title:"🎁 daily bonus",daily_day:"day",claim:"claim",claimed:"done",b_x2_title:"🔥 turbo tap (x2 taps)",b_dur:"lasts 30 seconds",b_coin_title:"💎 gold rush (x3 coins)",top_title:"🌍 global top-50",ach_title:"🏅 chip achievements",off_title:"while you were away",off_time_lbl:"time passed",off_desc:"earned taps:",ban_title:"autoclicker detected!",ban_desc:"you have been locked for 5 minutes:",set_title:"⚙️ settings",music_label:"🎵 music",music_desc:"atmospheric lo-fi vibe",snow_label:"✨ effects",snow_desc:"background screen particles",fx_type_label:"🪄 background effect style",fx_snow:"❄️ snowflakes",fx_stars:"⭐ stars",fx_sparks:"🔥 neon sparks",fx_gold:"✨ golden glints",sound_label:"🔊 sounds",sound_desc:"sound on chip tap",snd_type_label:"🎶 tap sound style",snd_crunch:"🥔 chip crunch",snd_choco:"🍫 chocolate",snd_cream:"🍦 creamy",snd_slime:"🧪 slimy",snd_ny:"🎄 new year",on:"on",off:"off",lang_label:"🌐 game language",theme_label:"🎨 interface color",th_purple:"neon purple",th_blue:"cyber blue",th_green:"toxic green",th_red:"crimson neon",th_white:"ice white",th_black:"pitch black",th_pink:"neon pink",th_brown:"chocolate",promo_label:"🎟️ secret promo code",promo_btn:"apply",promo_ph:"enter code...",nav_tap:"🥔 tap",nav_shop:"🛒 shop",nav_boost:"⚡ boost",nav_ach:"🏅 feats",nav_top:"🏆 top",nav_set:"⚙️ setup",crit_pop:"⚡ crit",you_tag:"(you)",rank_word:"rank",promo_ok:"success! added +5,000 🪙 and +1,500 taps",promo_used:"promo code already used",promo_bad:"invalid promo code",win_msg:"you won: ",wardrobe_title:"🧥 chip wardrobe",wardrobe_sub:"buy skins in shop or get from chip packs",close_btn:"close",equipped:"equipped",owned_lbl:"owned",locked:"locked",rar_common:"common",rar_rare:"rare",rar_epic:"epic",rar_legendary:"legendary"}
 };
 
 const titlesDict={ru:["бомж","пьяница","несостоятельная личность","разнорабочий","обычный человек","офисный клерк","менеджер","предприниматель","бизнесмен","миллионер","олигарх","депутат","министр","президент","властелин мира"],en:["homeless","drunkard","broke chip","handyman","regular chip","office clerk","manager","entrepreneur","businessman","millionaire","oligarch","senator","minister","president","world ruler"]};
@@ -401,7 +457,7 @@ const tieredAchs=[
   {id:'taps',ru:'кликер: набрать {n} тапов',en:'clicker: reach {n} taps',val:s=>s.tot,tiers:[{t:100,r:100},{t:1000,r:300},{t:5000,r:800},{t:20000,r:2000},{t:75000,r:5000},{t:250000,r:12000},{t:1000000,r:30000},{t:5000000,r:75000},{t:20000000,r:150000},{t:100000000,r:500000}]},
   {id:'lvl',ru:'карьера: получить {n} уровень',en:'career: reach level {n}',val:s=>s.lvl,tiers:[{t:3,r:200},{t:6,r:500},{t:10,r:1500},{t:15,r:4000},{t:25,r:9000},{t:45,r:20000},{t:75,r:45000},{t:110,r:90000},{t:150,r:180000},{t:200,r:500000}]},
   {id:'gems',ru:'коллекционер: добыть {n} 💎',en:'collector: gather {n} 💎',val:s=>s.totGems,tiers:[{t:3,r:2,gem:true},{t:10,r:4,gem:true},{t:25,r:8,gem:true},{t:50,r:15,gem:true},{t:100,r:25,gem:true},{t:200,r:40,gem:true},{t:350,r:65,gem:true},{t:550,r:100,gem:true},{t:800,r:150,gem:true},{t:1200,r:250,gem:true}]},
-  {id:'friends',ru:'лидер мнений: пригласить {n} друзей',en:'influencer: invite {n} friends',val:s=>s.friends,tiers:[{t:1,r:5,gem:true},{t:3,r:10,gem:true},{t:5,r:15,gem:true},{t:10,r:25,gem:true},{t:15,r:35,gem:true},{t:25,r:50,gem:true},{t:40,r:75,gem:true},{t:60,r:110,gem:true},{t:85,r:160,gem:true},{t:120,r:250,gem:true}]},
+  {id:'packs',ru:'охотник за лутом: открыть {n} пачек',en:'pack hunter: open {n} packs',val:s=>s.stats.packs,tiers:[{t:1,r:2,gem:true},{t:3,r:4,gem:true},{t:7,r:7,gem:true},{t:15,r:12,gem:true},{t:25,r:18,gem:true},{t:40,r:28,gem:true},{t:60,r:40,gem:true},{t:90,r:60,gem:true},{t:130,r:85,gem:true},{t:200,r:130,gem:true}]},
   {id:'spins',ru:'фортуна: прокрутить колесо {n} раз',en:'fortune: spin wheel {n} times',val:s=>s.stats.spins,tiers:[{t:1,r:150},{t:5,r:450},{t:12,r:1000},{t:25,r:2500},{t:50,r:6000},{t:90,r:12000},{t:150,r:25000},{t:250,r:45000},{t:400,r:80000},{t:600,r:150000}]},
   {id:'safes',ru:'взломщик: открыть сейф {n} раз',en:'cracker: open safe {n} times',val:s=>s.stats.safes,tiers:[{t:1,r:500},{t:3,r:1200},{t:8,r:3000},{t:15,r:6500},{t:25,r:12000},{t:40,r:22000},{t:65,r:38000},{t:100,r:65000},{t:150,r:110000},{t:250,r:200000}]},
   {id:'combo',ru:'скорость: набрать комбо x{n}',en:'speed: reach x{n} combo',val:s=>s.stats.maxCombo,tiers:[{t:10,r:150},{t:25,r:400},{t:45,r:900},{t:75,r:2000},{t:110,r:4500},{t:150,r:9000},{t:200,r:18000},{t:275,r:35000},{t:350,r:65000},{t:500,r:120000}]},
@@ -415,38 +471,65 @@ const tutAchs=[
   {id:'tut_pack',ru:'анбоксинг: открыть пачку чипсов',en:'unboxing: open a chip pack',r:500,check:s=>s.stats.packs>=1}
 ];
 
-const themes={purple:{bg:'#070410',glass:'rgba(255,255,255,0.07)',glassHi:'rgba(255,255,255,0.14)',border:'rgba(255,255,255,0.22)',neon:'#a855f7',pink:'#ec4899',cyan:'#22d3ee',o1:'#7e22ce',o2:'#db2777',o3:'#2563eb'},blue:{bg:'#040914',glass:'rgba(56,189,248,0.08)',glassHi:'rgba(56,189,248,0.16)',border:'rgba(125,211,252,0.25)',neon:'#3b82f6',pink:'#06b6d4',cyan:'#38bdf8',o1:'#1d4ed8',o2:'#0284c7',o3:'#312e81'},green:{bg:'#03100b',glass:'rgba(52,211,153,0.08)',glassHi:'rgba(52,211,153,0.16)',border:'rgba(110,231,183,0.25)',neon:'#10b981',pink:'#059669',cyan:'#a3e635',o1:'#047857',o2:'#15803d',o3:'#065f46'},red:{bg:'#120408',glass:'rgba(251,113,133,0.08)',glassHi:'rgba(251,113,133,0.16)',border:'rgba(253,164,175,0.25)',neon:'#f43f5e',pink:'#e11d48',cyan:'#fbbf24',o1:'#be123c',o2:'#9f1239',o3:'#7f1d1d'}};
-function setTheme(name){st.theme=name;const t=themes[name]||themes.purple,r=document.documentElement.style;r.setProperty('--bg',t.bg);r.setProperty('--glass',t.glass);r.setProperty('--glass-hi',t.glassHi);r.setProperty('--border',t.border);r.setProperty('--neon',t.neon);r.setProperty('--pink',t.pink);r.setProperty('--cyan',t.cyan);r.setProperty('--orb1',t.o1);r.setProperty('--orb2',t.o2);r.setProperty('--orb3',t.o3);if(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.setHeaderColor)window.Telegram.WebApp.setHeaderColor(t.bg);document.querySelectorAll('[id^="th-"]').forEach(el=>el.classList.remove('active'));const btn=document.getElementById('th-'+name);if(btn)btn.classList.add('active');vibrate('light');save()}
+const themes={
+  purple:{bg:'#070410',txt:'#ffffff',glass:'rgba(255,255,255,0.07)',glassHi:'rgba(255,255,255,0.14)',border:'rgba(255,255,255,0.22)',neon:'#a855f7',pink:'#ec4899',cyan:'#22d3ee',o1:'#7e22ce',o2:'#db2777',o3:'#2563eb'},
+  blue:{bg:'#040914',txt:'#ffffff',glass:'rgba(56,189,248,0.08)',glassHi:'rgba(56,189,248,0.16)',border:'rgba(125,211,252,0.25)',neon:'#3b82f6',pink:'#06b6d4',cyan:'#38bdf8',o1:'#1d4ed8',o2:'#0284c7',o3:'#312e81'},
+  green:{bg:'#03100b',txt:'#ffffff',glass:'rgba(52,211,153,0.08)',glassHi:'rgba(52,211,153,0.16)',border:'rgba(110,231,183,0.25)',neon:'#10b981',pink:'#059669',cyan:'#a3e635',o1:'#047857',o2:'#15803d',o3:'#065f46'},
+  red:{bg:'#120408',txt:'#ffffff',glass:'rgba(251,113,133,0.08)',glassHi:'rgba(251,113,133,0.16)',border:'rgba(253,164,175,0.25)',neon:'#f43f5e',pink:'#e11d48',cyan:'#fbbf24',o1:'#be123c',o2:'#9f1239',o3:'#7f1d1d'},
+  white:{bg:'#d8e2ee',txt:'#0f172a',glass:'rgba(255,255,255,0.52)',glassHi:'rgba(255,255,255,0.78)',border:'rgba(15,23,42,0.18)',neon:'#6366f1',pink:'#ec4899',cyan:'#0284c7',o1:'#bae6fd',o2:'#ddd6fe',o3:'#fbcfe8'},
+  black:{bg:'#050506',txt:'#f8fafc',glass:'rgba(255,255,255,0.05)',glassHi:'rgba(255,255,255,0.11)',border:'rgba(255,255,255,0.16)',neon:'#52525b',pink:'#27272a',cyan:'#e4e4e7',o1:'#18181b',o2:'#27272a',o3:'#09090b'},
+  pink:{bg:'#190514',txt:'#ffffff',glass:'rgba(244,114,182,0.11)',glassHi:'rgba(244,114,182,0.20)',border:'rgba(249,168,212,0.28)',neon:'#ec4899',pink:'#f43f5e',cyan:'#f9a8d4',o1:'#be185d',o2:'#db2777',o3:'#9d174d'},
+  brown:{bg:'#160c06',txt:'#fef3c7',glass:'rgba(217,119,6,0.10)',glassHi:'rgba(217,119,6,0.18)',border:'rgba(251,191,36,0.24)',neon:'#b45309',pink:'#92400e',cyan:'#fbbf24',o1:'#78350f',o2:'#92400e',o3:'#451a03'}
+};
+function setTheme(name){st.theme=name;const t=themes[name]||themes.purple,r=document.documentElement.style;r.setProperty('--bg',t.bg);r.setProperty('--txt',t.txt);r.setProperty('--glass',t.glass);r.setProperty('--glass-hi',t.glassHi);r.setProperty('--border',t.border);r.setProperty('--neon',t.neon);r.setProperty('--pink',t.pink);r.setProperty('--cyan',t.cyan);r.setProperty('--orb1',t.o1);r.setProperty('--orb2',t.o2);r.setProperty('--orb3',t.o3);if(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.setHeaderColor)window.Telegram.WebApp.setHeaderColor(t.bg);document.querySelectorAll('[id^="th-"]').forEach(el=>el.classList.remove('active'));const btn=document.getElementById('th-'+name);if(btn)btn.classList.add('active');vibrate('light');save()}
 function setLang(l){st.lang=l;const dict=i18n[l]||i18n.ru;document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.getAttribute('data-i18n');if(dict[k])el.innerText=dict[k]});document.getElementById('promo-in').placeholder=dict.promo_ph;document.querySelectorAll('[id^="lang-"]').forEach(el=>el.classList.remove('active'));const btn=document.getElementById('lang-'+l);if(btn)btn.classList.add('active');document.getElementById('btn-snow').innerText=st.snow?dict.on:dict.off;document.getElementById('btn-sound').innerText=st.sound?dict.on:dict.off;document.getElementById('btn-music').innerText=st.music?dict.on:dict.off;vibrate('light');renderAchievements();renderShopSkins();ui();save()}
 function toggleSound(){st.sound=!st.sound;document.getElementById('btn-sound').innerText=st.sound?i18n[st.lang].on:i18n[st.lang].off;if(st.sound)playCrunch('tap');vibrate('light');save()}
+function setSoundType(tp){st.soundType=tp;document.querySelectorAll('[id^="snd-"]').forEach(el=>el.classList.remove('active'));const b=document.getElementById('snd-'+tp);if(b)b.classList.add('active');if(st.sound)playCrunch('tap');vibrate('light');save()}
+
 let snowAnimId=null,flakes=[];
 function toggleSnow(){st.snow=!st.snow;document.getElementById('btn-snow').innerText=st.snow?i18n[st.lang].on:i18n[st.lang].off;applySnow();vibrate('light');save()}
-function applySnow(){const c=document.getElementById('snow-canvas');if(!st.snow){c.style.display='none';if(snowAnimId)cancelAnimationFrame(snowAnimId);return}c.style.display='block';const ctx=c.getContext('2d');c.width=window.innerWidth;c.height=window.innerHeight;if(!flakes.length)for(let i=0;i<50;i++)flakes.push({x:Math.random()*c.width,y:Math.random()*c.height,r:1+Math.random()*2.5,s:0.4+Math.random()*0.9,d:Math.random()*6});function drawSnow(){if(!st.snow)return;ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle='rgba(255,255,255,0.75)';ctx.beginPath();for(const f of flakes){ctx.moveTo(f.x,f.y);ctx.arc(f.x,f.y,f.r,0,Math.PI*2);f.y+=f.s;f.x+=Math.sin(f.d+=0.015)*0.4;if(f.y>c.height){f.y=-5;f.x=Math.random()*c.width}}ctx.fill();snowAnimId=requestAnimationFrame(drawSnow)}if(snowAnimId)cancelAnimationFrame(snowAnimId);drawSnow()}
+function setFxType(tp){st.fxType=tp;document.querySelectorAll('[id^="fx-"]').forEach(el=>el.classList.remove('active'));const b=document.getElementById('fx-'+tp);if(b)b.classList.add('active');if(!st.snow){st.snow=true;document.getElementById('btn-snow').innerText=i18n[st.lang].on}applySnow();vibrate('light');save()}
+
+function applySnow(){
+  const c=document.getElementById('snow-canvas');
+  if(!st.snow){c.style.display='none';if(snowAnimId)cancelAnimationFrame(snowAnimId);return}
+  c.style.display='block';const ctx=c.getContext('2d');c.width=window.innerWidth;c.height=window.innerHeight;
+  if(!flakes.length)for(let i=0;i<55;i++)flakes.push({x:Math.random()*c.width,y:Math.random()*c.height,r:1.2+Math.random()*2.8,s:0.4+Math.random()*1.1,d:Math.random()*6,a:Math.random()});
+  function drawFx(){
+    if(!st.snow)return;
+    ctx.clearRect(0,0,c.width,c.height);
+    const mode=st.fxType||'snow';
+    for(const f of flakes){
+      if(mode==='snow'){
+        ctx.fillStyle='rgba(255,255,255,0.88)';
+        ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();
+        f.y+=f.s;f.x+=Math.sin(f.d+=0.015)*0.45;
+        if(f.y>c.height){f.y=-5;f.x=Math.random()*c.width}
+      }else if(mode==='stars'){
+        f.a+=0.04;const al=0.35+Math.abs(Math.sin(f.a))*0.65;
+        ctx.fillStyle='rgba(255,255,255,'+al+')';
+        ctx.beginPath();ctx.arc(f.x,f.y,f.r*0.9,0,Math.PI*2);ctx.fill();
+        f.y+=f.s*0.18;if(f.y>c.height)f.y=0;
+      }else if(mode==='sparks'){
+        ctx.fillStyle='rgba(236,72,153,0.82)';
+        ctx.beginPath();ctx.arc(f.x,f.y,f.r*0.85,0,Math.PI*2);ctx.fill();
+        f.y-=f.s*1.25;f.x+=Math.sin(f.d+=0.03)*0.7;
+        if(f.y<-5){f.y=c.height+5;f.x=Math.random()*c.width}
+      }else{
+        f.a+=0.03;const al=0.4+Math.abs(Math.sin(f.a))*0.6;
+        ctx.fillStyle='rgba(251,191,36,'+al+')';
+        ctx.beginPath();ctx.arc(f.x,f.y,f.r*1.1,0,Math.PI*2);ctx.fill();
+        f.y+=f.s*0.55;f.x+=Math.cos(f.d+=0.02)*0.5;
+        if(f.y>c.height){f.y=-5;f.x=Math.random()*c.width}
+      }
+    }
+    snowAnimId=requestAnimationFrame(drawFx);
+  }
+  if(snowAnimId)cancelAnimationFrame(snowAnimId);
+  drawFx();
+}
 
 function addGems(n){st.gems+=n;st.totGems+=n}
-
-function initReferral(){
-  const baseUrl=window.location.href.split('?')[0].split('#')[0];
-  const inp=document.getElementById('ref-link');
-  if(inp)inp.value=baseUrl+'?ref='+st.refCode;
-  try{
-    const urlRef=new URLSearchParams(window.location.search).get('ref');
-    const w=window.Telegram&&window.Telegram.WebApp?window.Telegram.WebApp:null;
-    const tgParam=w&&w.initDataUnsafe?w.initDataUnsafe.start_param:'';
-    const incoming=urlRef||(tgParam&&tgParam.startsWith('ref_')?tgParam.slice(4):'');
-    if(incoming && incoming!==st.refCode && !st.refClaimed){
-      st.refClaimed=true;st.coins+=1000;addGems(2);origSave();
-    }
-  }catch(e){}
-}
-function copyRef(){
-  const inp=document.getElementById('ref-link'),msg=document.getElementById('ref-msg');
-  if(!inp)return;
-  inp.select();
-  try{navigator.clipboard.writeText(inp.value)}catch(e){document.execCommand('copy')}
-  msg.innerText=i18n[st.lang].ref_copied;
-  vibrate('success');setTimeout(()=>msg.innerText='',2500);
-}
 
 function applyPromo(){
   const dict=i18n[st.lang],inp=document.getElementById('promo-in'),msg=document.getElementById('promo-msg'),code=inp.value.trim().toUpperCase();
@@ -787,7 +870,7 @@ tapBtn.addEventListener('pointerdown',e=>{
   clearTimeout(scaleTimer);
   scaleTimer=setTimeout(()=>{
     tapBtn.style.transform='scale(1) rotate(0deg)';
-    if(!isFev)tapBtn.style.boxShadow='0 16px 45px rgba(0,0,0,.5),0 0 40px var(--neon),inset 0 2px 4px rgba(255,255,255,.55)';
+    if(!isFev)tapBtn.style.boxShadow='0 16px 45px rgba(0,0,0,.4),0 0 40px var(--neon),inset 0 2px 4px rgba(255,255,255,.55)';
   },95);
 
   if(crit){
@@ -805,7 +888,7 @@ tapBtn.addEventListener('pointerdown',e=>{
     spawnCrumbs(e.clientX,e.clientY,crit?8:5);
   }
   add(gain);
-  if(activeEffects<16)float(e.clientX,e.clientY,crit?i18n[st.lang].crit_pop+' +'+gain:'+'+gain,crit?'#22d3ee':isFev?'#fbbf24':'#fff');
+  if(activeEffects<16)float(e.clientX,e.clientY,crit?i18n[st.lang].crit_pop+' +'+gain:'+'+gain,crit?'#22d3ee':isFev?'#fbbf24':'var(--txt)');
   if(--st.cd<=0){const cGain=st.coin*multCoin;st.coins+=cGain;st.cd=10;vibrate('success');playCrunch('coin');float(e.clientX,e.clientY-35,'+'+cGain+' 🪙','#fbbf24')}
   ui();save();
 });
@@ -1019,7 +1102,12 @@ function runLoader(){
   },100);
 }
 
-initSafeGrid();initReferral();renderShopSkins();setTheme(st.theme);setLang(st.lang);applySnow();applyMusic();updateBanScreen();updateTimers();checkAchDot();ui();runLoader();
+document.querySelectorAll('[id^="snd-"]').forEach(el=>el.classList.remove('active'));
+const actSnd=document.getElementById('snd-'+(st.soundType||'crunch'));if(actSnd)actSnd.classList.add('active');
+document.querySelectorAll('[id^="fx-"]').forEach(el=>el.classList.remove('active'));
+const actFx=document.getElementById('fx-'+(st.fxType||'snow'));if(actFx)actFx.classList.add('active');
+
+initSafeGrid();renderShopSkins();setTheme(st.theme);setLang(st.lang);applySnow();applyMusic();updateBanScreen();updateTimers();checkAchDot();ui();runLoader();
 </script>
 </body>
 </html>
