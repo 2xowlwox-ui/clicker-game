@@ -32,8 +32,11 @@ body{margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',
 .bar-bg{width:100%;height:12px;background:rgba(0,0,0,.45);border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.18)}
 .bar-fill{height:100%;width:0%;transition:width .2s cubic-bezier(.4,0,.2,1);background:linear-gradient(90deg,var(--neon),var(--pink),var(--cyan));box-shadow:0 0 14px var(--pink)}
 .progress-txt{text-align:center;font-size:11px;color:#f3e8ff;margin-top:5px;font-weight:600;opacity:.9}
-.active-boosts{display:flex;gap:8px;justify-content:center;margin-top:8px;min-height:24px;z-index:2}
-.boost-pill{font-size:11px;font-weight:800;padding:4px 12px;border-radius:14px;background:rgba(255,255,255,.14);backdrop-filter:blur(12px);border:1px solid var(--cyan);color:var(--cyan);box-shadow:0 0 12px rgba(34,211,238,.35)}
+.top-subrow{display:flex;justify-content:space-between;align-items:flex-start;margin:8px 12px 0;min-height:38px;z-index:2;position:relative}
+.active-boosts{display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex:1;padding-right:8px}
+.boost-pill{font-size:11px;font-weight:800;padding:5px 10px;border-radius:14px;background:rgba(255,255,255,.14);backdrop-filter:blur(12px);border:1px solid var(--cyan);color:var(--cyan);box-shadow:0 0 12px rgba(34,211,238,.35)}
+.wardrobe-btn{width:42px;height:42px;border-radius:16px;display:flex;justify-content:center;align-items:center;cursor:pointer;flex-shrink:0;transition:transform .12s;color:#fff}
+.wardrobe-btn:active{transform:scale(.9)}
 .game-area{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;position:relative;z-index:2}
 .char-btn{width:232px;height:232px;border-radius:50%;position:relative;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.28),rgba(255,255,255,.04) 60%,rgba(10,5,25,.65));backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:2px solid rgba(255,255,255,.35);display:flex;justify-content:center;align-items:center;cursor:pointer;box-shadow:0 16px 45px rgba(0,0,0,.5),0 0 40px var(--neon),inset 0 2px 4px rgba(255,255,255,.55),inset 0 -4px 12px rgba(0,0,0,.4);transition:transform .06s ease-out,box-shadow .08s;touch-action:manipulation;will-change:transform}
 .char-btn svg{width:195px;height:195px;pointer-events:none;filter:drop-shadow(0 10px 16px rgba(0,0,0,.6))}
@@ -58,8 +61,8 @@ body{margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',
 .promo-row{display:flex;gap:8px;margin-top:8px;width:100%}
 .promo-input{flex:1;background:rgba(0,0,0,.35);border:1px solid var(--border);border-radius:14px;padding:10px 12px;color:#fff;font-weight:700;font-size:14px;outline:none}
 .promo-msg{font-size:12px;margin-top:6px;font-weight:700}
-.modal-bg{position:fixed;inset:0;background:rgba(4,2,12,.78);backdrop-filter:blur(14px);display:none;justify-content:center;align-items:center;z-index:50;padding:20px}
-.modal-card{width:100%;max-width:320px;padding:24px;border-radius:28px;text-align:center}
+.modal-bg{position:fixed;inset:0;background:rgba(4,2,12,.82);backdrop-filter:blur(14px);display:none;justify-content:center;align-items:center;z-index:50;padding:20px}
+.modal-card{width:100%;max-width:330px;padding:22px;border-radius:28px;text-align:center;max-height:86vh;overflow-y:auto}
 .wheel-box{position:relative;width:196px;height:196px;margin:10px auto}
 .wheel-svg{width:100%;height:100%;border-radius:50%;border:3px solid rgba(255,255,255,.45);box-shadow:0 8px 28px rgba(0,0,0,.5),0 0 22px var(--neon);transition:transform 3.2s cubic-bezier(.15,.85,.25,1);will-change:transform}
 .wheel-pointer{position:absolute;top:-10px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-top:20px solid #fff;z-index:5;filter:drop-shadow(0 2px 6px #000)}
@@ -67,6 +70,13 @@ body{margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',
 .safe-box{aspect-ratio:1;border-radius:16px;background:linear-gradient(145deg,rgba(255,255,255,.18),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.28);display:flex;justify-content:center;align-items:center;font-size:22px;font-weight:900;cursor:pointer;box-shadow:inset 0 1px 1px rgba(255,255,255,.4);transition:transform .12s}
 .safe-box:active{transform:scale(.92)}
 .safe-box.opened{background:rgba(0,0,0,.35);border-color:var(--gold);cursor:default}
+.skin-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.skin-item{padding:10px;border-radius:18px;border:1px solid var(--border);background:rgba(255,255,255,.06);text-align:center;cursor:pointer;transition:transform .1s}
+.skin-item.equipped{border-color:var(--cyan);background:rgba(34,211,238,.16);box-shadow:0 0 14px rgba(34,211,238,.3)}
+.skin-item.locked{opacity:.45;cursor:not-allowed}
+.rarity-tag{display:inline-block;padding:3px 10px;border-radius:10px;font-size:11px;font-weight:900;margin-bottom:6px}
+.ach-bar{width:100%;height:6px;background:rgba(0,0,0,.4);border-radius:6px;overflow:hidden;margin-top:6px}
+.ach-fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--pink))}
 .nav{margin:0 8px 10px;border-radius:26px;display:flex;padding:5px;gap:2px}
 .nav-btn{flex:1;padding:10px 1px;text-align:center;background:none;border:none;color:rgba(255,255,255,.65);font-size:10px;font-weight:700;cursor:pointer;border-radius:20px;transition:all .2s}
 .nav-btn.active{color:#fff;background:linear-gradient(135deg,var(--neon),var(--pink));box-shadow:0 4px 12px rgba(0,0,0,.3),inset 0 1px 1px rgba(255,255,255,.45)}
@@ -110,6 +120,25 @@ body{margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',
   </div>
 </div>
 
+<div class="modal-bg" id="wardrobe-modal">
+  <div class="modal-card liquid">
+    <h3 style="margin:0 0 4px" data-i18n="wardrobe_title">🧥 гардероб чипса</h3>
+    <small style="opacity:.8" data-i18n="wardrobe_sub">выбивай новые скины из пачки чипсов в шопе</small>
+    <div class="skin-grid" id="skin-grid"></div>
+    <button class="buy-btn" style="width:100%;padding:11px" onclick="closeWardrobe()" data-i18n="close_btn">закрыть</button>
+  </div>
+</div>
+
+<div class="modal-bg" id="pack-modal">
+  <div class="modal-card liquid" id="pack-card">
+    <div id="pack-rarity" class="rarity-tag">редкий</div>
+    <div id="pack-icon" style="font-size:52px;margin:6px 0">🥔</div>
+    <h3 id="pack-name" style="margin:4px 0 8px">награда</h3>
+    <p id="pack-desc" style="font-size:13px;opacity:.85;margin:0 0 16px"></p>
+    <button class="buy-btn" style="width:100%;padding:12px;font-size:15px" onclick="closePackModal()" data-i18n="claim">забрать</button>
+  </div>
+</div>
+
 <div class="header liquid">
   <div>
     <div class="coins">🪙 <span id="coins">0</span></div>
@@ -124,7 +153,15 @@ body{margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',
   <div class="progress-txt"><span data-i18n="to_next">до след. уровня</span>: <span id="prog">0 / 150</span></div>
 </div>
 
-<div class="active-boosts" id="active-boosts"></div>
+<div class="top-subrow">
+  <div class="active-boosts" id="active-boosts"></div>
+  <div class="wardrobe-btn liquid" onclick="openWardrobe()" title="гардероб">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 2a2.5 2.5 0 0 1 2.5 2.5c0 1.2-.8 2.1-2 2.4V9"/>
+      <path d="M12 9L3.5 16.2A1.5 1.5 0 0 0 4.5 19h15a1.5 1.5 0 0 0 1-2.8L12 9z"/>
+    </svg>
+  </div>
+</div>
 
 <div id="tab-game" class="game-area tab active" style="display:flex">
   <div class="char-btn" id="tap-btn"></div>
@@ -133,6 +170,13 @@ body{margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',
 </div>
 <div id="tab-shop" class="tab">
   <h3 style="margin:5px 0 12px" data-i18n="shop_title">🛒 прокачка чипса</h3>
+  <div class="card" style="border-color:var(--gold)">
+    <div style="padding-right:8px">
+      <b data-i18n="pack_title">🛍️ пачка чипсов</b><br>
+      <small style="opacity:.85" data-i18n="pack_sub">монеты, бусты, тапы или редкий скин на чипса</small>
+    </div>
+    <button class="buy-btn" id="b-pack" onclick="buyPack()">🪙 2 000</button>
+  </div>
   <div class="card"><div><b data-i18n="upg_tap">👆 сила тапа (+1)</b><br><small style="opacity:.8"><span data-i18n="cur_power">текущая сила</span>: <span id="u-tap">1</span></small></div><button class="buy-btn" id="b-tap" onclick="buy('tap')">🪙 20</button></div>
   <div class="card"><div><b data-i18n="upg_coin">💰 множитель монет (+1)</b><br><small style="opacity:.8"><span data-i18n="coins_cycle">монет за цикл</span>: <span id="u-coin">1</span></small></div><button class="buy-btn" id="b-coin" onclick="buy('coin')">🪙 50</button></div>
   <div class="card"><div><b data-i18n="upg_auto">🤖 автокликер (+2/сек)</b><br><small style="opacity:.8"><span data-i18n="bot_lvl">уровень ботов</span>: <span id="u-auto">0</span></small></div><button class="buy-btn" id="b-auto" onclick="buy('auto')">🪙 100</button></div>
@@ -190,7 +234,7 @@ body{margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',
 
 <div id="tab-settings" class="tab">
   <h3 style="margin:5px 0 12px" data-i18n="set_title">⚙️ настройки</h3>
-  <div class="card"><div><b data-i18n="music_label">🎵 музыка </b><br><small style="opacity:.8" data-i18n="music_desc">атмосферный фоновый вайб</small></div><button class="buy-btn" id="btn-music" onclick="toggleMusic()">выкл</button></div>
+  <div class="card"><div><b data-i18n="music_label">🎵 музыка</b><br><small style="opacity:.8" data-i18n="music_desc">атмосферный фоновый вайб</small></div><button class="buy-btn" id="btn-music" onclick="toggleMusic()">выкл</button></div>
   <div class="card"><div><b data-i18n="snow_label">❄️ зимний снег</b><br><small style="opacity:.8" data-i18n="snow_desc">плавные снежинки на экране</small></div><button class="buy-btn" id="btn-snow" onclick="toggleSnow()">выкл</button></div>
   <div class="card"><div><b data-i18n="sound_label">🔊 звук хруста</b><br><small style="opacity:.8" data-i18n="sound_desc">хруст чипса при нажатии</small></div><button class="buy-btn" id="btn-sound" onclick="toggleSound()">вкл</button></div>
   <div class="card" style="flex-direction:column;align-items:stretch"><b data-i18n="lang_label">🌐 язык игры</b><div class="theme-grid"><button class="theme-opt" id="lang-ru" onclick="setLang('ru')">🇷🇺 русский</button><button class="theme-opt" id="lang-en" onclick="setLang('en')">🇬🇧 english</button></div></div>
@@ -286,18 +330,53 @@ function loadSave(){
   let saved=localStorage.getItem(SAVE_KEY);
   if(!saved)for(const k of['clickerNeonV2','clickerNeonV1','clickerV4','clickerV3','clickerSaveV2','clickerSave']){const old=localStorage.getItem(k);if(old){saved=old;break}}
   const p=saved?JSON.parse(saved):{};
-  return{coins:p.coins||0,lvl:p.lvl||p.level||1,cur:p.cur||p.currentLevelTaps||0,tot:p.tot||p.totalTaps||0,cd:p.cd||p.clicksUntilCoin||10,tap:p.tap||p.tapPower||1,coin:p.coin||p.coinMult||1,auto:p.auto||p.autoLevel||0,crit:p.crit||p.critChance||2,cost:p.cost||p.costs||{tap:20,coin:50,auto:100,crit:80},startTime:p.startTime||Date.now(),lastSeen:p.lastSeen||Date.now(),lang:p.lang||'ru',theme:p.theme||'purple',promos:p.promos||[],claimedAch:p.claimedAch||[],lastDaily:p.lastDaily||0,dailyStreak:p.dailyStreak||1,boostX2End:p.boostX2End||0,boostCoinEnd:p.boostCoinEnd||0,lastFreeSpin:p.lastFreeSpin||0,snow:p.snow!==undefined?p.snow:false,sound:p.sound!==undefined?p.sound:true,music:p.music!==undefined?p.music:false,banUntil:p.banUntil||0};
+  return{
+    coins:p.coins||0,lvl:p.lvl||p.level||1,cur:p.cur||p.currentLevelTaps||0,tot:p.tot||p.totalTaps||0,
+    cd:p.cd||p.clicksUntilCoin||10,tap:p.tap||p.tapPower||1,coin:p.coin||p.coinMult||1,auto:p.auto||p.autoLevel||0,
+    crit:p.crit||p.critChance||2,cost:p.cost||p.costs||{tap:20,coin:50,auto:100,crit:80},
+    startTime:p.startTime||Date.now(),lastSeen:p.lastSeen||Date.now(),lang:p.lang||'ru',theme:p.theme||'purple',
+    promos:p.promos||[],achStep:p.achStep||{},tutDone:p.tutDone||[],lastDaily:p.lastDaily||0,dailyStreak:p.dailyStreak||1,
+    boostX2End:p.boostX2End||0,boostCoinEnd:p.boostCoinEnd||0,lastFreeSpin:p.lastFreeSpin||0,
+    snow:p.snow!==undefined?p.snow:false,sound:p.sound!==undefined?p.sound:true,music:p.music!==undefined?p.music:false,
+    banUntil:p.banUntil||0,skins:p.skins||['classic'],skin:p.skin||'classic',
+    stats:p.stats||{spins:0,safes:0,maxCombo:0,packs:0,visitedSet:false,visitedTop:false,boughtBoost:false}
+  };
 }
 let st=loadSave();
 const save=()=>{st.lastSeen=Date.now();localStorage.setItem(SAVE_KEY,JSON.stringify(st))};
 
+const skinsCatalog=[
+  {id:'classic',ru:'классический',en:'classic',rar:'common',c1:'#fde047',c2:'#f59e0b',c3:'#d97706',stroke:'#b45309'},
+  {id:'cheese',ru:'двойной сыр',en:'double cheese',rar:'epic',c1:'#fef08a',c2:'#eab308',c3:'#ca8a04',stroke:'#854d0e'},
+  {id:'chili',ru:'острый чили',en:'hot chili',rar:'epic',c1:'#fca5a5',c2:'#ef4444',c3:'#b91c1c',stroke:'#7f1d1d'},
+  {id:'cyber',ru:'кибер-хром',en:'cyber chrome',rar:'legendary',c1:'#a5f3fc',c2:'#06b6d4',c3:'#3b82f6',stroke:'#e0f2fe'},
+  {id:'goldbar',ru:'золотой слиток',en:'gold bar',rar:'legendary',c1:'#fffbeb',c2:'#fbbf24',c3:'#b45309',stroke:'#fef08a'}
+];
+
 const i18n={
-  ru:{taps:"тапов",auto:"авто",sec:"с",lvl:"ур.",to_next:"до след. уровня",to_coin:"до бонусной монеты",clicks:"кликов",max_lvl:"максимальный уровень",shop_title:"🛒 прокачка чипса",upg_tap:"👆 сила тапа (+1)",cur_power:"текущая сила",upg_coin:"💰 множитель монет (+1)",coins_cycle:"монет за цикл",upg_auto:"🤖 автокликер (+2/сек)",bot_lvl:"уровень ботов",upg_crit:"⚡ шанс крита (+2%)",crit_desc:"удар х5 тапов",boosts_title:"⚡ бусты и мини-игры",wheel_title:"🎰 рулетка удачи",spin_free:"бесплатно",safe_title:"🔐 сейф чипса (3 попытки)",safe_desc:"открой 3 ячейки из 9 и забери монеты",safe_btn:"начать игру (🪙 150)",safe_pick:"выбери ячейку! осталось: ",safe_done:"игра окончена! выигрыш: ",daily_title:"🎁 ежедневный бонус",daily_day:"день",claim:"забрать",claimed:"получено",b_x2_title:"🔥 турбо-тап (x2 тапов)",b_dur:"действует 30 секунд",b_coin_title:"💎 золотая лихорадка (x3 монет)",top_title:"🌍 мировой рейтинг",online:"онлайн",ach_title:"🏅 достижения чипса",off_title:"пока тебя не было",off_time_lbl:"прошло времени",off_desc:"чипс натапал на автокликере:",ban_title:"обнаружен автокликер!",ban_desc:"зафиксированы робо-интервалы. тапы заблокированы на 5 минут:",set_title:"⚙️ настройки",music_label:"🎵 музыка «зима 2021»",music_desc:"атмосферный фоновый вайб",snow_label:"❄️ зимний снег",snow_desc:"плавные снежинки на экране",sound_label:"🔊 звук хруста",sound_desc:"хруст чипса при нажатии",on:"вкл",off:"выкл",lang_label:"🌐 язык игры",theme_label:"🎨 цвет интерфейса",th_purple:"неон фиолет",th_blue:"кибер синий",th_green:"токсик неон",th_red:"красный закат",promo_label:"🎟️ секретный промокод",promo_btn:"ввод",promo_ph:"введите код...",nav_tap:"🥔 тап",nav_shop:"🛒 шоп",nav_boost:"⚡ буст",nav_ach:"🏅 ачивки",nav_top:"🏆 топ",nav_set:"⚙️ опции",crit_pop:"⚡ крит",you_tag:"(вы)",rank_word:"ранг",promo_ok:"успешно! начислено +5 000 🪙 и +1 500 тапов",promo_used:"этот промокод уже активирован",promo_bad:"неверный промокод",win_msg:"выпало: "},
-  en:{taps:"taps",auto:"auto",sec:"s",lvl:"lvl",to_next:"to next level",to_coin:"until bonus coin",clicks:"clicks",max_lvl:"max level reached",shop_title:"🛒 chip upgrades",upg_tap:"👆 tap power (+1)",cur_power:"current power",upg_coin:"💰 coin multiplier (+1)",coins_cycle:"coins per cycle",upg_auto:"🤖 autoclicker (+2/sec)",bot_lvl:"bot level",upg_crit:"⚡ crit chance (+2%)",crit_desc:"x5 taps hit",boosts_title:"⚡ boosts & mini-games",wheel_title:"🎰 lucky wheel",spin_free:"free spin",safe_title:"🔐 chip safe (3 tries)",safe_desc:"open 3 of 9 cells and grab coins",safe_btn:"play safe (🪙 150)",safe_pick:"pick a cell! tries left: ",safe_done:"game over! total won: ",daily_title:"🎁 daily bonus",daily_day:"day",claim:"claim",claimed:"claimed",b_x2_title:"🔥 turbo tap (x2 taps)",b_dur:"lasts 30 seconds",b_coin_title:"💎 gold rush (x3 coins)",top_title:"🌍 global leaderboard",online:"online",ach_title:"🏅 chip achievements",off_title:"while you were away",off_time_lbl:"time passed",off_desc:"your chip earned offline:",ban_title:"autoclicker detected!",ban_desc:"robotic tap intervals detected. tapping locked for 5 minutes:",set_title:"⚙️ settings",music_label:"🎵 «winter 2021» music",music_desc:"atmospheric lo-fi vibe",snow_label:"❄️ winter snow",snow_desc:"gentle snowflakes on screen",sound_label:"🔊 crunch sound",sound_desc:"chip crunch on tap",on:"on",off:"off",lang_label:"🌐 game language",theme_label:"🎨 interface color",th_purple:"neon purple",th_blue:"cyber blue",th_green:"toxic green",th_red:"crimson neon",promo_label:"🎟️ secret promo code",promo_btn:"apply",promo_ph:"enter code...",nav_tap:"🥔 tap",nav_shop:"🛒 shop",nav_boost:"⚡ boost",nav_ach:"🏅 feats",nav_top:"🏆 top",nav_set:"⚙️ setup",crit_pop:"⚡ crit",you_tag:"(you)",rank_word:"rank",promo_ok:"success! added +5,000 🪙 and +1,500 taps",promo_used:"promo code already used",promo_bad:"invalid promo code",win_msg:"you won: "}
+  ru:{taps:"тапов",auto:"авто",sec:"с",lvl:"ур.",to_next:"до след. уровня",to_coin:"до бонусной монеты",clicks:"кликов",max_lvl:"максимальный уровень",shop_title:"🛒 прокачка чипса",pack_title:"🛍️ пачка чипсов",pack_sub:"монеты, бусты, тапы или редкий скин на чипса",upg_tap:"👆 сила тапа (+1)",cur_power:"текущая сила",upg_coin:"💰 множитель монет (+1)",coins_cycle:"монет за цикл",upg_auto:"🤖 автокликер (+2/сек)",bot_lvl:"уровень ботов",upg_crit:"⚡ шанс крита (+2%)",crit_desc:"удар х5 тапов",boosts_title:"⚡ бусты и мини-игры",wheel_title:"🎰 рулетка удачи",spin_free:"бесплатно",safe_title:"🔐 сейф чипса (3 попытки)",safe_desc:"открой 3 ячейки из 9 и забери монеты",safe_btn:"начать игру (🪙 150)",safe_pick:"выбери ячейку! осталось: ",safe_done:"игра окончена! выигрыш: ",daily_title:"🎁 ежедневный бонус",daily_day:"день",claim:"забрать",claimed:"выполнено",b_x2_title:"🔥 турбо-тап (x2 тапов)",b_dur:"действует 30 секунд",b_coin_title:"💎 золотая лихорадка (x3 монет)",top_title:"🌍 мировой рейтинг",online:"онлайн",ach_title:"🏅 достижения чипса",off_title:"пока тебя не было",off_time_lbl:"прошло времени",off_desc:"заработано тапов:",ban_title:"обнаружен автокликер!",ban_desc:"вы были заблокированы на 5 минут:",set_title:"⚙️ настройки",music_label:"🎵 музыка",music_desc:"атмосферный фоновый вайб",snow_label:"❄️ зимний снег",snow_desc:"плавные снежинки на экране",sound_label:"🔊 звук хруста",sound_desc:"хруст чипса при нажатии",on:"вкл",off:"выкл",lang_label:"🌐 язык игры",theme_label:"🎨 цвет интерфейса",th_purple:"неон фиолет",th_blue:"кибер синий",th_green:"токсик неон",th_red:"красный закат",promo_label:"🎟️ секретный промокод",promo_btn:"ввод",promo_ph:"введите код...",nav_tap:"🥔 тап",nav_shop:"🛒 шоп",nav_boost:"⚡ буст",nav_ach:"🏅 ачивки",nav_top:"🏆 топ",nav_set:"⚙️ опции",crit_pop:"⚡ крит",you_tag:"(вы)",rank_word:"ранг",promo_ok:"успешно! начислено +5 000 🪙 и +1 500 тапов",promo_used:"этот промокод уже активирован",promo_bad:"неверный промокод",win_msg:"выпало: ",wardrobe_title:"🧥 гардероб чипса",wardrobe_sub:"выбивай новые скины из пачки чипсов в шопе",close_btn:"закрыть",equipped:"надето",locked:"закрыто",rar_common:"обычный",rar_rare:"редкий",rar_epic:"эпический",rar_legendary:"легендарный"},
+  en:{taps:"taps",auto:"auto",sec:"s",lvl:"lvl",to_next:"to next level",to_coin:"until bonus coin",clicks:"clicks",max_lvl:"max level reached",shop_title:"🛒 chip upgrades",pack_title:"🛍️ chip pack",pack_sub:"coins, boosts, taps or a rare chip skin",upg_tap:"👆 tap power (+1)",cur_power:"current power",upg_coin:"💰 coin multiplier (+1)",coins_cycle:"coins per cycle",upg_auto:"🤖 autoclicker (+2/sec)",bot_lvl:"bot level",upg_crit:"⚡ crit chance (+2%)",crit_desc:"x5 taps hit",boosts_title:"⚡ boosts & mini-games",wheel_title:"🎰 lucky wheel",spin_free:"free spin",safe_title:"🔐 chip safe (3 tries)",safe_desc:"open 3 of 9 cells and grab coins",safe_btn:"play safe (🪙 150)",safe_pick:"pick a cell! tries left: ",safe_done:"game over! total won: ",daily_title:"🎁 daily bonus",daily_day:"day",claim:"claim",claimed:"done",b_x2_title:"🔥 turbo tap (x2 taps)",b_dur:"lasts 30 seconds",b_coin_title:"💎 gold rush (x3 coins)",top_title:"🌍 global leaderboard",online:"online",ach_title:"🏅 chip achievements",off_title:"while you were away",off_time_lbl:"time passed",off_desc:"earned taps:",ban_title:"autoclicker detected!",ban_desc:"you have been locked for 5 minutes:",set_title:"⚙️ settings",music_label:"🎵 music",music_desc:"atmospheric lo-fi vibe",snow_label:"❄️ winter snow",snow_desc:"gentle snowflakes on screen",sound_label:"🔊 crunch sound",sound_desc:"chip crunch on tap",on:"on",off:"off",lang_label:"🌐 game language",theme_label:"🎨 interface color",th_purple:"neon purple",th_blue:"cyber blue",th_green:"toxic green",th_red:"crimson neon",promo_label:"🎟️ secret promo code",promo_btn:"apply",promo_ph:"enter code...",nav_tap:"🥔 tap",nav_shop:"🛒 shop",nav_boost:"⚡ boost",nav_ach:"🏅 feats",nav_top:"🏆 top",nav_set:"⚙️ setup",crit_pop:"⚡ crit",you_tag:"(you)",rank_word:"rank",promo_ok:"success! added +5,000 🪙 and +1,500 taps",promo_used:"promo code already used",promo_bad:"invalid promo code",win_msg:"you won: ",wardrobe_title:"🧥 chip wardrobe",wardrobe_sub:"get new skins from chip packs in shop",close_btn:"close",equipped:"equipped",locked:"locked",rar_common:"common",rar_rare:"rare",rar_epic:"epic",rar_legendary:"legendary"}
 };
+
 const titlesDict={ru:["бомж","пьяница","несостоятельная личность","разнорабочий","обычный человек","офисный клерк","менеджер","предприниматель","бизнесмен","миллионер","олигарх","депутат","министр","президент","властелин мира"],en:["homeless","drunkard","broke chip","handyman","regular chip","office clerk","manager","entrepreneur","businessman","millionaire","oligarch","senator","minister","president","world ruler"]};
 const highRanksDict={ru:["магнат","император","повелитель","титан","божество","владыка галактики","создатель вселенной"],en:["tycoon","emperor","overlord","titan","deity","galaxy lord","universe creator"]};
-const achievementsList=[{id:'t100',ru:'первые крошки (100 тапов)',en:'first crumbs (100 taps)',reward:100,check:s=>s.tot>=100},{id:'t2500',ru:'хрустящий палец (2 500 тапов)',en:'crispy finger (2,500 taps)',reward:400,check:s=>s.tot>=2500},{id:'t25k',ru:'машина тапов (25 000 тапов)',en:'tap machine (25,000 taps)',reward:1500,check:s=>s.tot>=25000},{id:'lvl3',ru:'выбрался со дна (3 уровень)',en:'off the bottom (level 3)',reward:200,check:s=>s.lvl>=3},{id:'lvl9',ru:'серьезный чипс (9 уровень)',en:'business chip (level 9)',reward:1000,check:s=>s.lvl>=9},{id:'lvl14',ru:'президент пачки (14 уровень)',en:'bag president (level 14)',reward:5000,check:s=>s.lvl>=14},{id:'c500',ru:'первый капитал (500 монет)',en:'first capital (500 coins)',reward:300,check:s=>s.coins>=500},{id:'auto1',ru:'пассивный доход (купить автокликер)',en:'passive income (buy autoclicker)',reward:250,check:s=>s.auto>=1}];
+
+const tieredAchs=[
+  {id:'taps',ru:'кликер: набрать {n} тапов',en:'clicker: reach {n} taps',val:s=>s.tot,tiers:[{t:100,r:100},{t:1000,r:300},{t:10000,r:1000},{t:50000,r:3500},{t:250000,r:10000},{t:1000000,r:30000}]},
+  {id:'lvl',ru:'карьера: получить {n} уровень',en:'career: reach level {n}',val:s=>s.lvl,tiers:[{t:3,r:200},{t:6,r:500},{t:10,r:1500},{t:15,r:4000},{t:25,r:12000},{t:50,r:35000}]},
+  {id:'spins',ru:'фортуна: прокрутить колесо {n} раз',en:'fortune: spin wheel {n} times',val:s=>s.stats.spins,tiers:[{t:1,r:150},{t:5,r:450},{t:15,r:1200},{t:40,r:3500},{t:100,r:9000}]},
+  {id:'safes',ru:'взломщик: открыть сейф {n} раз',en:'cracker: open safe {n} times',val:s=>s.stats.safes,tiers:[{t:1,r:200},{t:5,r:600},{t:15,r:1800},{t:35,r:4500}]},
+  {id:'combo',ru:'скорость: набрать комбо x{n}',en:'speed: reach x{n} combo',val:s=>s.stats.maxCombo,tiers:[{t:10,r:150},{t:25,r:400},{t:50,r:1000},{t:100,r:3000},{t:200,r:8000}]},
+  {id:'days',ru:'преданность: заходить {n} дн. подряд',en:'loyalty: {n} day streak',val:s=>Math.max(1,s.dailyStreak-1),tiers:[{t:1,r:150},{t:3,r:500},{t:7,r:1500},{t:14,r:4000},{t:30,r:10000}]}
+];
+
+const tutAchs=[
+  {id:'tut_set',ru:'любопытный: зайти в настройки',en:'curious: open settings',r:150,check:s=>s.stats.visitedSet},
+  {id:'tut_top',ru:'амбиции: заглянуть в рейтинг',en:'ambition: check leaderboard',r:150,check:s=>s.stats.visitedTop},
+  {id:'tut_boost',ru:'ускорение: купить любой буст',en:'boosted: buy any boost',r:250,check:s=>s.stats.boughtBoost},
+  {id:'tut_pack',ru:'анбоксинг: открыть пачку чипсов',en:'unboxing: open a chip pack',r:500,check:s=>s.stats.packs>=1}
+];
+
 const themes={purple:{bg:'#070410',glass:'rgba(255,255,255,0.07)',glassHi:'rgba(255,255,255,0.14)',border:'rgba(255,255,255,0.22)',neon:'#a855f7',pink:'#ec4899',cyan:'#22d3ee',o1:'#7e22ce',o2:'#db2777',o3:'#2563eb'},blue:{bg:'#040914',glass:'rgba(56,189,248,0.08)',glassHi:'rgba(56,189,248,0.16)',border:'rgba(125,211,252,0.25)',neon:'#3b82f6',pink:'#06b6d4',cyan:'#38bdf8',o1:'#1d4ed8',o2:'#0284c7',o3:'#312e81'},green:{bg:'#03100b',glass:'rgba(52,211,153,0.08)',glassHi:'rgba(52,211,153,0.16)',border:'rgba(110,231,183,0.25)',neon:'#10b981',pink:'#059669',cyan:'#a3e635',o1:'#047857',o2:'#15803d',o3:'#065f46'},red:{bg:'#120408',glass:'rgba(251,113,133,0.08)',glassHi:'rgba(251,113,133,0.16)',border:'rgba(253,164,175,0.25)',neon:'#f43f5e',pink:'#e11d48',cyan:'#fbbf24',o1:'#be123c',o2:'#9f1239',o3:'#7f1d1d'}};
 function setTheme(name){st.theme=name;const t=themes[name]||themes.purple,r=document.documentElement.style;r.setProperty('--bg',t.bg);r.setProperty('--glass',t.glass);r.setProperty('--glass-hi',t.glassHi);r.setProperty('--border',t.border);r.setProperty('--neon',t.neon);r.setProperty('--pink',t.pink);r.setProperty('--cyan',t.cyan);r.setProperty('--orb1',t.o1);r.setProperty('--orb2',t.o2);r.setProperty('--orb3',t.o3);if(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.setHeaderColor)window.Telegram.WebApp.setHeaderColor(t.bg);document.querySelectorAll('[id^="th-"]').forEach(el=>el.classList.remove('active'));const btn=document.getElementById('th-'+name);if(btn)btn.classList.add('active');vibrate('light');save()}
 function setLang(l){st.lang=l;const dict=i18n[l]||i18n.ru;document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.getAttribute('data-i18n');if(dict[k])el.innerText=dict[k]});document.getElementById('promo-in').placeholder=dict.promo_ph;document.querySelectorAll('[id^="lang-"]').forEach(el=>el.classList.remove('active'));const btn=document.getElementById('lang-'+l);if(btn)btn.classList.add('active');document.getElementById('btn-snow').innerText=st.snow?dict.on:dict.off;document.getElementById('btn-sound').innerText=st.sound?dict.on:dict.off;document.getElementById('btn-music').innerText=st.music?dict.on:dict.off;vibrate('light');renderAchievements();ui();save()}
@@ -309,25 +388,92 @@ function applySnow(){const c=document.getElementById('snow-canvas');if(!st.snow)
 function applyPromo(){
   const dict=i18n[st.lang],inp=document.getElementById('promo-in'),msg=document.getElementById('promo-msg'),code=inp.value.trim().toUpperCase();
   if(!code)return;
-  
+  if(code==='ЧИПС14'){
+    if(st.promos.includes('ЧИПС14')){msg.style.color='#fbbf24';msg.innerText=dict.promo_used;vibrate('warning');return}
+    st.promos.push('ЧИПС14');st.coins+=20000;
+    let need=0;for(let i=st.lvl;i<14;i++)need+=reqTaps(i);
+    if(need>0)add(need);else add(42000);
+    msg.style.color='#34d399';msg.innerText=st.lang==='ru'?'восстановлено: 14 ур., +20 000 🪙 и все тапы!':'restored: lvl 14, +20,000 🪙 & all taps!';
+    inp.value='';vibrate('success');playCrunch('coin');checkAchDot();ui();save();return;
+  }
   if(code==='ЧИПС111'){
     if(st.promos.includes('ЧИПС111')){msg.style.color='#fbbf24';msg.innerText=dict.promo_used;vibrate('warning')}
     else{st.promos.push('ЧИПС111');st.coins+=5000;add(1500);msg.style.color='#34d399';msg.innerText=dict.promo_ok;inp.value='';vibrate('success');playCrunch('coin');ui();save()}
   }else{msg.style.color='#f87171';msg.innerText=dict.promo_bad;vibrate('error')}
 }
 
-function drawProChip(l){
+function drawProChip(l,skinId){
+  const sk=skinsCatalog.find(s=>s.id===(skinId||st.skin))||skinsCatalog[0];
   const aura=l>=15?'<circle cx="100" cy="100" r="90" fill="none" stroke="url(#neonGrad)" stroke-width="4" stroke-dasharray="14 6"/><circle cx="100" cy="100" r="82" fill="url(#goldGlow)" opacity="0.35"/>':l>=10?'<circle cx="100" cy="100" r="85" fill="url(#goldGlow)" opacity="0.3"/>':'';
-  const limbs='<path d="M52,115 Q34,110 38,128" stroke="#d97706" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M148,115 Q166,110 162,128" stroke="#d97706" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M84,158 L80,178 L70,178" stroke="#d97706" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M116,158 L120,178 L130,178" stroke="#d97706" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>';
-  const body='<path d="M100,38 C138,38 156,66 153,102 C150,138 134,162 100,162 C66,162 50,138 47,102 C44,66 62,38 100,38 Z" fill="url(#chipGrad)" stroke="'+(l>=10?'#fef08a':'#b45309')+'" stroke-width="3.5"/><path d="M62,72 Q100,82 138,72" stroke="rgba(180,83,9,0.22)" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M56,95 Q100,105 144,95" stroke="rgba(180,83,9,0.22)" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M58,118 Q100,128 142,118" stroke="rgba(180,83,9,0.22)" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="72" cy="62" r="2" fill="#9a3412" opacity="0.7"/><circle cx="128" cy="65" r="2.2" fill="#9a3412" opacity="0.7"/><circle cx="65" cy="128" r="1.8" fill="#15803d" opacity="0.7"/>'+(l<=2?'<rect x="65" y="128" width="16" height="10" rx="2" transform="rotate(-15 65 128)" fill="#a8a29e" stroke="#57534e" stroke-width="1.5"/>':'');
-  const eyes=(l===2?'<ellipse cx="82" cy="88" rx="13" ry="10" fill="#6b21a8" opacity="0.75"/>':'')+(l>=15?'<circle cx="82" cy="86" r="7" fill="#22d3ee"/><circle cx="118" cy="86" r="7" fill="#22d3ee"/><line x1="82" y1="86" x2="40" y2="75" stroke="#22d3ee" stroke-width="2" opacity="0.7"/><line x1="118" y1="86" x2="160" y2="75" stroke="#22d3ee" stroke-width="2" opacity="0.7"/>':l===2?'<circle cx="82" cy="86" r="5" fill="#fff"/><circle cx="83" cy="87" r="2.5" fill="#111"/><path d="M110,88 Q118,82 126,88" stroke="#111" stroke-width="3.5" fill="none" stroke-linecap="round"/>':'<circle cx="82" cy="86" r="6" fill="#fff"/><circle cx="83" cy="86" r="3.2" fill="#111"/><circle cx="118" cy="86" r="6" fill="#fff"/><circle cx="117" cy="86" r="3.2" fill="#111"/>')+(l>=6&&l<=9?'<rect x="66" y="77" width="28" height="17" rx="3" fill="rgba(255,255,255,0.25)" stroke="#1e293b" stroke-width="3"/><rect x="106" y="77" width="28" height="17" rx="3" fill="rgba(255,255,255,0.25)" stroke="#1e293b" stroke-width="3"/><line x1="94" y1="85" x2="106" y2="85" stroke="#1e293b" stroke-width="3"/>':'')+(l>=10&&l<=14?'<polygon points="64,77 96,77 92,94 68,94" fill="#09090b" stroke="#fbbf24" stroke-width="2.5"/><polygon points="104,77 136,77 132,94 108,94" fill="#09090b" stroke="#fbbf24" stroke-width="2.5"/><line x1="96" y1="82" x2="104" y2="82" stroke="#fbbf24" stroke-width="3"/>':'');
+  const limbs='<path d="M52,115 Q34,110 38,128" stroke="'+sk.c3+'" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M148,115 Q166,110 162,128" stroke="'+sk.c3+'" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M84,158 L80,178 L70,178" stroke="'+sk.c3+'" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M116,158 L120,178 L130,178" stroke="'+sk.c3+'" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>';
+  const body='<path d="M100,38 C138,38 156,66 153,102 C150,138 134,162 100,162 C66,162 50,138 47,102 C44,66 62,38 100,38 Z" fill="url(#chipGrad)" stroke="'+(l>=10?'#fef08a':sk.stroke)+'" stroke-width="3.5"/><path d="M62,72 Q100,82 138,72" stroke="rgba(0,0,0,0.16)" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M56,95 Q100,105 144,95" stroke="rgba(0,0,0,0.16)" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M58,118 Q100,128 142,118" stroke="rgba(0,0,0,0.16)" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="72" cy="62" r="2.2" fill="'+(sk.id==='chili'?'#fef08a':'#9a3412')+'" opacity="0.75"/><circle cx="128" cy="65" r="2.4" fill="'+(sk.id==='chili'?'#fef08a':'#9a3412')+'" opacity="0.75"/><circle cx="65" cy="128" r="2" fill="'+(sk.id==='cyber'?'#fff':'#15803d')+'" opacity="0.75"/>'+(l<=2&&sk.id==='classic'?'<rect x="65" y="128" width="16" height="10" rx="2" transform="rotate(-15 65 128)" fill="#a8a29e" stroke="#57534e" stroke-width="1.5"/>':'');
+  const eyes=(l===2?'<ellipse cx="82" cy="88" rx="13" ry="10" fill="#6b21a8" opacity="0.75"/>':'')+(l>=15||sk.id==='cyber'?'<circle cx="82" cy="86" r="7" fill="#22d3ee"/><circle cx="118" cy="86" r="7" fill="#22d3ee"/><line x1="82" y1="86" x2="40" y2="75" stroke="#22d3ee" stroke-width="2" opacity="0.7"/><line x1="118" y1="86" x2="160" y2="75" stroke="#22d3ee" stroke-width="2" opacity="0.7"/>':l===2?'<circle cx="82" cy="86" r="5" fill="#fff"/><circle cx="83" cy="87" r="2.5" fill="#111"/><path d="M110,88 Q118,82 126,88" stroke="#111" stroke-width="3.5" fill="none" stroke-linecap="round"/>':'<circle cx="82" cy="86" r="6" fill="#fff"/><circle cx="83" cy="86" r="3.2" fill="#111"/><circle cx="118" cy="86" r="6" fill="#fff"/><circle cx="117" cy="86" r="3.2" fill="#111"/>')+(l>=6&&l<=9?'<rect x="66" y="77" width="28" height="17" rx="3" fill="rgba(255,255,255,0.25)" stroke="#1e293b" stroke-width="3"/><rect x="106" y="77" width="28" height="17" rx="3" fill="rgba(255,255,255,0.25)" stroke="#1e293b" stroke-width="3"/><line x1="94" y1="85" x2="106" y2="85" stroke="#1e293b" stroke-width="3"/>':'')+(l>=10&&l<=14?'<polygon points="64,77 96,77 92,94 68,94" fill="#09090b" stroke="#fbbf24" stroke-width="2.5"/><polygon points="104,77 136,77 132,94 108,94" fill="#09090b" stroke="#fbbf24" stroke-width="2.5"/><line x1="96" y1="82" x2="104" y2="82" stroke="#fbbf24" stroke-width="3"/>':'');
   const face=(l<=3?'<path d="M64,102 Q100,152 136,102 Q120,132 100,132 Q80,132 64,102 Z" fill="#44403c" opacity="0.88"/>':'')+(l===2?'<circle cx="100" cy="96" r="6" fill="#ef4444"/>':'')+(l===1?'<path d="M88,116 Q100,108 112,116" stroke="#111" stroke-width="3.5" fill="none" stroke-linecap="round"/>':l===2?'<ellipse cx="100" cy="114" rx="7" ry="5" fill="#7f1d1d"/>':'<path d="M85,108 Q100,124 115,108" stroke="#111" stroke-width="3.5" fill="none" stroke-linecap="round"/>');
   const acc=(l===2?'<g transform="translate(22,102) rotate(-18)"><rect x="4" y="12" width="16" height="26" rx="3" fill="#10b981" stroke="#047857" stroke-width="1.5"/><rect x="8" y="4" width="8" height="9" fill="#10b981"/><rect x="7" y="1" width="10" height="4" fill="#ef4444"/><rect x="6" y="18" width="12" height="10" fill="#fef3c7"/></g>':'')+(l>=6&&l<=13?'<polygon points="100,122 93,128 100,156 107,128" fill="'+(l>=10?'#fbbf24':'#ef4444')+'" stroke="#7f1d1d" stroke-width="1"/>':'')+(l>=7&&l<=9?'<rect x="148" y="124" width="24" height="18" rx="3" fill="#78350f" stroke="#451a03" stroke-width="2"/><path d="M155,124 L155,119 L165,119 L165,124" stroke="#451a03" stroke-width="2" fill="none"/>':'')+(l>=10?'<path d="M72,120 Q100,146 128,120" stroke="#fbbf24" stroke-width="4.5" fill="none" stroke-dasharray="5 2"/><circle cx="100" cy="136" r="6" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/>':'')+(l>=10&&l<=13?'<rect x="148" y="118" width="24" height="13" rx="2" transform="rotate(-15 148 118)" fill="#22c55e" stroke="#15803d" stroke-width="1.5"/>':'');
   const hat=l===1?'<path d="M56,56 Q100,18 144,56 Z" fill="#57534e" stroke="#292524" stroke-width="2"/><rect x="54" y="50" width="92" height="9" rx="4" fill="#44403c"/><circle cx="100" cy="24" r="7" fill="#78716c"/>':l>=4&&l<=5?'<path d="M62,52 Q100,26 138,52 Z" fill="#2563eb"/><path d="M95,50 L148,54 L138,47 Z" fill="#1d4ed8"/>':l>=8&&l<=11?'<rect x="70" y="16" width="60" height="28" rx="3" fill="#18181b"/><rect x="70" y="37" width="60" height="6" fill="#fbbf24"/><rect x="54" y="42" width="92" height="7" rx="3" fill="#18181b"/>':l>=12?'<polygon points="62,48 76,16 100,38 124,16 138,48" fill="url(#goldGrad)" stroke="#fef08a" stroke-width="2"/><circle cx="76" cy="16" r="4" fill="#ec4899"/><circle cx="100" cy="32" r="5" fill="#22d3ee"/><circle cx="124" cy="16" r="4" fill="#ec4899"/>':'';
-  return '<svg viewBox="0 0 200 200"><defs><radialGradient id="chipGrad" cx="38%" cy="32%" r="68%"><stop offset="0%" stop-color="#fde047"/><stop offset="55%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#d97706"/></radialGradient><linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient><linearGradient id="neonGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#22d3ee"/><stop offset="50%" stop-color="#e879f9"/><stop offset="100%" stop-color="#a855f7"/></linearGradient><radialGradient id="goldGlow"><stop offset="0%" stop-color="#fbbf24"/><stop offset="100%" stop-color="transparent"/></radialGradient></defs>'+aura+limbs+body+face+eyes+acc+hat+'</svg>';
+  return '<svg viewBox="0 0 200 200"><defs><radialGradient id="chipGrad" cx="38%" cy="32%" r="68%"><stop offset="0%" stop-color="'+sk.c1+'"/><stop offset="55%" stop-color="'+sk.c2+'"/><stop offset="100%" stop-color="'+sk.c3+'"/></radialGradient><linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient><linearGradient id="neonGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#22d3ee"/><stop offset="50%" stop-color="#e879f9"/><stop offset="100%" stop-color="#a855f7"/></linearGradient><radialGradient id="goldGlow"><stop offset="0%" stop-color="#fbbf24"/><stop offset="100%" stop-color="transparent"/></radialGradient></defs>'+aura+limbs+body+face+eyes+acc+hat+'</svg>';
 }
 function getLvl(l){const base=titlesDict[st.lang]||titlesDict.ru,ranks=highRanksDict[st.lang]||highRanksDict.ru,rWord=i18n[st.lang].rank_word;return{t:l<=base.length?base[l-1]:ranks[Math.floor((l-16)/13)%ranks.length]+' ('+rWord+' '+(l-15)+')',svg:drawProChip(l)}}
 const reqTaps=l=>Math.floor(150*Math.pow(1.45,l-1));
+
+function openWardrobe(){
+  const dict=i18n[st.lang];
+  document.getElementById('skin-grid').innerHTML=skinsCatalog.map(sk=>{
+    const owned=st.skins.includes(sk.id),eq=st.skin===sk.id,nm=st.lang==='ru'?sk.ru:sk.en;
+    const rCol=sk.rar==='legendary'?'#fbbf24':sk.rar==='epic'?'#c084fc':'#94a3b8';
+    const rTxt=dict['rar_'+sk.rar]||sk.rar;
+    return'<div class="skin-item '+(eq?'equipped':'')+' '+(!owned?'locked':'')+'" onclick="equipSkin(\''+sk.id+'\')"><div style="width:74px;height:74px;margin:0 auto">'+drawProChip(st.lvl,sk.id)+'</div><div style="font-weight:800;font-size:12px;margin-top:4px">'+nm+'</div><div style="font-size:10px;color:'+rCol+';font-weight:800">'+(eq?'✅ '+dict.equipped:owned?rTxt:'🔒 '+dict.locked)+'</div></div>';
+  }).join('');
+  document.getElementById('wardrobe-modal').style.display='flex';vibrate('light');
+}
+function closeWardrobe(){document.getElementById('wardrobe-modal').style.display='none'}
+function equipSkin(id){if(!st.skins.includes(id))return;st.skin=id;lastL=-1;vibrate('success');openWardrobe();ui();save()}
+
+function buyPack(){
+  if(st.coins<2000)return;
+  st.coins-=2000;st.stats.packs++;
+  const dict=i18n[st.lang],r=Math.random()*100;
+  let rar='common',col='#94a3b8',icon='🥔',title='',desc='';
+  if(r<52){
+    rar=dict.rar_common;col='#94a3b8';
+    if(Math.random()<0.6){const c=600+Math.floor(Math.random()*500);st.coins+=c;icon='🪙';title='+'+c+' 🪙';desc=st.lang==='ru'?'горсть монет из пачки':'handful of coins from pack'}
+    else{st.boostX2End=Math.max(Date.now(),st.boostX2End)+30000;icon='🔥';title='турбо-тап x2 (30с)';desc=st.lang==='ru'?'удвоение тапов активировано':'2x taps activated'}
+  }else if(r<82){
+    rar=dict.rar_rare;col='#38bdf8';
+    const roll=Math.random();
+    if(roll<0.45){const c=1800+Math.floor(Math.random()*900);st.coins+=c;icon='💰';title='+'+c+' 🪙';desc=st.lang==='ru'?'удачный улов монет':'lucky coin haul'}
+    else if(roll<0.75){add(2500);icon='👆';title='+2 500 👆';desc=st.lang==='ru'?'заряд энергии для уровня':'level energy boost'}
+    else{st.boostCoinEnd=Math.max(Date.now(),st.boostCoinEnd)+45000;icon='💎';title='золотая лихорадка x3 (45с)';desc=st.lang==='ru'?'тройные монеты на 45 секунд':'3x coins for 45 seconds'}
+  }else if(r<96){
+    rar=dict.rar_epic;col='#c084fc';
+    // Скин — самый редкий дроп внутри эпической редкости (18% от эпика)
+    if(Math.random()<0.18){
+      const epSkins=['cheese','chili'];const pick=epSkins[Math.floor(Math.random()*epSkins.length)];
+      const skObj=skinsCatalog.find(s=>s.id===pick);
+      if(!st.skins.includes(pick)){st.skins.push(pick);icon='🧥';title=(st.lang==='ru'?'скин: '+skObj.ru:'skin: '+skObj.en);desc=st.lang==='ru'?'уже доступен в гардеробе!':'available in your wardrobe!'}
+      else{st.coins+=3500;icon='🪙';title='+3 500 🪙';desc=st.lang==='ru'?'компенсация за дубликат скина':'duplicate skin compensation'}
+    }else if(Math.random()<0.55){st.coins+=3800;icon='💎';title='+3 800 🪙';desc=st.lang==='ru'?'эпический запас монет':'epic coin stash'}
+    else{st.boostX2End=Math.max(Date.now(),st.boostX2End)+90000;icon='⚡';title='турбо-тап x2 (90с)';desc=st.lang==='ru'?'полторы минуты двойных тапов':'90 seconds of 2x taps'}
+  }else{
+    rar=dict.rar_legendary;col='#fbbf24';
+    const legRoll=Math.random();
+    if(legRoll<0.45){
+      const legSkins=['cyber','goldbar'];const pick=legSkins[Math.floor(Math.random()*legSkins.length)];
+      const skObj=skinsCatalog.find(s=>s.id===pick);
+      if(!st.skins.includes(pick)){st.skins.push(pick);icon='👑';title=(st.lang==='ru'?'легендарный скин: '+skObj.ru:'legendary skin: '+skObj.en);desc=st.lang==='ru'?'эксклюзив в твоем гардеробе!':'exclusive in your wardrobe!'}
+      else{st.coins+=8000;icon='👑';title='+8 000 🪙';desc=st.lang==='ru'?'супер-компенсация за легенду':'legendary duplicate bonus'}
+    }else if(legRoll<0.75){st.coins+=9500;add(6000);icon='🏆';title='+9 500 🪙 & +6 000 👆';desc=st.lang==='ru'?'джекпот пачки чипсов!':'chip pack jackpot!'}
+    else{st.boostX2End=Math.max(Date.now(),st.boostX2End)+120000;st.boostCoinEnd=Math.max(Date.now(),st.boostCoinEnd)+120000;icon='🚀';title='мега-буст x2 + x3 (2 мин)';desc=st.lang==='ru'?'оба буста сразу на 2 минуты!':'both boosts active for 2 mins!'}
+  }
+  const card=document.getElementById('pack-card'),tag=document.getElementById('pack-rarity');
+  card.style.borderColor=col;tag.style.background=col;tag.style.color='#000';tag.innerText=rar;
+  document.getElementById('pack-icon').innerText=icon;
+  document.getElementById('pack-name').innerText=title;
+  document.getElementById('pack-desc').innerText=desc;
+  document.getElementById('pack-modal').style.display='flex';
+  vibrate('success');playCrunch('coin');checkAchDot();updateTimers();ui();save();
+}
+function closePackModal(){document.getElementById('pack-modal').style.display='none'}
 
 let pendingOfflineTaps=0,pendingOfflineCoins=0;
 function checkOfflineIncome(){
@@ -356,7 +502,7 @@ let wheelAngle=0,isSpinning=false;
 function spinWheel(isFree){
   if(isSpinning)return;const now=Date.now(),freeCd=43200000;
   if(isFree){if(now-st.lastFreeSpin<freeCd)return;st.lastFreeSpin=now}else{if(st.coins<100)return;st.coins-=100}
-  isSpinning=true;vibrate('medium');ui();save();
+  isSpinning=true;st.stats.spins++;vibrate('medium');checkAchDot();ui();save();
   const prizes=[
     {lbl:'+50 🪙',w:38,fn:()=>st.coins+=50},
     {lbl:'🔥 x2 (30с)',w:16,fn:()=>st.boostX2End=Math.max(Date.now(),st.boostX2End)+30000},
@@ -370,7 +516,7 @@ function spinWheel(isFree){
   const targetAngle=(360-(idx*60+30))%360,currentMod=((wheelAngle%360)+360)%360,delta=(targetAngle-currentMod+360)%360;
   wheelAngle+=1800+delta;
   document.getElementById('wheel').style.transform='rotate('+wheelAngle+'deg)';document.getElementById('wheel-res').innerText='...';
-  setTimeout(()=>{prizes[idx].fn();isSpinning=false;document.getElementById('wheel-res').innerText=i18n[st.lang].win_msg+prizes[idx].lbl;vibrate('success');playCrunch('coin');updateTimers();ui();save()},3300);
+  setTimeout(()=>{prizes[idx].fn();isSpinning=false;document.getElementById('wheel-res').innerText=i18n[st.lang].win_msg+prizes[idx].lbl;vibrate('success');playCrunch('coin');checkAchDot();updateTimers();ui();save()},3300);
 }
 
 let safeBoard=[],safeTries=0,safeWon=0,safeActive=false;
@@ -380,11 +526,11 @@ function initSafeGrid(){
 }
 function startSafeGame(){
   if(safeActive||st.coins<150)return;
-  st.coins-=150;safeActive=true;safeTries=3;safeWon=0;
+  st.coins-=150;safeActive=true;safeTries=3;safeWon=0;st.stats.safes++;
   const pool=[0,0,20,40,60,100,150,250,600].sort(()=>Math.random()-0.5);
   safeBoard=pool;initSafeGrid();
   document.getElementById('safe-status').innerText=i18n[st.lang].safe_pick+'3';
-  vibrate('medium');ui();save();
+  vibrate('medium');checkAchDot();ui();save();
 }
 function pickSafe(idx,el){
   if(!safeActive||el.classList.contains('opened'))return;
@@ -436,6 +582,7 @@ function updateBanScreen(){
 tapBtn.addEventListener('pointerdown',e=>{
   if(!checkAntiCheat(e.clientX,e.clientY))return;
   combo++;clearTimeout(comboTimer);
+  if(combo>st.stats.maxCombo)st.stats.maxCombo=combo;
   comboBadge.innerText=combo>2?(st.lang==='ru'?'🔥 комбо x'+combo:'🔥 combo x'+combo):'';
   comboBadge.style.transform='scale(1.18)';setTimeout(()=>comboBadge.style.transform='scale(1)',80);
   comboTimer=setTimeout(()=>{combo=0;comboBadge.innerText=''},1100);
@@ -482,11 +629,54 @@ function spawnCrumbs(x,y,count){
 function add(n){st.tot+=n;st.cur+=n;let r=reqTaps(st.lvl);while(st.cur>=r&&st.lvl<100){st.cur-=r;st.lvl++;r=reqTaps(st.lvl);vibrate('warning')}}
 setInterval(()=>{const multTap=Date.now()<st.boostX2End?2:1;if(st.auto>0){add(st.auto*2*multTap);save()}updateBanScreen();updateTimers();checkAchDot();ui()},1000);
 function buy(k){if(st.coins>=st.cost[k]){st.coins-=st.cost[k];if(k==='tap'){st.tap++;st.cost.tap=Math.floor(st.cost.tap*1.42)}if(k==='coin'){st.coin++;st.cost.coin=Math.floor(st.cost.coin*1.55)}if(k==='auto'){st.auto++;st.cost.auto=Math.floor(st.cost.auto*1.48)}if(k==='crit'){st.crit+=2;st.cost.crit=Math.floor(st.cost.crit*1.45)}vibrate('medium');playCrunch('coin');ui();save()}}
-function checkAchDot(){const hasReady=achievementsList.some(a=>!st.claimedAch.includes(a.id)&&a.check(st)),btn=document.getElementById('nav-ach-btn'),baseText=i18n[st.lang].nav_ach;btn.innerHTML=hasReady?baseText+'<span class="dot-badge"></span>':baseText}
-function renderAchievements(){const dict=i18n[st.lang];document.getElementById('ach-list').innerHTML=achievementsList.map(a=>{const isClaimed=st.claimedAch.includes(a.id),isDone=a.check(st),title=st.lang==='ru'?a.ru:a.en,btnHtml=isClaimed?'<button class="buy-btn" disabled>✅ '+dict.claimed+'</button>':isDone?'<button class="buy-btn" onclick="claimAch(\''+a.id+'\')">'+dict.claim+' +'+a.reward+' 🪙</button>':'<button class="buy-btn" disabled>+'+a.reward+' 🪙</button>';return'<div class="card" style="'+(isDone&&!isClaimed?'border-color:var(--gold)':'')+'"><div style="padding-right:8px"><b>'+title+'</b></div>'+btnHtml+'</div>'}).join('')}
-function claimAch(id){const ach=achievementsList.find(a=>a.id===id);if(ach&&!st.claimedAch.includes(id)&&ach.check(st)){st.claimedAch.push(id);st.coins+=ach.reward;vibrate('success');playCrunch('coin');renderAchievements();checkAchDot();ui();save()}}
-function claimDaily(){const now=Date.now(),dayMs=86400000;if(now-st.lastDaily>=dayMs){if(st.lastDaily>0&&now-st.lastDaily>dayMs*2)st.dailyStreak=1;st.coins+=st.dailyStreak*250;st.lastDaily=now;st.dailyStreak++;vibrate('success');playCrunch('coin');updateTimers();ui();save()}}
-function buyBoost(type){const now=Date.now();if(type==='x2'&&st.coins>=150&&now>=st.boostX2End){st.coins-=150;st.boostX2End=now+30000;vibrate('success');playCrunch('coin')}else if(type==='coin3'&&st.coins>=200&&now>=st.boostCoinEnd){st.coins-=200;st.boostCoinEnd=now+30000;vibrate('success');playCrunch('coin')}updateTimers();ui();save()}
+
+function buildAchItems(){
+  const items=[];
+  tieredAchs.forEach(a=>{
+    const step=st.achStep[a.id]||0,maxed=step>=a.tiers.length,tier=maxed?a.tiers[a.tiers.length-1]:a.tiers[step];
+    const curVal=a.val(st),ready=!maxed&&curVal>=tier.t;
+    const tpl=st.lang==='ru'?a.ru:a.en;
+    const title=tpl.replace('{n}',tier.t.toLocaleString())+(maxed?' (max)':' ['+(step+1)+'/'+a.tiers.length+']');
+    items.push({kind:'tier',id:a.id,title,reward:tier.r,cur:Math.min(curVal,tier.t),target:tier.t,ready,done:maxed});
+  });
+  tutAchs.forEach(a=>{
+    const done=st.tutDone.includes(a.id),ready=!done&&a.check(st);
+    items.push({kind:'tut',id:a.id,title:st.lang==='ru'?a.ru:a.en,reward:a.r,cur:a.check(st)?1:0,target:1,ready,done});
+  });
+  return items.sort((a,b)=>(a.done===b.done)?(b.ready-a.ready):(a.done?1:-1));
+}
+
+function checkAchDot(){
+  const hasReady=buildAchItems().some(x=>x.ready);
+  const btn=document.getElementById('nav-ach-btn'),baseText=i18n[st.lang].nav_ach;
+  btn.innerHTML=hasReady?baseText+'<span class="dot-badge"></span>':baseText;
+}
+
+function renderAchievements(){
+  const dict=i18n[st.lang],items=buildAchItems();
+  document.getElementById('ach-list').innerHTML=items.map(it=>{
+    const pct=Math.min(100,Math.floor((it.cur/it.target)*100));
+    const btnHtml=it.done?'<button class="buy-btn" disabled>✅ '+dict.claimed+'</button>':it.ready?'<button class="buy-btn" onclick="claimAch(\''+it.kind+'\',\''+it.id+'\')">'+dict.claim+' +'+it.reward+' 🪙</button>':'<button class="buy-btn" disabled>+'+it.reward+' 🪙</button>';
+    const barHtml=it.done?'':'<div class="ach-bar"><div class="ach-fill" style="width:'+pct+'%"></div></div><small style="opacity:.75;font-size:10px">'+it.cur.toLocaleString()+' / '+it.target.toLocaleString()+'</small>';
+    return'<div class="card" style="'+(it.ready?'border-color:var(--gold);':it.done?'opacity:.55;':'')+'"><div style="flex:1;padding-right:10px"><b>'+it.title+'</b>'+barHtml+'</div>'+btnHtml+'</div>';
+  }).join('');
+}
+
+function claimAch(kind,id){
+  if(kind==='tier'){
+    const a=tieredAchs.find(x=>x.id===id);if(!a)return;
+    const step=st.achStep[id]||0;if(step>=a.tiers.length)return;
+    const tier=a.tiers[step];
+    if(a.val(st)>=tier.t){st.coins+=tier.r;st.achStep[id]=step+1;vibrate('success');playCrunch('coin')}
+  }else{
+    const a=tutAchs.find(x=>x.id===id);if(!a)return;
+    if(!st.tutDone.includes(id)&&a.check(st)){st.coins+=a.r;st.tutDone.push(id);vibrate('success');playCrunch('coin')}
+  }
+  renderAchievements();checkAchDot();ui();save();
+}
+
+function claimDaily(){const now=Date.now(),dayMs=86400000;if(now-st.lastDaily>=dayMs){if(st.lastDaily>0&&now-st.lastDaily>dayMs*2)st.dailyStreak=1;st.coins+=st.dailyStreak*250;st.lastDaily=now;st.dailyStreak++;vibrate('success');playCrunch('coin');checkAchDot();updateTimers();ui();save()}}
+function buyBoost(type){const now=Date.now();if(type==='x2'&&st.coins>=150&&now>=st.boostX2End){st.coins-=150;st.boostX2End=now+30000;st.stats.boughtBoost=true;vibrate('success');playCrunch('coin')}else if(type==='coin3'&&st.coins>=200&&now>=st.boostCoinEnd){st.coins-=200;st.boostCoinEnd=now+30000;st.stats.boughtBoost=true;vibrate('success');playCrunch('coin')}checkAchDot();updateTimers();ui();save()}
 
 function updateTimers(){
   const now=Date.now(),dict=i18n[st.lang];let pills='';
@@ -504,18 +694,56 @@ function updateTimers(){
 }
 
 function float(x,y,txt,col){const d=document.createElement('div');d.className='float-txt';d.innerText=txt.toLowerCase();d.style.color=col;d.style.left=(x-25)+'px';d.style.top=(y-25)+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),750)}
-let lastL=-1,lastLang='';
-function ui(){const dict=i18n[st.lang],multTap=Date.now()<st.boostX2End?2:1;document.getElementById('coins').innerText=st.coins.toLocaleString();document.getElementById('taps').innerText=st.tot.toLocaleString();document.getElementById('cps').innerText=(st.auto*2*multTap).toLocaleString();document.getElementById('lvl').innerText=st.lvl;document.getElementById('coin-cd').innerText=st.cd;const d=getLvl(st.lvl);document.getElementById('title').innerText=d.t.toLowerCase();if(lastL!==st.lvl||lastLang!==st.lang){tapBtn.innerHTML=d.svg;lastL=st.lvl;lastLang=st.lang}const r=reqTaps(st.lvl),pct=st.lvl>=100?100:Math.min(100,(st.cur/r)*100);document.getElementById('bar').style.width=pct+'%';document.getElementById('prog').innerText=st.lvl>=100?dict.max_lvl:st.cur.toLocaleString()+' / '+r.toLocaleString();['tap','coin','auto','crit'].forEach(k=>{document.getElementById('u-'+k).innerText=st[k];const b=document.getElementById('b-'+k);b.innerText='🪙 '+st.cost[k].toLocaleString();b.disabled=st.coins<st.cost[k]})}
+let lastL=-1,lastLang='',lastSkin='';
+function ui(){
+  const dict=i18n[st.lang],multTap=Date.now()<st.boostX2End?2:1;
+  document.getElementById('coins').innerText=st.coins.toLocaleString();
+  document.getElementById('taps').innerText=st.tot.toLocaleString();
+  document.getElementById('cps').innerText=(st.auto*2*multTap).toLocaleString();
+  document.getElementById('lvl').innerText=st.lvl;
+  document.getElementById('coin-cd').innerText=st.cd;
+  const d=getLvl(st.lvl);document.getElementById('title').innerText=d.t.toLowerCase();
+  if(lastL!==st.lvl||lastLang!==st.lang||lastSkin!==st.skin){tapBtn.innerHTML=d.svg;lastL=st.lvl;lastLang=st.lang;lastSkin=st.skin}
+  const r=reqTaps(st.lvl),pct=st.lvl>=100?100:Math.min(100,(st.cur/r)*100);
+  document.getElementById('bar').style.width=pct+'%';
+  document.getElementById('prog').innerText=st.lvl>=100?dict.max_lvl:st.cur.toLocaleString()+' / '+r.toLocaleString();
+  const bp=document.getElementById('b-pack');if(bp)bp.disabled=st.coins<2000;
+  ['tap','coin','auto','crit'].forEach(k=>{document.getElementById('u-'+k).innerText=st[k];const b=document.getElementById('b-'+k);b.innerText='🪙 '+st.cost[k].toLocaleString();b.disabled=st.coins<st.cost[k]});
+}
 
 function renderLeaders(){
   const dict=i18n[st.lang],w=window.Telegram&&window.Telegram.WebApp?window.Telegram.WebApp:null,user=w&&w.initDataUnsafe&&w.initDataUnsafe.user?w.initDataUnsafe.user:null;
   const myName=user?(user.first_name+(user.last_name?' '+user.last_name:'')):(st.lang==='ru'?'ты':'you');
   const m=Math.floor((Date.now()-(st.startTime||Date.now()))/60000);
-  const bots=[{name:"xCHIIIPSx",level:100,taps:999999999,isTop1:true},{name:"zxdead",level:48,taps:18450200+m*12},{name:"dellone",level:41,taps:6920400+m*9},{name:"КАК ВОЗБУДИТЬ МУЖИКА",level:36,taps:2810900+m*7},{name:"optionwiu",level:32,taps:1140500+m*5},{name:"Елена 300 метров от вас",level:29,taps:640200+m*4},{name:"xowlwox",level:26,taps:315800+m*4},{name:"che4burek",level:23,taps:158400+m*3},{name:"микоси",level:20,taps:79200+m*3},{name:"qw-qw",level:18,taps:41600+m*2},{name:"девохха",level:16,taps:22900+m*2},{name:".",level:14,taps:12450+m*2},{name:"микози",level:12,taps:6820+m},{name:"росп",level:11,taps:4910+m},{name:"темщик_777",level:9,taps:2640+m},{name:"нефорша",level:8,taps:1890+m},{name:"штрихкод",level:7,taps:1320},{name:"vzlom_jopi",level:6,taps:890},{name:"kizaru_fan",level:5,taps:580},{name:"антихайп",level:4,taps:390},{name:"qq_all",level:3,taps:240},{name:"пупупу",level:2,taps:165},{name:"хзкто",level:1,taps:84},{name:"абоба228",level:1,taps:32},{name:myName,level:st.lvl,taps:st.tot,isMe:true}].sort((a,b)=>b.taps-a.taps);
+  const bots=[
+    {name:"xCHIIIPSx",level:100,taps:999999999,isTop1:true},{name:"zxdead",level:48,taps:18450200+m*12},
+    {name:"dellone",level:41,taps:6920400+m*9},{name:"КАК ВОЗБУДИТЬ МУЖИКА",level:36,taps:2810900+m*7},
+    {name:"optionwiu",level:32,taps:1140500+m*5},{name:"Елена 300 метров от вас",level:29,taps:640200+m*4},
+    {name:"xowlwox",level:26,taps:315800+m*4},{name:"drip_lord",level:23,taps:158400+m*3},
+    {name:"vibe.killer",level:20,taps:79200+m*3},{name:"qw-qw",level:18,taps:41600+m*2},
+    {name:"twixx.exe",level:16,taps:22900+m*2},{name:".",level:14,taps:12450+m*2},
+    {name:"swag_boy",level:12,taps:6820+m},{name:"no_cap",level:11,taps:4910+m},
+    {name:"темщик_777",level:9,taps:2640+m},{name:"нефорша",level:8,taps:1890+m},
+    {name:"штрихкод",level:7,taps:1320},{name:"vzlom_jopi",level:6,taps:890},
+    {name:"kizaru_fan",level:5,taps:580},{name:"антихайп",level:4,taps:390},
+    {name:"qq_all",level:3,taps:240},{name:"пупупу",level:2,taps:165},
+    {name:"хзкто",level:1,taps:84},{name:"абоба228",level:1,taps:32},
+    {name:myName,level:st.lvl,taps:st.tot,isMe:true}
+  ].sort((a,b)=>b.taps-a.taps);
   document.getElementById('leaders').innerHTML=bots.map((p,i)=>{const badge=p.isTop1?'👑 ':'',meTag=p.isMe?' <span style="color:var(--cyan);font-size:12px">'+dict.you_tag+'</span>':'',col=p.isTop1?'#fbbf24':'var(--cyan)';return'<div class="card '+(p.isMe?'me':'')+' '+(p.isTop1?'top1':'')+'"><div style="display:flex;align-items:center;min-width:0;padding-right:8px"><div class="rank">#'+(i+1)+'</div><div style="min-width:0"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b class="nick">'+badge+p.name+'</b>'+meTag+'</div><small style="opacity:.8">'+dict.lvl+' '+p.level+' • '+getLvl(p.level).t+'</small></div></div><b style="color:'+col+';flex-shrink:0">'+Number(p.taps).toLocaleString()+'</b></div>'}).join('');
 }
 
-function tab(id,btn){vibrate('light');document.querySelectorAll('.tab').forEach(e=>{e.classList.remove('active');e.style.display='none'});document.querySelectorAll('.nav-btn').forEach(e=>e.classList.remove('active'));const el=document.getElementById('tab-'+id);el.classList.add('active');el.style.display=id==='game'?'flex':'block';btn.classList.add('active');if(id==='leaders')renderLeaders();if(id==='boosts')updateTimers();if(id==='ach')renderAchievements()}
+function tab(id,btn){
+  vibrate('light');
+  if(id==='settings'&&!st.stats.visitedSet){st.stats.visitedSet=true;save()}
+  if(id==='leaders'&&!st.stats.visitedTop){st.stats.visitedTop=true;save()}
+  document.querySelectorAll('.tab').forEach(e=>{e.classList.remove('active');e.style.display='none'});
+  document.querySelectorAll('.nav-btn').forEach(e=>e.classList.remove('active'));
+  const el=document.getElementById('tab-'+id);el.classList.add('active');el.style.display=id==='game'?'flex':'block';
+  btn.classList.add('active');
+  checkAchDot();
+  if(id==='leaders')renderLeaders();if(id==='boosts')updateTimers();if(id==='ach')renderAchievements();
+}
 
 function runLoader(){
   let pct=0;const fill=document.getElementById('load-fill'),txt=document.getElementById('load-pct'),stTxt=document.getElementById('load-status');
