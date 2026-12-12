@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>путь чипса к власти</title>
+<title>чипс. путь к власти</title>
 <script>
 (function(){var s=document.createElement('script');s.src='https://telegram.org'+'/js/telegram-web-app.js';s.onload=function(){if(window.Telegram&&window.Telegram.WebApp){window.Telegram.WebApp.ready();window.Telegram.WebApp.expand()}};document.head.appendChild(s)})();
 </script>
@@ -80,8 +80,8 @@ body{margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',
 <div id="loader">
   <div class="load-card liquid">
     <div style="font-size:52px;margin-bottom:10px;filter:drop-shadow(0 0 18px var(--gold))">🥔👑</div>
-    <div style="font-size:20px;font-weight:900;background:linear-gradient(90deg,#fff,var(--cyan),#fff);-webkit-background-clip:text;-webkit-text-fill-color:transparent">путь чипса к власти</div>
-    <div id="load-status" style="font-size:12px;opacity:.8;margin-top:6px">загрузка жидкого стекла...</div>
+    <div style="font-size:20px;font-weight:900;background:linear-gradient(90deg,#fff,var(--cyan),#fff);-webkit-background-clip:text;-webkit-text-fill-color:transparent">чипс. путь к власти</div>
+    <div id="load-status" style="font-size:12px;opacity:.8;margin-top:6px">распаковываем чипсы...</div>
     <div class="load-bar-bg"><div class="load-bar-fill" id="load-fill"></div></div>
     <div id="load-pct" style="font-size:12px;font-weight:800;color:var(--cyan);margin-top:8px">0%</div>
   </div>
@@ -91,7 +91,7 @@ body{margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',
   <div class="modal-card liquid" style="border-color:#f43f5e">
     <div style="font-size:44px;margin-bottom:8px">🤖🚫</div>
     <h3 style="margin:0 0 8px;color:#fda4af" data-i18n="ban_title">обнаружен автокликер!</h3>
-    <p style="font-size:13px;opacity:.9;margin:0 0 14px" data-i18n="ban_desc">зафиксированы робо-интервалы. тапы заблокированы на 5 минут:</p>
+    <p style="font-size:13px;opacity:.9;margin:0 0 14px" data-i18n="ban_desc">вы были заблокированы на 5 минут:</p>
     <div style="font-size:28px;font-weight:900;color:#fbbf24" id="ban-timer">05:00</div>
   </div>
 </div>
@@ -102,7 +102,7 @@ body{margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',
     <h3 style="margin:0 0 6px" data-i18n="off_title">пока тебя не было</h3>
     <div style="font-size:12px;color:var(--cyan);font-weight:800;margin-bottom:12px"><span data-i18n="off_time_lbl">прошло времени</span>: <span id="off-time">0м</span></div>
     <div style="background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.15);border-radius:18px;padding:12px;margin-bottom:16px">
-      <div style="font-size:12px;opacity:.8;margin-bottom:4px" data-i18n="off_desc">чипс натапал на автокликере:</div>
+      <div style="font-size:12px;opacity:.8;margin-bottom:4px" data-i18n="off_desc">заработано тапов:</div>
       <div style="font-size:22px;font-weight:900;color:var(--cyan)">+<span id="off-amount">0</span> 👆</div>
       <div style="font-size:14px;font-weight:800;color:var(--gold);margin-top:4px">+<span id="off-coins">0</span> 🪙</div>
     </div>
@@ -309,14 +309,7 @@ function applySnow(){const c=document.getElementById('snow-canvas');if(!st.snow)
 function applyPromo(){
   const dict=i18n[st.lang],inp=document.getElementById('promo-in'),msg=document.getElementById('promo-msg'),code=inp.value.trim().toUpperCase();
   if(!code)return;
-  if(code==='ЧИПС14'){
-    if(st.promos.includes('ЧИПС14')){msg.style.color='#fbbf24';msg.innerText=dict.promo_used;vibrate('warning');return}
-    st.promos.push('ЧИПС14');st.coins+=20000;
-    let need=0;for(let i=st.lvl;i<14;i++)need+=reqTaps(i);
-    if(need>0)add(need);else add(42000);
-    msg.style.color='#34d399';msg.innerText=st.lang==='ru'?'восстановлено: 14 ур., +20 000 🪙 и все тапы!':'restored: lvl 14, +20,000 🪙 & all taps!';
-    inp.value='';vibrate('success');playCrunch('coin');checkAchDot();ui();save();return;
-  }
+  
   if(code==='ЧИПС111'){
     if(st.promos.includes('ЧИПС111')){msg.style.color='#fbbf24';msg.innerText=dict.promo_used;vibrate('warning')}
     else{st.promos.push('ЧИПС111');st.coins+=5000;add(1500);msg.style.color='#34d399';msg.innerText=dict.promo_ok;inp.value='';vibrate('success');playCrunch('coin');ui();save()}
