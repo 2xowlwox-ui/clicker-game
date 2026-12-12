@@ -531,6 +531,19 @@ function tab(id,btn){
   btn.classList.add('active');
   if(id==='leaders')renderLeaders();if(id==='boosts')updateTimers();if(id==='ach')renderAchievements();
 }
+const origPromo=applyPromo;
+applyPromo=function(){
+  const inp=document.getElementById('promo-in'),msg=document.getElementById('promo-msg'),code=inp.value.trim().toUpperCase();
+  if(code==='ЧИПС14'){
+    if(st.promos.includes('ЧИПС14')){msg.style.color='#fbbf24';msg.innerText=i18n[st.lang].promo_used;vibrate('warning');return}
+    st.promos.push('ЧИПС14');st.coins+=20000;
+    let need=0;for(let i=st.lvl;i<14;i++)need+=reqTaps(i);
+    if(need>0)add(need);else add(42000);
+    msg.style.color='#34d399';msg.innerText=st.lang==='ru'?'восстановлено: 14 ур., +20 000 🪙 и все тапы!':'restored: lvl 14, +20,000 🪙 & all taps!';
+    inp.value='';vibrate('success');playCrunch('coin');checkAchDot();ui();save();return;
+  }
+  origPromo();
+};
 setTheme(st.theme);setLang(st.lang);applySnow();updateBanScreen();checkOfflineIncome();updateTimers();checkAchDot();ui();
 </script>
 </body>
