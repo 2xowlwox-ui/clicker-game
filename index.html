@@ -1399,216 +1399,207 @@ function admAct(act){
     applyData(localStorage.getItem(key));
   }
 })();
-// === ПАТЧ v4 ===
-const RAR_META = {
-  common:   { ru: 'обычный',     col: '#cbd5e1', ord: 1 },
-  rare:     { ru: 'редкий',      col: '#38bdf8', ord: 2 },
-  epic:     { ru: 'эпический',   col: '#c084fc', ord: 3 },
-  legend:   { ru: 'легендарный', col: '#fbbf24', ord: 4 },
-  archive:  { ru: 'архивный',    col: '#94a3b8', ord: 9 }
+// === ЧИСТЫЙ ПАТЧ v5 ===
+const RAR_INFO = {
+  common:  { ru: 'обычный',     col: '#cbd5e1', ord: 1 },
+  rare:    { ru: 'редкий',      col: '#38bdf8', ord: 2 },
+  epic:    { ru: 'эпический',   col: '#c084fc', ord: 3 },
+  legend:  { ru: 'легендарный', col: '#fbbf24', ord: 4 },
+  archive: { ru: 'архивный',    col: '#94a3b8', ord: 9 }
 };
 
-const SKIN_DATA = {
-  classic: { ru: 'классический чипс', rar: 'common',  tap: 0,  coin: 0,  auto: 0,  crit: 0,  fx: 'стандартный вкус без дополнительных бонусов' },
-  cheese:  { ru: 'двойной сыр',       rar: 'common',  tap: 2,  coin: 0,  auto: 0,  crit: 0,  fx: '+2 к силе каждого тапа' },
-  chili:   { ru: 'острый чили',       rar: 'common',  tap: 0,  coin: 0,  auto: 0,  crit: 3,  fx: '+3% к шансу критического удара' },
-  sour:    { ru: 'сметана и лук',     rar: 'rare',    tap: 0,  coin: 1,  auto: 2,  crit: 0,  fx: '+1 монета за цикл и +2 тапа в секунду' },
-  bbq:     { ru: 'барбекю гриль',     rar: 'rare',    tap: 6,  coin: 0,  auto: 0,  crit: 5,  fx: '+6 к силе тапа и +5% к шансу крита' },
-  wasabi:  { ru: 'жгучий васаби',     rar: 'epic',    tap: 0,  coin: 3,  auto: 8,  crit: 0,  fx: '+3 монеты за цикл и +8 тапов в секунду' },
+const FX_MAP = {
+  classic: { ru: 'классический чипс', rar: 'common',  tap: 0,  coin: 0,  auto: 0,  crit: 0,  fx: 'базовый вкус без бонусов' },
+  cheese:  { ru: 'двойной сыр',       rar: 'common',  tap: 2,  coin: 0,  auto: 0,  crit: 0,  fx: '+2 к силе тапа' },
+  chili:   { ru: 'острый чили',       rar: 'common',  tap: 0,  coin: 0,  auto: 0,  crit: 3,  fx: '+3% к шансу крита' },
+  sour:    { ru: 'сметана и лук',     rar: 'rare',    tap: 0,  coin: 1,  auto: 2,  crit: 0,  fx: '+1 монета и +2 тапа в секунду' },
+  bbq:     { ru: 'барбекю гриль',     rar: 'rare',    tap: 6,  coin: 0,  auto: 0,  crit: 5,  fx: '+6 к силе тапа и +5% крит' },
+  wasabi:  { ru: 'жгучий васаби',     rar: 'epic',    tap: 0,  coin: 3,  auto: 8,  crit: 0,  fx: '+3 монеты и +8 тапов в секунду' },
   truffle: { ru: 'чёрный трюфель',    rar: 'epic',    tap: 15, coin: 4,  auto: 0,  crit: 7,  fx: '+15 к силе тапа, +4 монеты и +7% крит' },
   goldbar: { ru: 'золотой слиток',    rar: 'legend',  tap: 25, coin: 8,  auto: 15, crit: 10, fx: '+25 тап, +8 монет, +15 авто/с и +10% крит' },
   cyber:   { ru: 'кибер-хром',        rar: 'legend',  tap: 45, coin: 12, auto: 30, crit: 15, fx: '+45 тап, +12 монет, +30 авто/с и +15% крит' },
   ny2027:  { ru: 'новый год - 2027',  rar: 'archive', tap: 77, coin: 27, auto: 50, crit: 20, fx: '+77 тап, +27 монет, +50 авто/с и +20% крит' }
 };
 
-function getSkinInfo(id) {
-  const cat = (typeof skinsCatalog !== 'undefined' && skinsCatalog.find(x => x.id === id)) || {};
-  const d = SKIN_DATA[id] || { ru: (cat.name || id).toLowerCase(), rar: cat.rar || 'common', tap: 5, coin: 1, auto: 4, crit: 2, fx: '+5 тап, +1 монета, +4 авто/с и +2% крит' };
-  const rKey = id === 'ny2027' ? 'archive' : (RAR_META[d.rar] ? d.rar : 'common');
-  const rm = RAR_META[rKey];
-  const name = st.lang === 'ru' ? d.ru : (cat.en || cat.name || d.ru).toLowerCase();
-  return { id, name, rarRu: rm.ru, col: rm.col, ord: rm.ord, fx: d.fx, raw: d };
-}
-function makeSkinPreview(id, size) {
-  const wrap = document.createElement('div');
-  wrap.style.cssText = 'width:' + size + 'px;height:' + size + 'px;border-radius:50%;flex-shrink:0;overflow:hidden;display:flex;align-items:center;justify-content:center;position:relative;box-shadow:0 4px 12px rgba(0,0,0,0.35);';
-  if (typeof renderChipSkin === 'function') { renderChipSkin(wrap, id, size); return wrap; }
-  if (typeof getChipSvg === 'function') { wrap.innerHTML = getChipSvg(id, size); return wrap; }
-  const map = {
-    classic: 'radial-gradient(circle at 35% 30%,#fde047,#f59e0b 65%,#b45309)',
-    cheese: 'radial-gradient(circle at 35% 30%,#fef08a,#eab308 65%,#ca8a04)',
-    chili: 'radial-gradient(circle at 35% 30%,#fca5a5,#ef4444 65%,#991b1b)',
-    sour: 'radial-gradient(circle at 35% 30%,#bbf7d0,#22c55e 65%,#15803d)',
-    bbq: 'radial-gradient(circle at 35% 30%,#fdba74,#ea580c 65%,#7c2d12)',
-    wasabi: 'radial-gradient(circle at 35% 30%,#d9f99d,#84cc16 65%,#3f6212)',
-    truffle: 'radial-gradient(circle at 35% 30%,#e9d5ff,#7e22ce 65%,#3b0764)',
-    goldbar: 'linear-gradient(135deg,#fef08a,#f59e0b,#b45309)',
-    cyber: 'linear-gradient(135deg,#22d3ee,#818cf8,#e879f9)',
-    ny2027: 'linear-gradient(135deg,#ef4444,#10b981,#fbbf24)'
-  };
-  wrap.style.background = map[id] || map.classic;
-  const dot = document.createElement('div');
-  dot.style.cssText = 'width:68%;height:68%;border-radius:50%;border:2px dashed rgba(255,255,255,0.45);';
-  wrap.appendChild(dot);
-  return wrap;
+if (typeof skinsCatalog !== 'undefined') {
+  skinsCatalog.forEach(s => {
+    if (!s._x2) { s.price = Math.floor((s.price || 0) * 2); s._x2 = true; }
+    if (s.id === 'ny2027') { s.rar = 'archive'; s.rarity = 'archive'; s.price = 0; s.noDrop = true; }
+  });
 }
 
-function showFxModal(id) {
-  const inf = getSkinInfo(id);
-  let bg = document.getElementById('fx-info-modal');
-  if (!bg) { bg = document.createElement('div'); bg.id = 'fx-info-modal'; bg.className = 'modal-bg'; document.body.appendChild(bg); }
-  bg.innerHTML = ''; bg.style.display = 'flex';
+function getSkinMeta(id) {
+  const s = (typeof skinsCatalog !== 'undefined' && skinsCatalog.find(x => x.id === id)) || {};
+  const d = FX_MAP[id] || { ru: (s.name || id).toLowerCase(), rar: s.rar || 'common', auto: 4, fx: '+4 тапа в секунду' };
+  const rk = id === 'ny2027' ? 'archive' : (RAR_INFO[d.rar] ? d.rar : 'common');
+  const rm = RAR_INFO[rk];
+  return { id, name: st.lang === 'ru' ? d.ru : (s.en || s.name || d.ru).toLowerCase(), rar: rm.ru, col: rm.col, ord: rm.ord, fx: d.fx, d };
+}
+
+function showSkinFx(id) {
+  const m = getSkinMeta(id);
+  let bg = document.getElementById('fx-pop');
+  if (!bg) { bg = document.createElement('div'); bg.id = 'fx-pop'; bg.className = 'modal-bg'; document.body.appendChild(bg); }
+  while (bg.firstChild) bg.removeChild(bg.firstChild);
+  bg.style.display = 'flex';
   const card = document.createElement('div'); card.className = 'modal-card liquid';
   card.style.cssText = 'background:rgba(255,255,255,0.12);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,0.3);border-radius:24px;text-align:center;';
-  const pic = makeSkinPreview(id, 64); pic.style.margin = '0 auto 8px';
-  const h = document.createElement('h3'); h.style.margin = '0 0 4px'; h.textContent = inf.name;
-  const r = document.createElement('div'); r.style.cssText = 'font-size:12px;font-weight:800;margin-bottom:8px;color:' + inf.col + ';'; r.textContent = inf.rarRu;
-  const p = document.createElement('div'); p.style.cssText = 'font-size:13px;line-height:1.35;margin-bottom:12px;'; p.textContent = inf.fx;
-  const ok = document.createElement('button'); ok.style.cssText = glassBtnStyle + 'width:100%;'; ok.textContent = 'понятно';
-  ok.onclick = () => { bg.style.display = 'none'; };
-  card.append(pic, h, r, p, ok); bg.appendChild(card);
+  const h = document.createElement('h3'); h.textContent = m.name;
+  const r = document.createElement('div'); r.style.cssText = 'font-size:12px;font-weight:800;color:' + m.col + ';margin-bottom:8px;'; r.textContent = m.rar;
+  const p = document.createElement('div'); p.style.cssText = 'font-size:13px;margin-bottom:12px;'; p.textContent = m.fx;
+  const ok = document.createElement('button'); ok.style.cssText = 'background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.32);color:#fff;border-radius:14px;padding:10px;width:100%;font-weight:800;';
+  ok.textContent = 'закрыть'; ok.onclick = () => { bg.style.display = 'none'; };
+  card.append(h, r, p, ok); bg.appendChild(card);
 }
-function mountAdventButton() {
-  if (document.getElementById('advent-open-btn')) return;
-  const ward = [...document.querySelectorAll('#tab-game button')].find(b => b.textContent.includes('🧥'));
-  if (!ward) return;
-  const gift = ward.cloneNode(false);
-  gift.id = 'advent-open-btn';
-  gift.removeAttribute('data-i18n');
-  gift.textContent = '🎁';
-  gift.onclick = () => openAdventModal();
-  const rect = ward.getBoundingClientRect();
-  const pRect = ward.offsetParent ? ward.offsetParent.getBoundingClientRect() : { top: 0, left: 0 };
-  gift.style.position = 'absolute';
-  gift.style.top = ((rect.top - pRect.top) + rect.height + 8) + 'px';
-  gift.style.left = (rect.left - pRect.left) + 'px';
-  gift.style.width = rect.width + 'px';
-  gift.style.height = rect.height + 'px';
-  ward.offsetParent.appendChild(gift);
-  fillAdventGrid(card, grid, bg);
+function restartBgEffect() {
+  const fx = st.bgEffect || st.effect || 'none';
+  if (typeof setBgEffect === 'function') setBgEffect(fx);
+  else if (typeof applyBgEffect === 'function') applyBgEffect(fx);
+  const el = document.getElementById('bg-fx') || document.querySelector('.bg-effects');
+  if (el) { el.style.animationPlayState = 'running'; }
 }
-setInterval(mountAdventButton, 700);
+setTimeout(restartBgEffect, 5400);
 
+function cloneNativeSkinArt(id, size) {
+  const box = document.createElement('div');
+  box.style.cssText = 'width:' + size + 'px;height:' + size + 'px;flex-shrink:0;display:flex;align-items:center;justify-content:center;';
+  const shopCard = [...document.querySelectorAll('#tab-shop .card')].find(c => (c.innerHTML || '').includes("'" + id + "'"));
+  const art = shopCard && (shopCard.querySelector('svg') || shopCard.querySelector('.skin-ico, .chip-prev'));
+  if (art) {
+    const cl = art.cloneNode(true);
+    cl.style.width = size + 'px'; cl.style.height = size + 'px';
+    box.appendChild(cl);
+  }
+  return box;
+}
+
+const _baseWardrobe = typeof openWardrobe === 'function' ? openWardrobe : null;
 openWardrobe = function() {
-  const modal = document.getElementById('wardrobe-modal') || [...document.querySelectorAll('.modal-bg')].find(m => m.innerHTML.includes('wardrobe') || m.id.includes('ward'));
-  if (!modal) return;
-  modal.style.display = 'flex';
-  const list = modal.querySelector('#wardrobe-list') || modal.querySelector('.modal-card div');
-  if (!list || typeof skinsCatalog === 'undefined') return;
-  list.style.cssText = 'display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow-y:auto;margin:10px 0;';
-  list.innerHTML = '';
-  const sorted = [...skinsCatalog].sort((a, b) => getSkinInfo(a.id).ord - getSkinInfo(b.id).ord);
+  if (_baseWardrobe) _baseWardrobe();
+  const modal = document.getElementById('wardrobe-modal') || [...document.querySelectorAll('.modal-bg')].find(m => m.style.display === 'flex');
+  const grid = modal && modal.querySelector('#wardrobe-list, .wardrobe-grid');
+  if (!grid || typeof skinsCatalog === 'undefined') return;
+  grid.style.cssText = 'display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow-y:auto;margin:10px 0;';
+  while (grid.firstChild) grid.removeChild(grid.firstChild);
+  const sorted = [...skinsCatalog].sort((a, b) => getSkinMeta(a.id).ord - getSkinMeta(b.id).ord);
   sorted.forEach(s => {
-    const inf = getSkinInfo(s.id);
-    const owned = st.skins.includes(s.id);
-    const eq = st.skin === s.id;
+    const meta = getSkinMeta(s.id);
+    const owned = st.skins.includes(s.id), eq = st.skin === s.id;
     const row = document.createElement('div');
-    row.style.cssText = 'display:flex;align-items:center;gap:8px;padding:8px;border-radius:16px;background:rgba(255,255,255,0.08);border:1px solid ' + (eq ? '#fbbf24' : 'rgba(255,255,255,0.16)') + ';opacity:' + (owned ? '1' : '0.48') + ';';
-    const info = document.createElement('div'); info.style.cssText = 'flex:1;text-align:left;line-height:1.25;';
-    const nm = document.createElement('div'); nm.style.cssText = 'font-weight:800;font-size:12px;'; nm.textContent = inf.name;
-    const rr = document.createElement('div'); rr.style.cssText = 'font-size:11px;font-weight:700;color:' + inf.col + ';'; rr.textContent = inf.rarRu;
+    row.style.cssText = 'display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:16px;background:rgba(255,255,255,0.08);border:1px solid ' + (eq ? '#fbbf24' : 'rgba(255,255,255,0.16)') + ';opacity:' + (owned ? '1' : '0.48');
+    const info = document.createElement('div'); info.style.cssText = 'flex:1;text-align:left;';
+    const nm = document.createElement('div'); nm.style.cssText = 'font-weight:800;font-size:12px;'; nm.textContent = meta.name;
+    const rr = document.createElement('div'); rr.style.cssText = 'font-size:11px;font-weight:800;color:' + meta.col; rr.textContent = meta.rar;
     info.append(nm, rr);
-    const qBtn = document.createElement('button'); qBtn.style.cssText = glassBtnStyle + 'padding:6px 10px;font-size:12px;'; qBtn.textContent = '!'; qBtn.onclick = () => showFxModal(s.id);
-    const eqBtn = document.createElement('button'); eqBtn.style.cssText = glassBtnStyle + 'padding:6px 10px;font-size:11px;';
-    eqBtn.textContent = eq ? 'надето' : owned ? 'надеть' : 'закрыто';
-    eqBtn.disabled = !owned || eq;
-    eqBtn.onclick = () => { st.skin = s.id; save(); ui(); openWardrobe(); };
-    row.append(makeSkinPreview(s.id, 38), info, qBtn, eqBtn);
-    list.appendChild(row);
+    const q = document.createElement('button'); q.className = 'buy-btn'; q.style.cssText = 'padding:6px 10px;font-weight:900;'; q.textContent = '!'; q.onclick = () => showSkinFx(s.id);
+    const b = document.createElement('button'); b.className = 'buy-btn'; b.style.cssText = 'padding:6px 10px;font-size:11px;';
+    b.textContent = eq ? 'надето' : owned ? 'надеть' : 'закрыто'; b.disabled = !owned || eq;
+    b.onclick = () => { st.skin = s.id; save(); ui(); openWardrobe(); };
+    row.append(cloneNativeSkinArt(s.id, 38), info, q, b);
+    grid.appendChild(row);
   });
 };
-renderShopSkins = function() {
-  const box = document.getElementById('shop-skins-list') || [...document.querySelectorAll('#tab-shop div')].find(d => d.id && d.id.includes('skin'));
-  if (!box || typeof skinsCatalog === 'undefined') return;
-  box.innerHTML = '';
-  const sorted = [...skinsCatalog].sort((a, b) => getSkinInfo(a.id).ord - getSkinInfo(b.id).ord);
-  sorted.forEach(s => {
-    const inf = getSkinInfo(s.id);
-    const owned = st.skins.includes(s.id);
-    const price = Math.floor((s.price || 0) * (s._x2 ? 1 : 2));
-    const card = document.createElement('div');
-    card.className = 'card';
-    card.style.cssText = 'display:flex;align-items:center;gap:8px;';
-    const info = document.createElement('div'); info.style.cssText = 'flex:1;text-align:left;line-height:1.25;';
-    const nm = document.createElement('div'); nm.style.cssText = 'font-weight:800;font-size:13px;'; nm.textContent = inf.name;
-    const rr = document.createElement('div'); rr.style.cssText = 'font-size:11px;font-weight:700;color:' + inf.col + ';'; rr.textContent = inf.rarRu;
-    info.append(nm, rr);
-    const qBtn = document.createElement('button'); qBtn.style.cssText = glassBtnStyle + 'padding:7px 11px;font-size:12px;'; qBtn.textContent = '!'; qBtn.onclick = () => showFxModal(s.id);
-    const buyBtn = document.createElement('button'); buyBtn.className = 'buy-btn';
-    if (s.id === 'ny2027' && !owned) {
-      buyBtn.textContent = '🎄 адвент'; buyBtn.disabled = true;
-    } else if (owned) {
-      buyBtn.textContent = '✅ куплено'; buyBtn.disabled = true;
-    } else {
-      const isGem = s.currency === 'gems' || s.gem;
-      buyBtn.textContent = price.toLocaleString() + (isGem ? ' 💎' : ' 🪙');
-      buyBtn.onclick = () => {
-        if (isGem ? st.gems >= price : st.coins >= price) {
-          if (isGem) st.gems -= price; else st.coins -= price;
-          st.skins.push(s.id); st.skin = s.id; vibrate('success'); playCrunch('coin'); ui(); renderShopSkins(); save();
-        }
-      };
-    }
-    card.append(makeSkinPreview(s.id, 42), info, qBtn, buyBtn);
-    box.appendChild(card);
-  });
-};
-const ADV_LIST = [
-  [15,11,'15 декабря',1500,0],[16,11,'16 декабря',2500,0],[17,11,'17 декабря',0,2],
-  [18,11,'18 декабря',4000,0],[19,11,'19 декабря',5500,0],[20,11,'20 декабря',0,4],
-  [21,11,'21 декабря',8000,0],[22,11,'22 декабря',11000,0],[23,11,'23 декабря',0,6],
-  [24,11,'24 декабря',15000,0],[25,11,'25 декабря',0,10],[26,11,'26 декабря',22000,0],
-  [27,11,'27 декабря',30000,0],[28,11,'28 декабря',0,15],[29,11,'29 декабря',45000,0],
-  [30,11,'30 декабря',0,25],[31,11,'31 декабря',75000,0],[1,0,'1 января',0,0]
+const ADV_DAYS = [
+  [15,11,'15 декабря',1500,0],[16,11,'16 декабря',2500,0],[17,11,'17 декабря',0,2],[18,11,'18 декабря',4000,0],[19,11,'19 декабря',5500,0],[20,11,'20 декабря',0,4],
+  [21,11,'21 декабря',8000,0],[22,11,'22 декабря',11000,0],[23,11,'23 декабря',0,6],[24,11,'24 декабря',15000,0],[25,11,'25 декабря',0,10],[26,11,'26 декабря',22000,0],
+  [27,11,'27 декабря',30000,0],[28,11,'28 декабря',0,15],[29,11,'29 декабря',45000,0],[30,11,'30 декабря',0,25],[31,11,'31 декабря',75000,0],[1,0,'1 января',0,0]
 ];
 
-function fillAdventGrid(card, grid, bg) {
-  const now = new Date();
+function openAdvent() {
   if (!Array.isArray(st.adventClaimed)) st.adventClaimed = [];
-  ADV_LIST.forEach(([d, m, dt, c, g], i) => {
-    const done = st.adventClaimed.includes(i);
-    const ok = !done && now.getMonth() === m && now.getDate() === d;
-    const b = document.createElement('button');
-    b.style.cssText = glassBtnStyle + 'height:82px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;font-size:11px;opacity:' + (done ? '0.5' : ok ? '1' : '0.78');
+  let bg = document.getElementById('adv-modal');
+  if (!bg) { bg = document.createElement('div'); bg.id = 'adv-modal'; bg.className = 'modal-bg'; document.body.appendChild(bg); }
+  while (bg.firstChild) bg.removeChild(bg.firstChild);
+  bg.style.display = 'flex';
+  const card = document.createElement('div'); card.className = 'modal-card liquid';
+  card.style.cssText = 'max-height:84vh;overflow-y:auto;width:92%;max-width:400px;border:2px solid #fbbf24;box-shadow:0 0 28px rgba(239,68,68,0.35),0 0 40px rgba(16,185,129,0.25);';
+  const g1 = document.createElement('div'); g1.style.cssText = 'letter-spacing:3px;font-size:13px;margin-bottom:4px;'; g1.textContent = '🔴🟡🟢🔵🟣🔴🟡🟢🔵🟣';
+  const h = document.createElement('h3'); h.style.cssText = 'margin:0 0 8px;color:#fde047;'; h.textContent = '🎄 новогодний адвент-календарь';
+  const grid = document.createElement('div'); grid.style.cssText = 'display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0;';
+  const now = new Date();
+  ADV_DAYS.forEach(([d, m, dt, c, g], i) => {
+    const done = st.adventClaimed.includes(i), ok = !done && now.getMonth() === m && now.getDate() === d;
+    const b = document.createElement('button'); b.className = 'buy-btn';
+    b.style.cssText = 'height:84px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;font-size:11px;opacity:' + (done ? '0.5' : ok ? '1' : '0.8');
     const s1 = document.createElement('span'); s1.textContent = done ? '✅' : ok ? '🎁' : '🔒';
     const s2 = document.createElement('span'); s2.textContent = dt;
-    const s3 = document.createElement('span'); s3.style.color = '#fde047';
-    s3.textContent = c ? c + ' 🪙' : g ? g + ' 💎' : 'новый год - 2027';
+    const s3 = document.createElement('span'); s3.style.color = '#fde047'; s3.textContent = c ? c + ' 🪙' : g ? g + ' 💎' : 'новый год - 2027';
     b.append(s1, s2, s3); b.disabled = !ok;
-    b.onclick = () => {
-      st.adventClaimed.push(i); st.coins += c; if (g) addGems(g);
-      if (i === 17 && !st.skins.includes('ny2027')) st.skins.push('ny2027');
-      ui(); renderShopSkins(); save(); openAdventModal();
-    };
+    b.onclick = () => { st.adventClaimed.push(i); st.coins += c; if (g) addGems(g); if (i === 17 && !st.skins.includes('ny2027')) st.skins.push('ny2027'); ui(); renderShopSkins(); save(); openAdvent(); };
     grid.appendChild(b);
   });
-  const cl = document.createElement('button'); cl.style.cssText = glassBtnStyle + 'width:100%;margin-top:8px;';
-  cl.textContent = 'закрыть'; cl.onclick = () => { bg.style.display = 'none'; };
-  card.appendChild(cl);
+  const g2 = document.createElement('div'); g2.style.cssText = 'letter-spacing:3px;font-size:13px;margin:6px 0;'; g2.textContent = '🟣🔵🟢🟡🔴🟣🔵🟢🟡🔴';
+  const cl = document.createElement('button'); cl.className = 'buy-btn'; cl.style.width = '100%'; cl.textContent = 'закрыть'; cl.onclick = () => { bg.style.display = 'none'; };
+  card.append(g1, h, grid, g2, cl); bg.appendChild(card);
 }
-function buildSkinPicker(card, onDone) {
-  const picked = new Set();
-  const box = document.createElement('div');
-  box.style.cssText = 'max-height:230px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin:8px 0;';
-  Object.keys(SKIN_DATA).forEach(id => {
-    const inf = getSkinInfo(id);
-    const row = document.createElement('div');
-    row.style.cssText = 'display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:14px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);cursor:pointer;';
-    const mark = document.createElement('span'); mark.textContent = '⬜';
-    const info = document.createElement('div'); info.style.cssText = 'flex:1;text-align:left;';
-    const nm = document.createElement('div'); nm.style.cssText = 'font-size:12px;font-weight:800;'; nm.textContent = inf.name;
-    const rr = document.createElement('div'); rr.style.cssText = 'font-size:10px;font-weight:700;color:' + inf.col; rr.textContent = inf.rarRu;
-    info.append(nm, rr);
-    row.append(mark, makeSkinPreview(id, 32), info);
-    row.onclick = () => {
-      if (picked.has(id)) { picked.delete(id); mark.textContent = '⬜'; row.style.borderColor = 'rgba(255,255,255,0.16)'; }
-      else { picked.add(id); mark.textContent = '✅'; row.style.borderColor = '#fbbf24'; }
-    };
-    box.appendChild(row);
+const glassBtn = 'background:rgba(255,255,255,0.16);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.32);color:#fff;border-radius:14px;padding:10px;font-weight:800;';
+
+function showGlassAdmin() {
+  let bg = document.getElementById('lg-adm');
+  if (!bg) { bg = document.createElement('div'); bg.id = 'lg-adm'; bg.className = 'modal-bg'; document.body.appendChild(bg); }
+  while (bg.firstChild) bg.removeChild(bg.firstChild);
+  bg.style.display = 'flex';
+  const card = document.createElement('div'); card.className = 'modal-card liquid';
+  card.style.cssText = 'background:rgba(255,255,255,0.12);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,0.3);border-radius:24px;';
+  const h = document.createElement('h3'); h.textContent = 'админ-панель';
+  const idIn = document.createElement('input'); idIn.id = 'lg-adm-id'; idIn.className = 'adm-input keep-case'; idIn.value = st.playerId;
+  const grid = document.createElement('div'); grid.className = 'adm-grid';
+  [['taps','выдать тапы'],['coins','выдать монеты'],['gems','выдать кристаллы'],['lvl','выдать уровни'],['skins','выдать скины'],['ban','бан'],['unban','разбан']].forEach(([k, t]) => {
+    const b = document.createElement('button'); b.style.cssText = glassBtn; b.textContent = t; b.onclick = () => showSubAdmin(k, t); grid.appendChild(b);
   });
-  card.appendChild(box);
-  return picked;
+  const cl = document.createElement('button'); cl.style.cssText = glassBtn + 'width:100%;margin-top:10px;'; cl.textContent = 'закрыть'; cl.onclick = () => { bg.style.display = 'none'; };
+  card.append(h, idIn, grid, cl); bg.appendChild(card);
 }
+
+const _oldCheck = checkAdmPass;
+checkAdmPass = function() {
+  _oldCheck();
+  const oldM = document.getElementById('adm-modal');
+  if (oldM && oldM.style.display === 'flex') { oldM.style.display = 'none'; showGlassAdmin(); }
+};
+function showSubAdmin(k, titleTxt) {
+  const tid = document.getElementById('lg-adm-id').value.trim().toUpperCase() || st.playerId;
+  let sub = document.getElementById('lg-sub');
+  if (!sub) { sub = document.createElement('div'); sub.id = 'lg-sub'; sub.className = 'modal-bg'; document.body.appendChild(sub); }
+  while (sub.firstChild) sub.removeChild(sub.firstChild);
+  sub.style.display = 'flex';
+  const card = document.createElement('div'); card.className = 'modal-card liquid';
+  card.style.cssText = 'background:rgba(255,255,255,0.12);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,0.3);border-radius:24px;';
+  const h = document.createElement('h3'); h.textContent = titleTxt; card.appendChild(h);
+  const picked = new Set(); let numIn = null;
+  if (k === 'skins') {
+    const box = document.createElement('div'); box.style.cssText = 'max-height:230px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin:8px 0;';
+    Object.keys(FX_MAP).forEach(id => {
+      const m = getSkinMeta(id);
+      const row = document.createElement('div'); row.style.cssText = 'display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:14px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);cursor:pointer;';
+      const chk = document.createElement('span'); chk.textContent = '⬜';
+      const info = document.createElement('div'); info.style.cssText = 'flex:1;text-align:left;';
+      const nm = document.createElement('div'); nm.style.cssText = 'font-size:12px;font-weight:800;'; nm.textContent = m.name;
+      const rr = document.createElement('div'); rr.style.cssText = 'font-size:10px;font-weight:700;color:' + m.col; rr.textContent = m.rar;
+      info.append(nm, rr); row.append(chk, cloneNativeSkinArt(id, 32), info);
+      row.onclick = () => { if (picked.has(id)) { picked.delete(id); chk.textContent = '⬜'; row.style.borderColor = 'rgba(255,255,255,0.16)'; } else { picked.add(id); chk.textContent = '✅'; row.style.borderColor = '#fbbf24'; } };
+      box.appendChild(row);
+    });
+    card.appendChild(box);
+  } else if (k !== 'unban') {
+    numIn = document.createElement('input'); numIn.type = 'number'; numIn.className = 'adm-input'; numIn.placeholder = k === 'ban' ? 'минут бана' : 'введите число'; card.appendChild(numIn);
+  }
+  const ok = document.createElement('button'); ok.style.cssText = glassBtn + 'width:100%;margin-top:8px;'; ok.textContent = k === 'ban' ? 'забанить' : k === 'unban' ? 'разбанить' : 'выдать';
+  ok.onclick = () => {
+    const v = numIn ? Math.max(0, parseInt(numIn.value) || 0) : 0;
+    if (tid === st.playerId) {
+      if (k === 'taps') st.tap += v; if (k === 'coins') st.coins += v; if (k === 'gems') addGems(v);
+      if (k === 'lvl') { st.lvl = Math.min(200, Math.max(1, v)); st.cur = 0; }
+      if (k === 'ban') { st.banUntil = Date.now() + v * 60000; updateBanScreen(); } if (k === 'unban') { st.banUntil = 0; updateBanScreen(); }
+      if (k === 'skins') picked.forEach(id => { if (!st.skins.includes(id)) st.skins.push(id); });
+      ui(); renderShopSkins(); checkAchDot(); save();
+    }
+    sub.style.display = 'none';
+  };
+  const back = document.createElement('button'); back.style.cssText = glassBtn + 'width:100%;margin-top:6px;'; back.textContent = 'назад'; back.onclick = () => { sub.style.display = 'none'; };
+  card.append(ok, back); sub.appendChild(card);
+}
+
 
 
 </script>
