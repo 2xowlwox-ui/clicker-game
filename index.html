@@ -1399,122 +1399,122 @@ function admAct(act){
     applyData(localStorage.getItem(key));
   }
 })();
-// === ОБНОВЛЁННЫЙ ПАТЧ v2 ===
-const ACH_BACKUP_KEY = 'chips_ach_perm_' + (typeof tgUid !== 'undefined' ? tgUid : 'local');
-
-function syncAchBackup(write) {
-  try {
-    const raw = localStorage.getItem(ACH_BACKUP_KEY);
-    const bak = raw ? JSON.parse(raw) : { step: {}, tut: [] };
-    if (write) {
-      Object.keys(st.achStep || {}).forEach(k => { bak.step[k] = Math.max(bak.step[k] || 0, st.achStep[k] || 0); });
-      bak.tut = [...new Set([...(bak.tut || []), ...(st.tutDone || [])])];
-      localStorage.setItem(ACH_BACKUP_KEY, JSON.stringify(bak));
-    } else {
-      st.achStep = st.achStep || {};
-      Object.keys(bak.step || {}).forEach(k => { st.achStep[k] = Math.max(st.achStep[k] || 0, bak.step[k] || 0); });
-      st.tutDone = [...new Set([...(st.tutDone || []), ...(bak.tut || [])])];
-    }
-  } catch (e) {}
-}
-syncAchBackup(false);
-
-const _origSaveFn = save;
-save = function() {
-  syncAchBackup(true);
-  _origSaveFn();
+// === ПАТЧ v3: ЭФФЕКТЫ, АРХИВНЫЙ СКИН, ГАРДЕРОБ, АДВЕНТ И АДМИНКА ===
+const SKIN_FX = {
+  classic: { tap: 0, coin: 0, auto: 0, crit: 0, txt: 'базовый вкус (без бонусов)' },
+  cheese:  { tap: 2, coin: 0, auto: 0, crit: 0, txt: '+2 к силе тапа' },
+  chili:   { tap: 0, coin: 0, auto: 0, crit: 3, txt: '+3% к шансу крита' },
+  sour:    { tap: 0, coin: 1, auto: 2, crit: 0, txt: '+1 монета и +2 авто/с' },
+  bbq:     { tap: 6, coin: 0, auto: 0, crit: 5, txt: '+6 к силе тапа и +5% крит' },
+  wasabi:  { tap: 0, coin: 3, auto: 8, crit: 0, txt: '+3 монеты и +8 авто/с' },
+  truffle: { tap: 15, coin: 4, auto: 0, crit: 7, txt: '+15 тап, +4 🪙, +7% крит' },
+  goldbar: { tap: 25, coin: 8, auto: 15, crit: 10, txt: '+25 тап, +8 🪙, +15 авто, +10% крит' },
+  cyber:   { tap: 45, coin: 12, auto: 30, crit: 15, txt: '+45 тап, +12 🪙, +30 авто, +15% крит' },
+  ny2027:  { tap: 77, coin: 27, auto: 50, crit: 20, txt: '+77 тап, +27 🪙, +50 авто, +20% крит' }
 };
 
-(function cloneWardrobeForAdvent() {
-  const gameTab = document.getElementById('tab-game');
-  const wardBtn = gameTab && (document.getElementById('wardrobe-btn') || gameTab.querySelector('button[onclick*="wardrobe"]'));
-  if (!wardBtn || document.getElementById('advent-open-btn')) return;
-  const btn = wardBtn.cloneNode(false);
-  btn.id = 'advent-open-btn';
-  btn.removeAttribute('data-i18n');
-  btn.textContent = '🎁';
-  btn.onclick = openAdventModal;
-  const topPx = parseInt(getComputedStyle(wardBtn).top) || 145;
-  btn.style.top = (topPx + wardBtn.offsetHeight + 10) + 'px';
-  wardBtn.parentNode.appendChild(btn);
-})();
-const ADVENT_DAYS = [
-  { d: 15, m: 11, label: '15 декабря', type: 'coins', val: 1500,  txt: '1 500 🪙' },
-  { d: 16, m: 11, label: '16 декабря', type: 'coins', val: 2500,  txt: '2 500 🪙' },
-  { d: 17, m: 11, label: '17 декабря', type: 'gems',  val: 2,     txt: '2 💎' },
-  { d: 18, m: 11, label: '18 декабря', type: 'coins', val: 4000,  txt: '4 000 🪙' },
-  { d: 19, m: 11, label: '19 декабря', type: 'coins', val: 5500,  txt: '5 500 🪙' },
-  { d: 20, m: 11, label: '20 декабря', type: 'gems',  val: 4,     txt: '4 💎' },
-  { d: 21, m: 11, label: '21 декабря', type: 'coins', val: 8000,  txt: '8 000 🪙' },
-  { d: 22, m: 11, label: '22 декабря', type: 'coins', val: 11000, txt: '11 000 🪙' },
-  { d: 23, m: 11, label: '23 декабря', type: 'gems',  val: 6,     txt: '6 💎' },
-  { d: 24, m: 11, label: '24 декабря', type: 'coins', val: 15000, txt: '15 000 🪙' },
-  { d: 25, m: 11, label: '25 декабря', type: 'gems',  val: 10,    txt: '10 💎' },
-  { d: 26, m: 11, label: '26 декабря', type: 'coins', val: 22000, txt: '22 000 🪙' },
-  { d: 27, m: 11, label: '27 декабря', type: 'coins', val: 30000, txt: '30 000 🪙' },
-  { d: 28, m: 11, label: '28 декабря', type: 'gems',  val: 15,    txt: '15 💎' },
-  { d: 29, m: 11, label: '29 декабря', type: 'coins', val: 45000, txt: '45 000 🪙' },
-  { d: 30, m: 11, label: '30 декабря', type: 'gems',  val: 25,    txt: '25 💎' },
-  { d: 31, m: 11, label: '31 декабря', type: 'coins', val: 75000, txt: '75 000 🪙' },
-  { d: 1,  m: 0,  label: '1 января',   type: 'skin',  val: 'ny2027', txt: 'новый год - 2027' }
-];
-
-function openAdventModal() {
-  if (!Array.isArray(st.adventClaimed)) st.adventClaimed = [];
-  let bg = document.getElementById('advent-modal');
-  if (!bg) { bg = document.createElement('div'); bg.id = 'advent-modal'; bg.className = 'modal-bg'; document.body.appendChild(bg); }
-  bg.innerHTML = ''; bg.style.display = 'flex';
-  const card = document.createElement('div');
-  card.className = 'modal-card liquid';
-  card.style.cssText = 'position:relative;max-height:84vh;overflow-y:auto;width:92%;max-width:400px;border:2px solid rgba(251,191,36,0.55);box-shadow:0 0 32px rgba(239,68,68,0.35),0 0 45px rgba(16,185,129,0.25);background:linear-gradient(160deg,rgba(15,23,42,0.88),rgba(49,16,66,0.88));';
-  const garland = document.createElement('div');
-  garland.style.cssText = 'font-size:13px;letter-spacing:3px;text-align:center;margin-bottom:6px;text-shadow:0 0 10px #fbbf24;';
-  garland.textContent = '🔴🟡🟢🔵🟣🔴🟡🟢🔵🟣';
-  card.appendChild(garland);
-  const title = document.createElement('h3');
-  title.style.cssText = 'margin:0 0 10px;text-align:center;font-size:16px;color:#fde047;';
-  title.textContent = '🎄 новогодний адвент-календарь';
-  card.appendChild(title);
-  const grid = document.createElement('div');
-  grid.style.cssText = 'display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0;';
-  const now = new Date();
-  ADVENT_DAYS.forEach((item, idx) => {
-    const claimed = st.adventClaimed.includes(idx);
-    const ready = !claimed && ((item.m === 11 && now.getMonth() === 11 && now.getDate() === item.d) || (item.m === 0 && now.getMonth() === 0 && now.getDate() === 1));
-    const cell = document.createElement('button');
-    cell.className = 'buy-btn';
-    cell.style.cssText = 'height:86px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;border-radius:16px;text-align:center;' + (ready ? 'border:1.5px solid #fbbf24;box-shadow:0 0 14px rgba(251,191,36,0.45);' : 'opacity:' + (claimed ? '0.55;' : '0.82;'));
-    const topIcon = document.createElement('div');
-    topIcon.style.fontSize = '15px';
-    topIcon.textContent = claimed ? '✅' : ready ? '🎁' : '🔒';
-    const dateTxt = document.createElement('div');
-    dateTxt.style.cssText = 'font-size:11px;font-weight:800;color:#fff;';
-    dateTxt.textContent = item.label;
-    const rewTxt = document.createElement('div');
-    rewTxt.style.cssText = 'font-size:10px;color:#fde047;line-height:1.1;';
-    rewTxt.textContent = item.txt;
-    cell.append(topIcon, dateTxt, rewTxt);
-    cell.disabled = !ready;
-    cell.onclick = () => {
-      st.adventClaimed.push(idx);
-      if (item.type === 'coins') st.coins += item.val;
-      if (item.type === 'gems') addGems(item.val);
-      if (item.type === 'skin' && !st.skins.includes(item.val)) st.skins.push(item.val);
-      vibrate('success'); playCrunch('coin'); ui(); renderShopSkins(); save(); openAdventModal();
-    };
-    grid.appendChild(cell);
+if (typeof skinsCatalog !== 'undefined') {
+  skinsCatalog.forEach(s => {
+    if (!s._x2) { s.price = Math.floor((s.price || 0) * 2); s._x2 = true; }
+    if (s.id === 'ny2027') {
+      s.rarity = 'архивный';
+      s.rar = 'архивный';
+      s.noDrop = true;
+      s.adventOnly = true;
+      s.price = 0;
+    }
   });
-  card.appendChild(grid);
-  const botGarland = document.createElement('div');
-  botGarland.style.cssText = 'font-size:13px;letter-spacing:3px;text-align:center;margin:6px 0 8px;';
-  botGarland.textContent = '🟣🔵🟢🟡🔴🟣🔵🟢🟡🔴';
-  card.appendChild(botGarland);
-  const closeBtn = document.createElement('button');
-  closeBtn.className = 'buy-btn'; closeBtn.style.width = '100%'; closeBtn.textContent = 'закрыть';
-  closeBtn.onclick = () => { bg.style.display = 'none'; };
-  card.appendChild(closeBtn);
-  bg.appendChild(card);
 }
+
+// Защита от случайного выпадения ny2027 из пачки или колеса
+setInterval(() => {
+  if (Array.isArray(st.skins) && st.skins.includes('ny2027') && (!Array.isArray(st.adventClaimed) || !st.adventClaimed.includes(17)) && !st._admNy2027) {
+    st.skins = st.skins.filter(x => x !== 'ny2027');
+    if (st.skin === 'ny2027') st.skin = 'classic';
+  }
+}, 1500);
+function placeAdventTrigger() {
+  const host = document.getElementById('tab-game');
+  if (!host || document.getElementById('advent-open-btn')) return;
+  const ward = [...host.querySelectorAll('button')].find(b => (b.getAttribute('onclick') || '').includes('wardrobe') || b.id.includes('ward'));
+  if (!ward) return;
+  const gift = ward.cloneNode(false);
+  gift.id = 'advent-open-btn';
+  gift.removeAttribute('data-i18n');
+  gift.textContent = '🎁';
+  gift.onclick = () => openAdventModal();
+  const cs = getComputedStyle(ward);
+  if (cs.position === 'absolute' || cs.position === 'fixed') {
+    gift.style.top = ((parseFloat(cs.top) || 140) + (ward.offsetHeight || 44) + 10) + 'px';
+    gift.style.left = cs.left;
+    gift.style.right = cs.right;
+  } else {
+    gift.style.marginTop = '8px';
+  }
+  ward.insertAdjacentElement('afterend', gift);
+}
+placeAdventTrigger();
+setTimeout(placeAdventTrigger, 600);
+
+const _origOpenWardrobe = typeof openWardrobe === 'function' ? openWardrobe : null;
+openWardrobe = function() {
+  if (_origOpenWardrobe) _origOpenWardrobe();
+  const modal = document.getElementById('wardrobe-modal') || [...document.querySelectorAll('.modal-bg')].find(m => m.style.display === 'flex');
+  if (!modal) return;
+  const list = modal.querySelector('#wardrobe-list') || modal.querySelector('.modal-card div');
+  if (!list || typeof skinsCatalog === 'undefined') return;
+  list.style.cssText = 'display:flex;flex-direction:column;gap:8px;max-height:58vh;overflow-y:auto;margin:10px 0;';
+  list.innerHTML = '';
+  skinsCatalog.forEach(s => {
+    const owned = st.skins.includes(s.id);
+    const eq = st.skin === s.id;
+    const fx = (SKIN_FX[s.id] && SKIN_FX[s.id].txt) || 'без бонусов';
+    const rar = (s.rarity || s.rar || 'обычный').toLowerCase();
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:16px;background:rgba(255,255,255,0.08);border:1px solid ' + (eq ? '#fbbf24' : 'rgba(255,255,255,0.16)') + ';opacity:' + (owned ? '1' : '0.45') + ';';
+    const pic = document.createElement('div');
+    pic.style.cssText = 'width:38px;height:38px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:22px;';
+    pic.innerHTML = typeof getChipSvg === 'function' ? getChipSvg(s.id, 36) : (s.ico || '🥔');
+    const info = document.createElement('div');
+    info.style.cssText = 'flex:1;text-align:left;line-height:1.25;';
+    info.innerHTML = '<div style="font-weight:800;font-size:12px;">' + (s.name || s.id).toLowerCase() + ' <span style="opacity:.7;font-weight:600">• ' + rar + '</span></div><div style="font-size:10px;color:#38bdf8;">' + fx + '</div>';
+    const btn = document.createElement('button');
+    btn.className = 'buy-btn';
+    btn.style.cssText = 'padding:6px 10px;font-size:11px;';
+    btn.textContent = eq ? 'надето' : owned ? 'надеть' : 'закрыто';
+    btn.disabled = !owned || eq;
+    btn.onclick = () => { st.skin = s.id; save(); ui(); openWardrobe(); };
+    row.append(pic, info, btn);
+    list.appendChild(row);
+  });
+};
+const _shopPatch = typeof renderShopSkins === 'function' ? renderShopSkins : null;
+renderShopSkins = function() {
+  if (_shopPatch) _shopPatch();
+  const root = document.getElementById('tab-shop');
+  if (!root) return;
+  root.querySelectorAll('.card').forEach(card => {
+    const btn = card.querySelector('button');
+    const oc = btn && btn.getAttribute('onclick');
+    const id = oc && oc.match(/'([^']+)'/) && oc.match(/'([^']+)'/)[1];
+    if (!id || !SKIN_FX[id]) return;
+    if (!card.querySelector('.fx-line')) {
+      const fx = document.createElement('div');
+      fx.className = 'fx-line';
+      fx.style.cssText = 'font-size:10px;color:#38bdf8;margin-top:2px;';
+      fx.textContent = SKIN_FX[id].txt;
+      card.firstElementChild.appendChild(fx);
+    }
+    if (id === 'ny2027' && !st.skins.includes('ny2027')) {
+      btn.textContent = 'архивный (адвент)';
+      btn.disabled = true;
+      btn.onclick = null;
+    }
+  });
+};
+
+const glassBtnStyle = 'background:rgba(255,255,255,0.16);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.32);color:#fff;border-radius:14px;padding:10px;font-weight:800;';
+
 checkAdmPass = function() {
   if (document.getElementById('adm-pass-in').value.trim() !== 'CGAP25') {
     document.getElementById('adm-pass-err').textContent = 'неверный пароль';
@@ -1522,83 +1522,48 @@ checkAdmPass = function() {
   }
   closeAdmPass();
   let bg = document.getElementById('lg-adm');
-  if (!bg) {
-    bg = document.createElement('div');
-    bg.id = 'lg-adm';
-    bg.className = 'modal-bg';
-    document.body.appendChild(bg);
-  }
-  bg.innerHTML = '';
-  bg.style.display = 'flex';
+  if (!bg) { bg = document.createElement('div'); bg.id = 'lg-adm'; bg.className = 'modal-bg'; document.body.appendChild(bg); }
+  bg.innerHTML = ''; bg.style.display = 'flex';
   const card = document.createElement('div');
   card.className = 'modal-card liquid';
-  card.style.cssText = 'background:rgba(255,255,255,0.1);backdrop-filter:blur(22px);border:1px solid rgba(255,255,255,0.28);border-radius:24px;';
-  const h = document.createElement('h3');
-  h.textContent = 'админ-панель';
-  const idIn = document.createElement('input');
-  idIn.id = 'lg-adm-id';
-  idIn.className = 'adm-input keep-case';
-  idIn.value = st.playerId;
-  const grid = document.createElement('div');
-  grid.className = 'adm-grid';
-  const acts = [
-    ['taps', 'выдать тапы'], ['coins', 'выдать монеты'], ['gems', 'выдать кристаллы'],
-    ['lvl', 'выдать уровни'], ['skins', 'выдать скины'], ['ban', 'бан'], ['unban', 'разбан']
-  ];
-  acts.forEach(([k, t]) => {
-    const b = document.createElement('button');
-    b.className = 'buy-btn';
-    b.textContent = t;
-    b.onclick = () => openSubAdm(k, t);
-    grid.appendChild(b);
+  card.style.cssText = 'background:rgba(255,255,255,0.12);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,0.3);border-radius:24px;';
+  const h = document.createElement('h3'); h.textContent = 'админ-панель';
+  const idIn = document.createElement('input'); idIn.id = 'lg-adm-id'; idIn.className = 'adm-input keep-case'; idIn.value = st.playerId;
+  const grid = document.createElement('div'); grid.className = 'adm-grid';
+  [['taps','выдать тапы'],['coins','выдать монеты'],['gems','выдать кристаллы'],['lvl','выдать уровни'],['skins','выдать скины'],['ban','бан'],['unban','разбан']].forEach(([k, t]) => {
+    const b = document.createElement('button'); b.style.cssText = glassBtnStyle; b.textContent = t; b.onclick = () => openSubAdm(k, t); grid.appendChild(b);
   });
-  const cl = document.createElement('button');
-  cl.className = 'buy-btn';
-  cl.style.cssText = 'width:100%;margin-top:10px;opacity:0.75;';
-  cl.textContent = 'закрыть';
-  cl.onclick = () => { bg.style.display = 'none'; };
-  card.append(h, idIn, grid, cl);
-  bg.appendChild(card);
+  const cl = document.createElement('button'); cl.style.cssText = glassBtnStyle + 'width:100%;margin-top:10px;'; cl.textContent = 'закрыть'; cl.onclick = () => { bg.style.display = 'none'; };
+  card.append(h, idIn, grid, cl); bg.appendChild(card);
 };
 function openSubAdm(k, titleTxt) {
   const tid = document.getElementById('lg-adm-id').value.trim().toUpperCase() || st.playerId;
   let sub = document.getElementById('lg-sub-adm');
-  if (!sub) {
-    sub = document.createElement('div');
-    sub.id = 'lg-sub-adm';
-    sub.className = 'modal-bg';
-    document.body.appendChild(sub);
-  }
-  sub.innerHTML = '';
-  sub.style.display = 'flex';
-  const card = document.createElement('div');
-  card.className = 'modal-card liquid';
+  if (!sub) { sub = document.createElement('div'); sub.id = 'lg-sub-adm'; sub.className = 'modal-bg'; document.body.appendChild(sub); }
+  sub.innerHTML = ''; sub.style.display = 'flex';
+  const card = document.createElement('div'); card.className = 'modal-card liquid';
   card.style.cssText = 'background:rgba(255,255,255,0.12);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,0.3);border-radius:24px;';
-  const h = document.createElement('h3');
-  h.textContent = titleTxt;
-  card.appendChild(h);
+  const h = document.createElement('h3'); h.textContent = titleTxt; card.appendChild(h);
   let numIn = null;
   if (k === 'skins') {
-    const box = document.createElement('div');
-    box.style.cssText = 'max-height:210px;overflow-y:auto;text-align:left;margin:8px 0;';
-    const list = typeof skinsCatalog !== 'undefined' ? skinsCatalog : [];
-    list.forEach(s => {
-      const lbl = document.createElement('label');
-      lbl.style.cssText = 'display:flex;align-items:center;gap:8px;padding:6px 4px;font-size:13px;';
-      const cb = document.createElement('input');
-      cb.type = 'checkbox'; cb.value = s.id;
-      lbl.append(cb, document.createTextNode((s.name || s.id).toLowerCase()));
-      box.appendChild(lbl);
+    const box = document.createElement('div'); box.style.cssText = 'max-height:230px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin:8px 0;';
+    (typeof skinsCatalog !== 'undefined' ? skinsCatalog : []).forEach(s => {
+      const row = document.createElement('label');
+      row.style.cssText = 'display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:12px;background:rgba(255,255,255,0.08);text-align:left;';
+      const cb = document.createElement('input'); cb.type = 'checkbox'; cb.value = s.id;
+      const pic = document.createElement('span'); pic.style.fontSize = '20px';
+      if (typeof getChipSvg === 'function') pic.innerHTML = getChipSvg(s.id, 28); else pic.textContent = s.ico || '🥔';
+      const txt = document.createElement('div'); txt.style.flex = '1';
+      const nm = document.createElement('div'); nm.style.cssText = 'font-size:12px;font-weight:800;'; nm.textContent = (s.name || s.id).toLowerCase();
+      const ds = document.createElement('div'); ds.style.cssText = 'font-size:10px;color:#38bdf8;'; ds.textContent = (SKIN_FX[s.id] && SKIN_FX[s.id].txt) || '';
+      txt.append(nm, ds); row.append(cb, pic, txt); box.appendChild(row);
     });
     card.appendChild(box);
   } else if (k !== 'unban') {
-    numIn = document.createElement('input');
-    numIn.type = 'number'; numIn.className = 'adm-input';
-    numIn.placeholder = k === 'ban' ? 'минут бана' : 'введите число';
-    card.appendChild(numIn);
+    numIn = document.createElement('input'); numIn.type = 'number'; numIn.className = 'adm-input';
+    numIn.placeholder = k === 'ban' ? 'минут бана' : 'введите число'; card.appendChild(numIn);
   }
-  const ok = document.createElement('button');
-  ok.className = 'buy-btn'; ok.style.cssText = 'width:100%;margin-top:8px;';
+  const ok = document.createElement('button'); ok.style.cssText = glassBtnStyle + 'width:100%;margin-top:8px;';
   ok.textContent = k === 'ban' ? 'забанить' : k === 'unban' ? 'разбанить' : 'выдать';
   ok.onclick = () => {
     const v = numIn ? Math.max(0, parseInt(numIn.value) || 0) : 0;
@@ -1609,16 +1574,17 @@ function openSubAdm(k, titleTxt) {
       if (k === 'lvl') { st.lvl = Math.min(200, Math.max(1, v)); st.cur = 0; }
       if (k === 'ban') { st.banUntil = Date.now() + v * 60000; updateBanScreen(); }
       if (k === 'unban') { st.banUntil = 0; updateBanScreen(); }
-      if (k === 'skins') card.querySelectorAll('input:checked').forEach(c => { if (!st.skins.includes(c.value)) st.skins.push(c.value); });
+      if (k === 'skins') card.querySelectorAll('input:checked').forEach(c => { if (!st.skins.includes(c.value)) st.skins.push(c.value); if (c.value === 'ny2027') st._admNy2027 = true; });
       ui(); renderShopSkins(); checkAchDot(); save();
     }
     sub.style.display = 'none';
   };
-  const back = document.createElement('button');
-  back.className = 'buy-btn'; back.style.cssText = 'width:100%;margin-top:6px;opacity:0.7;';
+  const back = document.createElement('button'); back.style.cssText = glassBtnStyle + 'width:100%;margin-top:6px;';
   back.textContent = 'назад'; back.onclick = () => { sub.style.display = 'none'; };
   card.append(ok, back); sub.appendChild(card);
 }
+
+setInterval(() => { const fx = SKIN_FX[st.skin]; if (fx && fx.auto > 0 && typeof add === 'function') add(fx.auto); }, 1000);
 
 </script>
 </body>
