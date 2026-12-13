@@ -1575,6 +1575,20 @@ checkAdmPass = function() {
     else if (typeof openAdvent === 'function') openAdvent();
   };
 })();
+(function bindAdventButton() {
+  const btn = document.getElementById('btn-advent');
+  if (!btn) return;
+  btn.style.zIndex = '9999';
+  btn.style.pointerEvents = 'auto';
+  btn.style.cursor = 'pointer';
+  const trigger = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    openAdvent();
+  };
+  btn.addEventListener('pointerdown', trigger);
+  btn.addEventListener('click', trigger);
+})();
 
 
 </script>
