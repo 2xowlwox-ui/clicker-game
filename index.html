@@ -1589,14 +1589,19 @@ checkAdmPass = function() {
   btn.addEventListener('pointerdown', trigger);
   btn.addEventListener('click', trigger);
 })();
-(function fixAdventInGame() {
+(function fixAdventInTabGame() {
   const b = document.getElementById('btn-advent');
   const w = document.getElementById('btn-wardrobe');
-  const row = document.getElementById('main-subrow');
-  if (!b || !w || !row) return;
-  row.appendChild(b);
-  row.style.overflow = 'visible';
-  b.style.cssText = 'position:absolute;right:0;top:52px;font-size:20px;z-index:99;pointer-events:auto;';
+  const tab = document.getElementById('tab-game');
+  if (!b || !w || !tab) return;
+  tab.appendChild(b);
+  const align = () => {
+    const tr = tab.getBoundingClientRect();
+    const wr = w.getBoundingClientRect();
+    if (!wr.width) return;
+    b.style.cssText = 'position:absolute;z-index:50;pointer-events:auto;font-size:20px;width:' + wr.width + 'px;height:' + wr.height + 'px;left:' + (wr.left - tr.left) + 'px;top:' + (wr.bottom - tr.top + 8) + 'px;';
+  };
+  align(); setTimeout(align, 600);
   b.onclick = () => openAdvent();
 })();
 
