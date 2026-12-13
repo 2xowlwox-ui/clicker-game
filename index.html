@@ -1589,6 +1589,19 @@ checkAdmPass = function() {
   btn.addEventListener('pointerdown', trigger);
   btn.addEventListener('click', trigger);
 })();
+(function floatAdventBtn() {
+  const b = document.getElementById('btn-advent');
+  const w = document.getElementById('btn-wardrobe');
+  if (!b || !w) return;
+  document.body.appendChild(b);
+  const place = () => {
+    const r = w.getBoundingClientRect();
+    if (!r.width) return;
+    b.style.cssText = 'position:fixed;z-index:99999;pointer-events:auto;font-size:20px;width:' + r.width + 'px;height:' + r.height + 'px;left:' + r.left + 'px;top:' + (r.bottom + 8) + 'px;';
+  };
+  place(); setInterval(place, 500);
+  b.onclick = () => openAdvent();
+})();
 
 
 </script>
