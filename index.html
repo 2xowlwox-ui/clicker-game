@@ -1477,75 +1477,7 @@ setTimeout(() => {
   if (typeof setBgEffect === 'function' && st.bgEffect) setBgEffect(st.bgEffect);
   else if (typeof applyBgEffect === 'function' && st.effect) applyBgEffect(st.effect);
 }, 5500);
-const lgBtn = 'background:rgba(255,255,255,0.16);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.32);color:#fff;border-radius:14px;padding:10px;font-weight:800;';
-
-function openGlassAdm() {
-  let bg = document.getElementById('lg-adm');
-  if (!bg) { bg = document.createElement('div'); bg.id = 'lg-adm'; bg.className = 'modal-bg'; document.body.appendChild(bg); }
-  while (bg.firstChild) bg.removeChild(bg.firstChild);
-  bg.style.display = 'flex';
-  const card = document.createElement('div'); card.className = 'modal-card liquid';
-  card.style.cssText = 'background:rgba(255,255,255,0.12);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,0.3);border-radius:24px;';
-  const h = document.createElement('h3'); h.textContent = 'админ-панель';
-  const idIn = document.createElement('input'); idIn.id = 'lg-adm-id'; idIn.className = 'adm-input keep-case'; idIn.value = st.playerId;
-  const grid = document.createElement('div'); grid.className = 'adm-grid';
-  [['taps','выдать тапы'],['coins','выдать монеты'],['gems','выдать кристаллы'],['lvl','выдать уровни'],['skins','выдать скины'],['ban','бан'],['unban','разбан']].forEach(([k, t]) => {
-    const b = document.createElement('button'); b.style.cssText = lgBtn; b.textContent = t; b.onclick = () => openGlassSub(k, t); grid.appendChild(b);
-  });
-  const cl = document.createElement('button'); cl.style.cssText = lgBtn + 'width:100%;margin-top:10px;'; cl.textContent = 'закрыть'; cl.onclick = () => { bg.style.display = 'none'; };
-  card.append(h, idIn, grid, cl); bg.appendChild(card);
-}
-const _prevAdmCheck = checkAdmPass;
-checkAdmPass = function() {
-  _prevAdmCheck();
-  const m = document.getElementById('adm-modal');
-  if (m && m.style.display === 'flex') { m.style.display = 'none'; openGlassAdm(); }
-};
-function openGlassSub(k, titleTxt) {
-  const tid = document.getElementById('lg-adm-id').value.trim().toUpperCase() || st.playerId;
-  let sub = document.getElementById('lg-sub');
-  if (!sub) { sub = document.createElement('div'); sub.id = 'lg-sub'; sub.className = 'modal-bg'; document.body.appendChild(sub); }
-  while (sub.firstChild) sub.removeChild(sub.firstChild);
-  sub.style.display = 'flex';
-  const card = document.createElement('div'); card.className = 'modal-card liquid';
-  card.style.cssText = 'background:rgba(255,255,255,0.12);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,0.3);border-radius:24px;';
-  const h = document.createElement('h3'); h.textContent = titleTxt; card.appendChild(h);
-  const picked = new Set(); let numIn = null;
-  if (k === 'skins') {
-    const box = document.createElement('div'); box.style.cssText = 'max-height:230px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin:8px 0;';
-    skinsCatalog.forEach(sk => {
-      const rs = getRarStyle(sk.rar);
-      const row = document.createElement('div'); row.style.cssText = 'display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:14px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);cursor:pointer;';
-      const chk = document.createElement('span'); chk.textContent = '⬜';
-      const pic = document.createElement('div'); pic.style.cssText = 'width:34px;height:34px;flex-shrink:0;'; pic.innerHTML = drawProChip(sk.id);
-      const info = document.createElement('div'); info.style.cssText = 'flex:1;text-align:left;';
-      const nm = document.createElement('div'); nm.style.cssText = 'font-size:12px;font-weight:800;'; nm.textContent = (st.lang === 'ru' ? sk.ru : sk.en).toLowerCase();
-      const rr = document.createElement('div'); rr.style.cssText = 'font-size:10px;font-weight:800;color:' + rs.col; rr.textContent = st.lang === 'ru' ? rs.ru : rs.en;
-      info.append(nm, rr); row.append(chk, pic, info);
-      row.onclick = () => { if (picked.has(sk.id)) { picked.delete(sk.id); chk.textContent = '⬜'; row.style.borderColor = 'rgba(255,255,255,0.16)'; } else { picked.add(sk.id); chk.textContent = '✅'; row.style.borderColor = '#fbbf24'; } };
-      box.appendChild(row);
-    });
-    card.appendChild(box);
-  } else if (k !== 'unban') {
-    numIn = document.createElement('input'); numIn.type = 'number'; numIn.className = 'adm-input'; numIn.placeholder = k === 'ban' ? 'минут бана' : 'введите число'; card.appendChild(numIn);
-  }
-  const ok = document.createElement('button'); ok.style.cssText = lgBtn + 'width:100%;margin-top:8px;'; ok.textContent = k === 'ban' ? 'забанить' : k === 'unban' ? 'разбанить' : 'выдать';
-  ok.onclick = () => {
-    const v = numIn ? Math.max(0, parseInt(numIn.value) || 0) : 0;
-    if (tid === st.playerId) {
-      if (k === 'taps') st.tap += v; if (k === 'coins') st.coins += v; if (k === 'gems') addGems(v);
-      if (k === 'lvl') { st.lvl = Math.min(200, Math.max(1, v)); st.cur = 0; }
-      if (k === 'ban') { st.banUntil = Date.now() + v * 60000; updateBanScreen(); } if (k === 'unban') { st.banUntil = 0; updateBanScreen(); }
-      if (k === 'skins') picked.forEach(id => { if (!st.skins.includes(id)) st.skins.push(id); });
-      ui(); renderShopSkins(); checkAchDot(); save();
-    }
-    sub.style.display = 'none';
-  };
-  const back = document.createElement('button'); back.style.cssText = lgBtn + 'width:100%;margin-top:6px;'; back.textContent = 'назад'; back.onclick = () => { sub.style.display = 'none'; };
-  card.append(ok, back); sub.appendChild(card);
-}
 const lgBtn = 'background:rgba(255,255,255,0.16);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.32);color:#fff !important;border-radius:14px;padding:10px;font-weight:800;font-size:13px;';
-
 function openGlassAdm() {
   let bg = document.getElementById('lg-adm');
   if (!bg) { bg = document.createElement('div'); bg.id = 'lg-adm'; bg.className = 'modal-bg'; document.body.appendChild(bg); }
@@ -1625,6 +1557,12 @@ function openGlassSub(k, titleTxt) {
   const back = document.createElement('button'); back.style.cssText = lgBtn + 'width:100%;margin-top:6px;'; back.innerText = 'назад'; back.onclick = () => { sub.style.display = 'none'; };
   card.append(ok, back); sub.appendChild(card);
 }
+const _prevAdmCheck = checkAdmPass;
+checkAdmPass = function() {
+  _prevAdmCheck();
+  const m = document.getElementById('adm-modal');
+  if (m && m.style.display === 'flex') { m.style.display = 'none'; openGlassAdm(); }
+};
 
 
 </script>
