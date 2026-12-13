@@ -1596,11 +1596,13 @@ checkAdmPass = function() {
   document.body.appendChild(b);
   const place = () => {
     const r = w.getBoundingClientRect();
-    if (!r.width) return;
-    b.style.cssText = 'position:fixed;z-index:99999;pointer-events:auto;font-size:20px;width:' + r.width + 'px;height:' + r.height + 'px;left:' + r.left + 'px;top:' + (r.bottom + 8) + 'px;';
+    const tab = document.getElementById('tab-game');
+    const vis = r.width > 0 && tab && getComputedStyle(tab).display !== 'none' && !isLoading;
+    b.style.display = vis ? 'flex' : 'none';
+    if (!vis) return;
+    b.style.cssText = 'position:fixed;display:flex;z-index:99999;pointer-events:auto;font-size:20px;width:' + r.width + 'px;height:' + r.height + 'px;left:' + r.left + 'px;top:' + (r.bottom + 8) + 'px;';
   };
-  place(); setInterval(place, 500);
-  b.onclick = () => openAdvent();
+
 })();
 
 
