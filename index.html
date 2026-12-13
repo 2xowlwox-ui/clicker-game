@@ -1407,18 +1407,6 @@ function admAct(act){
   }
   document.getElementById('adm-log').innerText = 'выполнено: ' + act + ' (' + n + ')';
 }
-(function bindTgUser(){
-  const applyData = (raw) => {
-  const localOld = localStorage.getItem(key) || localStorage.getItem(SAVE_KEY);
-  const bestRaw = raw || localOld;
-  if(bestRaw){
-    st = Object.assign(loadSave(), JSON.parse(bestRaw));
-  } else {
-    st = loadSave();
-    st.playerId = 'CHIPS-' + String(uid).slice(-6).padStart(6, '0');
-    }
-  ui(); renderShopSkins(); checkAchDot();
- };
 (function syncPerAccount(){
   const wa = window.Telegram && window.Telegram.WebApp;
   const uid = wa && wa.initDataUnsafe && wa.initDataUnsafe.user && wa.initDataUnsafe.user.id;
