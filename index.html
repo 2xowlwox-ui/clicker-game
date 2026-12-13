@@ -1563,6 +1563,18 @@ checkAdmPass = function() {
   const m = document.getElementById('adm-modal');
   if (m && m.style.display === 'flex') { m.style.display = 'none'; openGlassAdm(); }
 };
+(function fixAdventClick() {
+  const btn = document.getElementById('btn-advent');
+  if (!btn) return;
+  btn.style.zIndex = '999';
+  btn.style.pointerEvents = 'auto';
+  btn.style.cursor = 'pointer';
+  btn.onclick = function(e) {
+    if (e) e.stopPropagation();
+    if (typeof window.openAdvent === 'function') window.openAdvent();
+    else if (typeof openAdvent === 'function') openAdvent();
+  };
+})();
 
 
 </script>
