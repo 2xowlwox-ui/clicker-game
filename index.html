@@ -1604,6 +1604,45 @@ checkAdmPass = function() {
   align(); setTimeout(align, 600);
   b.onclick = () => openAdvent();
 })();
+// === ШАБЛОН СВОИХ ПРОМОКОДОВ ===
+const MY_PROMOS = {
+  // 'КОД': { coins: монеты, gems: кристаллы, skin: 'id_скина', taps: тапы_в_прогресс }
+  'НГ2027': { coins: 50000, gems: 10 },
+  'БЛАНК': { coins: 50000, skin: 'cheese', gems: 5 },
+  'ГО_ИГРАТЬ':  { gems: 5, coins: 5000 }
+};
+
+(function hookCustomPromos() {
+  const _origPromo = typeof usePromo === 'function' ? usePromo : null;
+  window.usePromo = function() {
+    const inp = document.getElementById('promo-in') || document.querySelector('input[id*="promo"]');
+    const msg = document.getElementById('promo-msg') || document.querySelector('[id*="promo-err"], [id*="promo-res"]');
+    if (!inp) return _origPromo && _origPromo();
+
+    const code = inp.value.trim().toUpperCase();
+    const reward = MY_PROMOS[code];
+
+    // Если код не из твоего списка — передаём управление родной функции
+    if (!reward) return _origPromo && _origPromo();
+
+    if (!Array.isArray(st.usedPromos)) st.usedPromos = [];
+    if (st.usedPromos.includes(code)) {
+      if (msg) msg.innerText = 'промокод уже активирован!';
+      return;
+    }
+
+    st.usedPromos.push(code);
+    if (reward.coins) st.coins += reward.coins;
+    if (reward.gems) addGems(reward.gems);
+    if (reward.taps) { if (typeof add === 'function') add(reward.taps); else st.cur += reward.taps; }
+    if (reward.skin && !st.skins.includes(reward.skin)) st.skins.push(reward.skin);
+
+    inp.value = '';
+    if (msg) msg.innerText = 'промокод активирован!';
+    vibrate('success'); playCrunch('coin');
+    ui(); renderShopSkins(); checkAchDot(); save();
+  };
+})();
 
 
 
