@@ -796,6 +796,31 @@ function drawProChip(l,skinId){
 
 function getLvl(l){return{t:getUniqueTitle(l,st.lang),svg:drawProChip(l)}}
 const reqTaps=l=>Math.floor(150*Math.pow(1.42,l-1));
+function getRarStyle(r) {
+  if (r === 'legendary') return { ru: 'легендарный', en: 'legendary', col: '#fbbf24' };
+  if (r === 'epic') return { ru: 'эпический', en: 'epic', col: '#c084fc' };
+  if (r === 'archive') return { ru: 'архивный', en: 'archive', col: '#94a3b8' };
+  return { ru: 'обычный', en: 'common', col: '#cbd5e1' };
+}
+
+function showSkinFx(id) {
+  const sk = skinsCatalog.find(x => x.id === id); if (!sk) return;
+  const rs = getRarStyle(sk.rar);
+  let bg = document.getElementById('fx-pop');
+  if (!bg) { bg = document.createElement('div'); bg.id = 'fx-pop'; bg.className = 'modal-bg'; document.body.appendChild(bg); }
+  while (bg.firstChild) bg.removeChild(bg.firstChild);
+  bg.style.display = 'flex';
+  const card = document.createElement('div'); card.className = 'modal-card liquid'; card.style.textAlign = 'center';
+  const h = document.createElement('h3'); h.textContent = st.lang === 'ru' ? sk.ru : sk.en;
+  const r = document.createElement('div'); r.style.cssText = 'font-size:12px;font-weight:800;margin-bottom:8px;color:' + rs.col;
+  r.textContent = st.lang === 'ru' ? rs.ru : rs.en;
+  const p = document.createElement('div'); p.style.cssText = 'font-size:13px;margin-bottom:12px;';
+  p.textContent = st.lang === 'ru' ? sk.fxRu : sk.fxEn;
+  const ok = document.createElement('button'); ok.className = 'buy-btn'; ok.style.width = '100%';
+  ok.textContent = st.lang === 'ru' ? 'закрыть' : 'close'; ok.onclick = () => { bg.style.display = 'none'; };
+  card.append(h, r, p, ok); bg.appendChild(card);
+}
+
 function openWardrobe() {
   const grid = document.getElementById('skin-grid');
   if (!grid) return;
@@ -1489,7 +1514,6 @@ function openGlassAdm() {
   const cl = document.createElement('button'); cl.style.cssText = lgBtn + 'width:100%;margin-top:10px;'; cl.textContent = 'закрыть'; cl.onclick = () => { bg.style.display = 'none'; };
   card.append(h, idIn, grid, cl); bg.appendChild(card);
 }
-
 const _prevAdmCheck = checkAdmPass;
 checkAdmPass = function() {
   _prevAdmCheck();
