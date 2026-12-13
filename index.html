@@ -1419,17 +1419,6 @@ function admAct(act){
     }
   ui(); renderShopSkins(); checkAchDot();
  };
-    localStorage.removeItem(SAVE_KEY);
-    st = loadSave();
-    st.playerId = 'CHIPS-' + String(u.id).slice(-6).padStart(6, '0');
-  }
-  window.save = function(){
-    if(isLoading) return;
-    st.lastSeen = Date.now();
-    localStorage.setItem(userKey, JSON.stringify(st));
-  };
-  ui(); renderShopSkins(); checkAchDot();
-})();
 (function syncPerAccount(){
   const wa = window.Telegram && window.Telegram.WebApp;
   const uid = wa && wa.initDataUnsafe && wa.initDataUnsafe.user && wa.initDataUnsafe.user.id;
