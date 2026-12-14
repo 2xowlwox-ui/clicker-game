@@ -1333,6 +1333,390 @@ openSafeModal = function() {
     again.onclick = start; card.append(stTxt, grid, again); start();
   });
 };
+// === АНИМАЦИЯ РАКЕТЫ (КРАШ), АНИМАЦИЯ КУБИКА (КОСТИ), ГРУППИРОВКА НАСТРОЕК И ТАЙМЕРЫ ===
+openCrashModal = function() {
+  let iv = null;
+  openModalBox('🚀 чипсовый краш', card => {
+    const sky = document.createElement('div');
+    sky.style.cssText = 'position:relative;height:96px;border-radius:18px;background:rgba(0,0,0,0.35);border:1px solid rgba(255,255,255,0.15);overflow:hidden;margin:8px 0;display:flex;align-items:center;justify-content:center;';
+    const rocket = document.createElement('div');
+    rocket.style.cssText = 'position:absolute;left:18px;bottom:12px;font-size:30px;transition:transform .09s linear;';
+    rocket.textContent = '🚀';
+    const mEl = document.createElement('div');
+    mEl.style.cssText = 'font-size:28px;font-weight:900;color:#22d3ee;z-index:2;';
+    mEl.textContent = 'x1.00';
+    sky.append(rocket, mEl);
+    const bIn = document.createElement('input'); bIn.type = 'number'; bIn.className = 'adm-input'; bIn.value = '500'; bIn.placeholder = 'ставка (🪙)';
+    const btn = document.createElement('button'); btn.className = 'buy-btn'; btn.style.width = '100%'; btn.textContent = 'полететь (🪙 500)';
+    bIn.oninput = () => { if (!fly) btn.textContent = 'полететь (🪙 ' + (parseInt(bIn.value) || 0) + ')'; };
+    let fly = false, m = 1, bet = 0, boom = 1, step = 0;
+    btn.onclick = () => {
+      if (!fly) {
+        bet = Math.max(20, parseInt(bIn.value) || 0);
+        if (st.coins < bet) { mEl.textContent = 'мало монет!'; return; }
+        st.coins -= bet; ui(); save(); fly = true; m = 1; step = 0;
+        rocket.textContent = '🚀'; rocket.style.transform = 'translate(0,0)';
+        boom = Math.random() < 0.25 ? 1.04 : +(1.15 + Math.pow(Math.random(), 2.2) * 8.5).toFixed(2);
+        mEl.style.color = '#22d3ee'; btn.textContent = 'забрать выигрыш 💰';
+        iv = setInterval(() => {
+          step++; m = +(m + 0.04 * m).toFixed(2); mEl.textContent = 'x' + m.toFixed(2);
+          rocket.style.transform = 'translate(' + Math.min(220, step * 3.2) + 'px,-' + Math.min(52, step * 0.8) + 'px) rotate(-12deg)';
+          if (m >= boom) {
+            clearInterval(iv); fly = false; rocket.textContent = '💥'; mEl.style.color = '#ef4444';
+            mEl.textContent = 'сгорел на x' + boom; btn.textContent = 'ещё раз (🪙 ' + bet + ')';
+          }
+        }, 90);
+      } else {
+        clearInterval(iv); fly = false; const w = Math.floor(bet * m); st.coins += w;
+        mEl.style.color = '#34d399'; mEl.textContent = '✅ +' + w.toLocaleString() + ' 🪙';
+        btn.textContent = 'ещё раз (🪙 ' + bet + ')'; ui(); save();
+      }
+    };
+    card.append(sky, bIn, btn);
+  }, () => clearInterval(iv));
+};
+
+openDiceModal = function() {
+  openModalBox('🎲 кости удачи (x2)', card => {
+    const faces = ['⚀','⚁','⚂','⚃','⚄','⚅'];
+    const cube = document.createElement('div');
+    cube.style.cssText = 'font-size:56px;margin:6px 0;transition:transform .45s ease-out;';
+    cube.textContent = '🎲';
+    const res = document.createElement('div');
+    res.style.cssText = 'font-size:12px;color:#fde047;margin-bottom:8px;min-height:18px;';
+    res.textContent = 'выбери исход и бросай кость';
+    const bIn = document.createElement('input'); bIn.type = 'number'; bIn.className = 'adm-input'; bIn.value = '500';
+    const row = document.createElement('div'); row.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:8px;';
+    let rolling = false;
+    [['low','1 – 3 (x2)'],['high','4 – 6 (x2)']].forEach(([tp, lb]) => {
+      const b = document.createElement('button'); b.className = 'buy-btn'; b.textContent = lb;
+      b.onclick = () => {
+        if (rolling) return;
+        const bet = Math.max(20, parseInt(bIn.value) || 0);
+        if (st.coins < bet) { res.textContent = 'недостаточно монет!'; return; }
+        rolling = true; st.coins -= bet; ui(); save();
+        let ticks = 0; res.textContent = 'бросаем...';
+        cube.style.transform = 'rotate(360deg) scale(1.2)';
+        const t = setInterval(() => {
+          cube.textContent = faces[Math.floor(Math.random() * 6)];
+          if (++ticks >= 8) {
+            clearInterval(t); rolling = false; cube.style.transform = 'rotate(0deg) scale(1)';
+            const d = 1 + Math.floor(Math.random() * 6); cube.textContent = faces[d - 1];
+            const ok = (tp === 'low' && d <= 3) || (tp === 'high' && d >= 4);
+            if (ok) { st.coins += bet * 2; res.textContent = '🎉 выпало ' + d + '! выигрыш +' + (bet * 2) + ' 🪙'; }
+            else res.textContent = 'выпало ' + d + ' • попробуй ещё раз';
+            ui(); save();
+          }
+        }, 70);
+      };
+      row.appendChild(b);
+    });
+    card.append(cube, res, bIn, row);
+  });
+};
+
+// Группировка настроек по полочкам + точные названия музыки и звука тапа
+(function groupSettingsTab() {
+  const setTab = document.getElementById('tab-settings');
+  if (!setTab || document.getElementById('sec-grp-audio')) return;
+  const items = [...setTab.querySelectorAll('.card')];
+  while (setTab.children.length > 1) setTab.removeChild(setTab.lastChild);
+
+  const makeSec = (id, title, cards) => {
+    const btn = document.createElement('button'); btn.className = 'card sec-btn';
+    const sp1 = document.createElement('span'); sp1.textContent = title;
+    const sp2 = document.createElement('span'); sp2.textContent = '▼';
+    btn.append(sp1, sp2);
+    const body = document.createElement('div'); body.className = 'sec-body'; body.id = id;
+    cards.forEach(c => { if (c) body.appendChild(c); });
+    btn.onclick = () => { const op = body.classList.toggle('open'); sp2.textContent = op ? '▲' : '▼'; };
+    setTab.append(btn, body);
+  };
+
+  if (items[0]) {
+    items[0].querySelector('b').textContent = '🎵 музыка';
+    items[0].querySelector('small').textContent = 'лоу-фай музыка';
+  }
+  if (items[1]) {
+    items[1].querySelector('b').textContent = '🔊 звук тапа';
+    const sm = items[1].querySelector('small'); if (sm) sm.remove();
+  }
+  makeSec('sec-grp-audio', '🎵 музыка и звуки', [items[0], items[1], items[3]]);
+  makeSec('sec-grp-visual', '🎨 оформление и эффекты', [items[2], items[4], items[6]]);
+  makeSec('sec-grp-acc', '🌐 язык, промокоды и ID', [items[5], items[7], items[8]]);
+})();
+
+// Перехват монет для ежедневного квеста c2000 + живые таймеры перегрева, бустов и ежедневного бонуса
+let _lastCoinsTrack = st.coins;
+setInterval(() => {
+  const now = Date.now();
+  if (st.coins > _lastCoinsTrack && st.daily && st.daily.items) {
+    const diff = st.coins - _lastCoinsTrack;
+    st.daily.items.forEach(q => { if (q.id === 'c2000') q.cur += diff; });
+  }
+  _lastCoinsTrack = st.coins;
+
+  // Статус перегрева (fever)
+  const fLbl = document.getElementById('fever-lbl'), fFill = document.getElementById('fever-fill');
+  if (fLbl && fFill) {
+    if (now < feverEnd) {
+      fFill.style.width = ((feverEnd - now) / 100) + '%';
+      fLbl.textContent = '🔥 ПЕРЕГРЕВ x2 ТАПОВ! (' + Math.ceil((feverEnd - now) / 1000) + 'с)';
+      tapBtn.classList.add('fever');
+    } else if (now < (st.feverCdEnd || 0)) {
+      fFill.style.width = '0%';
+      const left = Math.ceil((st.feverCdEnd - now) / 1000);
+      fLbl.textContent = '❄️ остывание перегрева: ' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+      tapBtn.classList.remove('fever');
+    } else {
+      fFill.style.width = feverVal + '%';
+      fLbl.textContent = '🔥 перегрев: набивай темп';
+      tapBtn.classList.remove('fever');
+    }
+  }
+
+  // Кнопки бустов и ежедневного бонуса в магазине
+  const bx2 = document.getElementById('btn-bx2'), bc = document.getElementById('btn-bcoin'), bd = document.getElementById('btn-daily');
+  if (bx2) {
+    if (now < (st.boostX2End || 0)) { bx2.disabled = true; bx2.textContent = Math.ceil((st.boostX2End - now) / 1000) + 'с'; }
+    else { bx2.disabled = st.coins < 200; bx2.textContent = '🪙 200'; }
+  }
+  if (bc) {
+    if (now < (st.boostCoinEnd || 0)) { bc.disabled = true; bc.textContent = Math.ceil((st.boostCoinEnd - now) / 1000) + 'с'; }
+    else { bc.disabled = st.coins < 300; bc.textContent = '🪙 300'; }
+  }
+  if (bd) {
+    const day = 86400000;
+    document.getElementById('daily-streak').textContent = st.dailyStreak || 1;
+    document.getElementById('daily-reward').textContent = ((st.dailyStreak || 1) * 250).toLocaleString();
+    if (now - (st.lastDaily || 0) >= day) { bd.disabled = false; bd.textContent = 'забрать'; }
+    else { const l = day - (now - st.lastDaily); bd.disabled = true; bd.textContent = Math.floor(l / 3600000) + 'ч ' + Math.floor((l % 3600000) / 60000) + 'м'; }
+  }
+}, 500);
+applySnow();
+// === ФИНАЛЬНЫЙ ФИКС: ГАРДЕРОБ, ПОВЫШЕНИЕ УРОВНЯ, ЗАДАНИЯ, СБРОС И ЯЗЫК ===
+
+// 1. Чиним drawProChip (убираем несуществующую переменную face, из-за которой зависал гардероб)
+drawProChip = function(l, skinId) {
+  if (typeof l === 'string') { skinId = l; l = 1; }
+  const sid = skinId || st.skin || 'classic', sk = skinsCatalog.find(s => s.id === sid) || skinsCatalog[0], u = ++svgUid;
+  const hue = (l * 17) % 360;
+  let aura = l >= 10 ? '<circle cx="100" cy="100" r="88" fill="none" stroke="hsl(' + hue + ',90%,65%)" stroke-width="3" stroke-dasharray="14 6"/>' : '';
+  if (l >= 45) aura += '<circle cx="100" cy="100" r="95" fill="none" stroke="#22d3ee" stroke-width="2" stroke-dasharray="5 5"/>';
+  const wings = l >= 30 ? '<path d="M50,92 Q8,45 16,110 Q32,104 48,114 Z" fill="#fef08a" opacity="0.8"/><path d="M150,92 Q192,45 184,110 Q168,104 152,114 Z" fill="#fef08a" opacity="0.8"/>' : '';
+  const limbs = '<path d="M52,115 Q34,110 38,128" stroke="' + sk.c3 + '" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M148,115 Q166,110 162,128" stroke="' + sk.c3 + '" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M84,158 L80,178 L70,178" stroke="' + sk.c3 + '" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M116,158 L120,178 L130,178" stroke="' + sk.c3 + '" stroke-width="5" stroke-linecap="round" fill="none"/>';
+
+  let body = '<path d="M100,38 C138,38 156,66 153,102 C150,138 134,162 100,162 C66,162 50,138 47,102 C44,66 62,38 100,38 Z" fill="url(#cg' + u + ')" stroke="' + sk.stroke + '" stroke-width="3.5"/>';
+  if (sid === 'cheese') body = '<polygon points="100,32 162,154 38,154" fill="url(#cg' + u + ')" stroke="#ca8a04" stroke-width="4" stroke-linejoin="round"/><circle cx="78" cy="126" r="7" fill="#b45309" opacity=".45"/><circle cx="120" cy="134" r="9" fill="#b45309" opacity=".45"/>';
+  if (sid === 'cyber') body = '<polygon points="100,34 152,64 152,136 100,166 48,136 48,64" fill="url(#cg' + u + ')" stroke="#22d3ee" stroke-width="4"/>';
+  if (sid === 'goldbar') body = '<polygon points="66,40 134,40 152,158 48,158" fill="url(#cg' + u + ')" stroke="#fef08a" stroke-width="4"/><text x="100" y="142" font-size="12" font-weight="900" fill="#78350f" text-anchor="middle">999.9</text>';
+  if (sid === 'neon_king') body = '<polygon points="100,30 158,72 138,156 62,156 42,72" fill="url(#cg' + u + ')" stroke="#22d3ee" stroke-width="4"/>';
+  if (sid === 'ny2027') body += '<text x="100" y="150" font-size="13" font-weight="900" fill="#0c4a6e" text-anchor="middle">2027</text>';
+
+  const scar = l <= 4 ? '<rect x="64" y="126" width="16" height="9" rx="2" transform="rotate(-15 64 126)" fill="#d6d3d1" stroke="#57534e" stroke-width="1.5"/><path d="M124,66 L134,76 M132,66 L124,76" stroke="#991b1b" stroke-width="2"/>' : '';
+  const eyes = '<circle cx="82" cy="86" r="6" fill="#fff"/><circle cx="83" cy="86" r="3" fill="#111"/><circle cx="118" cy="86" r="6" fill="#fff"/><circle cx="117" cy="86" r="3" fill="#111"/>' +
+    (l >= 10 && l < 22 ? '<rect x="66" y="77" width="28" height="17" rx="3" fill="rgba(255,255,255,0.25)" stroke="#1e293b" stroke-width="2.5"/><rect x="106" y="77" width="28" height="17" rx="3" fill="rgba(255,255,255,0.25)" stroke="#1e293b" stroke-width="2.5"/><line x1="94" y1="85" x2="106" y2="85" stroke="#1e293b" stroke-width="2.5"/>' : '') +
+    (l >= 22 ? '<polygon points="64,77 96,77 92,94 68,94" fill="#09090b" stroke="#fbbf24" stroke-width="2"/><polygon points="104,77 136,77 132,94 108,94" fill="#09090b" stroke="#fbbf24" stroke-width="2"/><line x1="96" y1="82" x2="104" y2="82" stroke="#fbbf24" stroke-width="2.5"/>' : '');
+  const cig = l >= 8 && l <= 28 ? '<rect x="112" y="113" width="22" height="4" rx="1" transform="rotate(14 112 113)" fill="#fff"/><rect x="130" y="117" width="5" height="4" transform="rotate(14 130 117)" fill="#ef4444"/>' : '';
+  const mouth = (l === 1 ? '<path d="M88,116 Q100,108 112,116" stroke="#111" stroke-width="3.5" fill="none" stroke-linecap="round"/>' : '<path d="M85,108 Q100,124 115,108" stroke="#111" stroke-width="3.5" fill="none" stroke-linecap="round"/>') + cig;
+
+  let acc = '';
+  if (l >= 12 && l < 28) acc += '<polygon points="100,122 93,128 100,156 107,128" fill="#ef4444"/>';
+  if (l >= 16 && l < 35) acc += '<rect x="148" y="124" width="24" height="18" rx="3" fill="#78350f" stroke="#451a03" stroke-width="2"/>';
+  if (l >= 28) acc += '<path d="M72,120 Q100,146 128,120" stroke="#fbbf24" stroke-width="4.5" fill="none" stroke-dasharray="5 2"/><circle cx="100" cy="136" r="6" fill="#fbbf24"/>';
+  if (l >= 40) acc += '<line x1="164" y1="68" x2="164" y2="168" stroke="#fbbf24" stroke-width="4.5" stroke-linecap="round"/><circle cx="164" cy="64" r="9" fill="#22d3ee" stroke="#fef08a" stroke-width="2.5"/>';
+  if (l >= 60) acc += '<path d="M24,116 L44,116 L40,136 L28,136 Z" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/>';
+
+  let hat = '';
+  if (sid === 'ny2027') hat = '<path d="M58,52 Q100,8 146,52 Z" fill="#dc2626"/><rect x="52" y="45" width="96" height="11" rx="5" fill="#fff"/>';
+  else if (l <= 3) hat = '<polygon points="74,48 82,16 118,16 126,48" fill="#71717a" stroke="#3f3f46" stroke-width="2"/><path d="M82,16 Q100,4 118,16" fill="none" stroke="#a1a1aa" stroke-width="2"/>';
+  else if (l < 12) hat = '<path d="M62,52 Q100,26 138,52 Z" fill="#2563eb"/><path d="M95,50 L148,54 L138,47 Z" fill="#1d4ed8"/>';
+  else if (l < 25) hat = '<rect x="70" y="16" width="60" height="28" rx="3" fill="#18181b"/><rect x="70" y="37" width="60" height="6" fill="#fbbf24"/><rect x="54" y="42" width="92" height="7" rx="3" fill="#18181b"/>';
+  else {
+    hat = '<polygon points="62,48 76,16 100,38 124,16 138,48" fill="#fbbf24" stroke="#fff" stroke-width="2"/>';
+    if (l >= 50) hat += '<ellipse cx="100" cy="12" rx="36" ry="7" fill="none" stroke="#fef08a" stroke-width="3.5"/>';
+  }
+  return '<svg viewBox="0 0 200 200"><defs><radialGradient id="cg' + u + '" cx="38%" cy="32%" r="68%"><stop offset="0%" stop-color="' + sk.c1 + '"/><stop offset="55%" stop-color="' + sk.c2 + '"/><stop offset="100%" stop-color="' + sk.c3 + '"/></radialGradient></defs>' + aura + wings + limbs + body + scar + eyes + mouth + acc + hat + '</svg>';
+};
+
+// 2. Железобетонное повышение уровня (даже если тапы выдали через админку или офлайн)
+function checkLevelUp() {
+  st.cur = Number(st.cur) || 0;
+  st.lvl = Math.max(1, Number(st.lvl) || 1);
+  let r = reqTaps(st.lvl);
+  while (st.cur >= r && st.lvl < 200) {
+    st.cur -= r;
+    st.lvl++;
+    r = reqTaps(st.lvl);
+  }
+}
+add = function(n) {
+  const val = Number(n) || 0;
+  st.tot = (Number(st.tot) || 0) + val;
+  st.cur = (Number(st.cur) || 0) + val;
+  checkLevelUp();
+};
+setInterval(() => { checkLevelUp(); }, 400);
+
+// 3. Полный сброс прогресса (удаляет все старые ключи, чтобы сейв не воскрес)
+function fullHardReset() {
+  const keepId = st.playerId;
+  ['chips_v7_' + uid, 'chips_v6_' + uid, 'chipsClicker_Save_' + uid].forEach(k => localStorage.removeItem(k));
+  st = loadSave();
+  st.playerId = keepId;
+  st.lastSeen = Date.now() + 5000;
+  const json = JSON.stringify(st);
+  localStorage.setItem(SAVE_KEY, json);
+  if (tg && tg.CloudStorage) {
+    tg.CloudStorage.setItem('save_v7', json);
+    tg.CloudStorage.removeItem('save_v6');
+  }
+  lastL = -1; lastSk = '';
+  refreshAllUI();
+}
+
+const _origAdmSub = openAdminSub;
+openAdminSub = function(k, t, tid) {
+  if (k === 'reset') {
+    openModalBox(t, card => {
+      const w = document.createElement('div'); w.style.cssText = 'margin:10px 0;color:#fde047;'; w.textContent = 'вы точно хотите сбросить прогресс?';
+      const r = document.createElement('div'); r.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:8px;';
+      const y = document.createElement('button'); y.className = 'buy-btn'; y.textContent = 'да';
+      y.onclick = () => { if (tid === st.playerId) fullHardReset(); document.getElementById('uni-modal').style.display = 'none'; };
+      const n = document.createElement('button'); n.className = 'buy-btn'; n.textContent = 'нет';
+      n.onclick = () => openAdminPanel();
+      r.append(y, n); card.append(w, r);
+    });
+    return;
+  }
+  _origAdmSub(k, t, tid);
+};
+
+// 4. Полноценный перевод интерфейса на английский и обратно на русский
+const langDict = {
+  ru: { tap: '🥔 тап', shop: '🛒 магазин', streak: '🔥 серия', ach: '🏅 задания', top: '🏆 топ', set: '⚙️ настройки', next: 'до след. уровня', coin: 'до бонусной монеты', clicks: 'кликов', super: '⚡ зажми на 5с для супер-тапа x12', fever: '🔥 перегрев: набивай темп' },
+  en: { tap: '🥔 tap', shop: '🛒 shop', streak: '🔥 streak', ach: '🏅 quests', top: '🏆 top', set: '⚙️ settings', next: 'to next level', coin: 'until bonus coin', clicks: 'clicks', super: '⚡ hold 5s for super tap x12', fever: '🔥 fever: tap fast' }
+};
+const enTitles = ["homeless","drunkard","vagrant","beggar","watcher","janitor","loader","handyman","courier","promoter","washer","barista","seller","cashier","waiter","intern","clerk","operator","dispatcher","secretary","specialist","analyst","marketer","manager","senior manager","head of dept","deputy director","director","entrepreneur","stall owner","baker","restaurateur","businessman","investor","trader","shareholder","banker","financier","millionaire","multimillionaire","tycoon","oligarch","mogul","oil king","advisor","deputy","senator","governor","minister","prime minister","vice president","president","chancellor","supreme leader","alliance head","ruler","earth lord","emperor","caesar","pharaoh","sultan","shah","shogun","khan","khagan","monarch","suzerain","archon","regent","patriarch","high priest","oracle","magister","archmage","secret keeper","elemental lord","thunderer","titan","colossus","demigod","celestial","guardian","seraph","archangel","deity","supreme deity","sky lord","star master","wanderer","star lord","galaxy captain","admiral","commander","conqueror","galaxy ruler","time keeper","chronos lord","architect","world creator","universe maker"];
+const _origTitle = getUniqueTitle;
+getUniqueTitle = function(l) {
+  if ((st.lang || 'ru') === 'en') return enTitles[(l - 1) % enTitles.length];
+  return _origTitle(l);
+};
+
+function applyLanguageUI() {
+  const d = langDict[st.lang || 'ru'] || langDict.ru;
+  const keys = ['tap', 'shop', 'streak', 'ach', 'top', 'set'];
+  document.querySelectorAll('.nav-btn').forEach((btn, idx) => {
+    if (keys[idx]) btn.textContent = d[keys[idx]];
+  });
+  const nx = document.querySelector('[data-i18n="to_next"]'); if (nx) nx.textContent = d.next;
+  const tc = document.querySelector('[data-i18n="to_coin"]'); if (tc) tc.textContent = d.coin;
+  const cl = document.querySelector('[data-i18n="clicks"]'); if (cl) cl.textContent = d.clicks;
+  updateBadges();
+}
+
+const _origRefresh = refreshAllUI;
+refreshAllUI = function() {
+  checkLevelUp();
+  applyLanguageUI();
+  _origRefresh();
+};
+refreshAllUI();
+// === УБИРАЕМ ЖЁЛТУЮ ОБВОДКУ ПАЧКИ ЧИПСОВ И ОБНОВЛЯЕМ КНОПКИ МИНИ-ИГР ===
+(function cleanShopCardsAndBtns() {
+  const shop = document.getElementById('tab-shop');
+  if (!shop) return;
+
+  // Убираем жёлтую обводку у карточки "пачка чипсов"
+  const packBtn = document.getElementById('b-pack');
+  if (packBtn && packBtn.closest('.card')) {
+    packBtn.closest('.card').style.borderColor = '';
+  }
+
+  // Настраиваем подписи на кнопках мини-игр
+  const wheelBtn = document.getElementById('btn-open-wheel');
+  if (wheelBtn) {
+    const dot = wheelBtn.querySelector('.badge-dot');
+    wheelBtn.textContent = 'играть';
+    if (dot) wheelBtn.appendChild(dot);
+  }
+
+  shop.querySelectorAll('.card').forEach(card => {
+    const title = card.querySelector('b');
+    const btn = card.querySelector('.buy-btn');
+    if (!title || !btn) return;
+    const t = title.textContent.toLowerCase();
+    if (t.includes('сейф')) btn.textContent = '🪙 1 000';
+    else if (t.includes('краш') || t.includes('пачки') || t.includes('кости')) btn.textContent = 'играть';
+  });
+})();
+// === ДИНАМИЧЕСКИЙ 10-СЕКУНДНЫЙ ЗАГРУЗОЧНЫЙ ЭКРАН ===
+(function dynamicTenSecLoader() {
+  const ld = document.getElementById('loader');
+  const card = ld && ld.querySelector('.load-card');
+  const fill = document.getElementById('load-fill');
+  const pct = document.getElementById('load-pct');
+  const stTxt = document.getElementById('load-status');
+  if (!ld || !card || !fill || !pct || !stTxt) return;
+
+  const iconEl = card.firstElementChild;
+  const stages = [
+    { p: 0,  ico: '🥔🌱', txt: 'собираем отборный картофель...', glow: '0 0 28px rgba(34,211,238,0.4)' },
+    { p: 20, ico: '🔪🧂', txt: 'нарезаем и посыпаем морской солью...', glow: '0 0 32px rgba(168,85,247,0.45)' },
+    { p: 40, ico: '🔥🍳', txt: 'обжариваем до золотистого хруста...', glow: '0 0 35px rgba(245,158,11,0.5)' },
+    { p: 60, ico: '🛍️✨', txt: 'запечатываем пачки и прячем редкие скины...', glow: '0 0 35px rgba(236,72,153,0.5)' },
+    { p: 80, ico: '👑🚀', txt: 'полируем корону и готовим трон...', glow: '0 0 40px rgba(251,191,36,0.6)' }
+  ];
+  const tips = [
+    '💡 совет: зажми чипс на 5 секунд для супер-тапа x12!',
+    '💡 совет: поддерживай огонёк каждый день для пассивных бонусов',
+    '💡 совет: в магазине спрятаны 5 мини-игр для умножения монет',
+    '💡 совет: редкие скины дают мощные прибавки к тапам и автоклику'
+  ];
+
+  const tipEl = document.createElement('div');
+  tipEl.style.cssText = 'font-size:11px;color:#fde047;margin-top:12px;min-height:28px;opacity:.9;';
+  tipEl.textContent = tips[Math.floor(Math.random() * tips.length)];
+  card.appendChild(tipEl);
+
+  ld.style.display = 'flex';
+  ld.style.opacity = '1';
+  isLoading = true;
+
+  let cur = 0, lastStage = -1;
+  // 100 шагов по 100 мс = ровно 10 секунд
+  const timer = setInterval(() => {
+    cur++;
+    if (cur > 100) cur = 100;
+    fill.style.width = cur + '%';
+    pct.textContent = cur + '%';
+
+    const idx = Math.min(stages.length - 1, Math.floor(cur / 20));
+    if (idx !== lastStage) {
+      lastStage = idx;
+      if (iconEl) {
+        iconEl.textContent = stages[idx].ico;
+        iconEl.animate([{ transform: 'scale(0.75) rotate(-8deg)' }, { transform: 'scale(1.12) rotate(4deg)' }, { transform: 'scale(1) rotate(0deg)' }], { duration: 400 });
+      }
+      stTxt.textContent = stages[idx].txt;
+      card.style.boxShadow = stages[idx].glow;
+      if (cur === 50) tipEl.textContent = tips[(tips.indexOf(tipEl.textContent) + 1) % tips.length];
+    }
+
+    if (cur >= 100) {
+      clearInterval(timer);
+      ld.style.opacity = '0';
+      setTimeout(() => {
+        ld.style.display = 'none';
+        isLoading = false;
+        refreshAllUI();
+        applySnow();
+        applyMusic();
+      }, 450);
+    }
+  }, 100);
+})();
 
 </script>
 </body>
