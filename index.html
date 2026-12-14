@@ -1407,77 +1407,202 @@ function admAct(act){
   }
   document.getElementById('adm-log').innerText = 'выполнено: ' + act + ' (' + n + ')';
 }
-(function syncPerAccount(){
+// === ЧИСТОЕ ОБНОВЛЕНИЕ v6 ===
+const stCss = document.createElement('style');
+stCss.textContent = '::-webkit-scrollbar{width:5px;height:5px;display:block!important}::-webkit-scrollbar-track{background:rgba(255,255,255,0.06);border-radius:10px}::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.38);border-radius:10px}.badge-dot{position:absolute;top:-4px;right:-4px;background:#ef4444;color:#fff;font-size:10px;font-weight:900;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 0 8px #ef4444}';
+document.head.appendChild(stCss);
+
+skinsCatalog.forEach(s => { if (s.price > 0 && !s._x15) { s.price = Math.floor(s.price * 1.5); s._x15 = true; } });
+
+(function hardSaveFix() {
   const wa = window.Telegram && window.Telegram.WebApp;
   const uid = wa && wa.initDataUnsafe && wa.initDataUnsafe.user && wa.initDataUnsafe.user.id;
-  if(!uid) return;
-  const key = 'chips_acc_' + uid;
-  const applyData = (raw) => {
-    if(raw){
-      st = Object.assign(loadSave(), JSON.parse(raw));
-    } else {
-      st = loadSave();
-      st.playerId = 'CHIPS-' + String(uid).slice(-6).padStart(6, '0');
-    }
+  const key = uid ? 'chips_v6_' + uid : SAVE_KEY;
+  const pickNewest = (a, b) => {
+    if (!a) return b; if (!b) return a;
+    const ja = JSON.parse(a), jb = JSON.parse(b);
+    return (ja.lastSeen || 0) >= (jb.lastSeen || 0) ? a : b;
+  };
+  const apply = (raw) => {
+    const best = pickNewest(raw, localStorage.getItem(key));
+    if (best) st = Object.assign(loadSave(), JSON.parse(best));
+    if (!Array.isArray(st.newSkins)) st.newSkins = [];
     ui(); renderShopSkins(); checkAchDot();
   };
-  save = function(){
-    if(isLoading) return;
+  save = function() {
+    if (isLoading) return;
     st.lastSeen = Date.now();
     const json = JSON.stringify(st);
     localStorage.setItem(key, json);
-    if(wa.CloudStorage) wa.CloudStorage.setItem('save', json);
+    if (wa && wa.CloudStorage) wa.CloudStorage.setItem('save_v6', json);
   };
-  if(wa.CloudStorage){
-    wa.CloudStorage.getItem('save', (err, val) => applyData(val || localStorage.getItem(key)));
-  } else {
-    applyData(localStorage.getItem(key));
+  if (wa && wa.CloudStorage) wa.CloudStorage.getItem('save_v6', (e, v) => apply(v));
+  else apply(null);
+  setInterval(save, 4000);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+})();
+
+(function pinAdventStatic() {
+  const b = document.getElementById('btn-advent'), w = document.getElementById('btn-wardrobe'), tab = document.getElementById('tab-game');
+  if (!b || !w || !tab) return;
+  tab.appendChild(b);
+  const wr = w.getBoundingClientRect(), tr = tab.getBoundingClientRect();
+  b.style.cssText = 'position:absolute;z-index:50;pointer-events:auto;font-size:20px;width:44px;height:44px;right:14px;top:' + (wr.width ? (wr.bottom - tr.top + 8) : 138) + 'px;';
+  b.onclick = () => openAdvent();
+})();
+(function restructureNavAndTabs() {
+  document.querySelectorAll('.nav-btn, button').forEach(b => {
+    const t = b.textContent.trim().toLowerCase();
+    if (t === 'шоп') b.textContent = 'магазин';
+    if (t === 'ачивки') b.textContent = 'задания';
+    if (t === 'опции') b.textContent = 'настройки';
+    if (t === 'бусты') b.style.display = 'none';
+  });
+  const lvlEl = document.getElementById('lvl-txt') || document.querySelector('.lvl-pill, [id*="lvl"]');
+  if (lvlEl) {
+    lvlEl.style.cursor = 'pointer';
+    lvlEl.onclick = openLevelsList;
+  }
+  const shop = document.getElementById('tab-shop');
+  const boosts = document.getElementById('tab-boosts');
+  if (shop && boosts && !document.getElementById('shop-sub-bar')) {
+    const bar = document.createElement('div');
+    bar.id = 'shop-sub-bar';
+    bar.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;';
+    const bWheel = document.createElement('button'); bWheel.className = 'buy-btn'; bWheel.id = 'btn-open-wheel';
+    bWheel.textContent = '🎡 колесо удачи'; bWheel.onclick = () => openShopPopup('wheel');
+    const bSafe = document.createElement('button'); bSafe.className = 'buy-btn'; bSafe.id = 'btn-open-safe';
+    bSafe.textContent = '🔐 сейф'; bSafe.onclick = () => openShopPopup('safe');
+    bar.append(bWheel, bSafe);
+    shop.insertBefore(bar, shop.firstChild);
+    const secB = document.createElement('h4'); secB.style.cssText = 'margin:10px 0 6px;opacity:.85;'; secB.textContent = '⚡ улучшения и бусты';
+    shop.insertBefore(secB, bar.nextSibling);
+    while (boosts.firstChild) shop.insertBefore(boosts.firstChild, secB.nextSibling);
   }
 })();
+
+function openShopPopup(kind) {
+  let bg = document.getElementById('shop-pop');
+  if (!bg) { bg = document.createElement('div'); bg.id = 'shop-pop'; bg.className = 'modal-bg'; document.body.appendChild(bg); }
+  while (bg.firstChild) bg.removeChild(bg.firstChild);
+  bg.style.display = 'flex';
+  const card = document.createElement('div'); card.className = 'modal-card liquid';
+  const h = document.createElement('h3'); h.textContent = kind === 'wheel' ? '🎡 колесо удачи' : '🔐 сейф';
+  const btn = document.createElement('button'); btn.className = 'buy-btn'; btn.style.cssText = 'width:100%;margin:10px 0;';
+  btn.textContent = kind === 'wheel' ? 'крутить колесо' : 'открыть сейф';
+  btn.onclick = () => { bg.style.display = 'none'; if (kind === 'wheel' && typeof spinWheel === 'function') spinWheel(); else if (typeof openSafe === 'function') openSafe(); };
+  const cl = document.createElement('button'); cl.className = 'buy-btn'; cl.style.width = '100%'; cl.textContent = 'закрыть';
+  cl.onclick = () => { bg.style.display = 'none'; };
+  card.append(h, btn, cl); bg.appendChild(card);
+}
+
+function openLevelsList() {
+  let bg = document.getElementById('lvl-modal');
+  if (!bg) { bg = document.createElement('div'); bg.id = 'lvl-modal'; bg.className = 'modal-bg'; document.body.appendChild(bg); }
+  while (bg.firstChild) bg.removeChild(bg.firstChild);
+  bg.style.display = 'flex';
+  const card = document.createElement('div'); card.className = 'modal-card liquid';
+  card.style.cssText = 'max-height:80vh;overflow-y:auto;width:92%;max-width:390px;';
+  const h = document.createElement('h3'); h.textContent = '🏆 таблица уровней';
+  const list = document.createElement('div'); list.style.cssText = 'display:flex;flex-direction:column;gap:6px;margin:10px 0;';
+  const ranks = ['новичок','любитель чипсов','хрустящий мастер','сырный барон','повелитель специй','легенда хруста','чипсовый магнат','абсолютный вкус'];
+  for (let i = 1; i <= 100; i++) {
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;justify-content:space-between;padding:6px 10px;border-radius:12px;background:rgba(255,255,255,' + (i === st.lvl ? '0.22' : '0.07') + ');font-size:12px;';
+    const rName = ranks[Math.min(ranks.length - 1, Math.floor((i - 1) / 13))];
+    const lTxt = document.createElement('span'); lTxt.textContent = i + ' ур. • ' + rName;
+    const rTxt = document.createElement('span'); rTxt.style.color = '#fde047'; rTxt.textContent = reqTaps(i).toLocaleString() + ' тапов';
+    row.append(lTxt, rTxt); list.appendChild(row);
+  }
+  const cl = document.createElement('button'); cl.className = 'buy-btn'; cl.style.width = '100%'; cl.textContent = 'закрыть';
+  cl.onclick = () => { bg.style.display = 'none'; };
+  card.append(h, list, cl); bg.appendChild(card);
+}
+const DAILY_POOL = [
+  { id: 't150', txt: 'сделать 150 тапов за день', goal: 150, rew: 2500 },
+  { id: 't400', txt: 'накликать 400 хрустящих тапов', goal: 400, rew: 6000 },
+  { id: 'c2000', txt: 'заработать 2 000 монет', goal: 2000, rew: 4000 },
+  { id: 'f1', txt: 'активировать режим перегрева', goal: 1, rew: 5000 },
+  { id: 's1', txt: 'примерить любой скин в гардеробе', goal: 1, rew: 3000 },
+  { id: 'w1', txt: 'заглянуть в магазин за новинками', goal: 1, rew: 2000 }
+];
+
+function getTodayKey() { const d = new Date(); return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate(); }
+
+function renderDailyQuests() {
+  const tab = document.getElementById('tab-ach'); if (!tab) return;
+  let box = document.getElementById('daily-box');
+  if (!box) { box = document.createElement('div'); box.id = 'daily-box'; tab.insertBefore(box, tab.firstChild); }
+  while (box.firstChild) box.removeChild(box.firstChild);
+  const dk = getTodayKey();
+  if (!st.daily || st.daily.date !== dk) {
+    const seed = new Date().getDate() % DAILY_POOL.length;
+    const picks = [DAILY_POOL[seed], DAILY_POOL[(seed + 2) % DAILY_POOL.length], DAILY_POOL[(seed + 4) % DAILY_POOL.length]];
+    st.daily = { date: dk, items: picks.map(p => ({ ...p, cur: 0, done: false })) };
+  }
+  const h = document.createElement('h4'); h.style.cssText = 'margin:4px 0 8px;color:#fde047;'; h.textContent = '📅 ежедневные задания';
+  box.appendChild(h);
+  st.daily.items.forEach(q => {
+    const row = document.createElement('div'); row.className = 'card'; row.style.marginBottom = '6px';
+    const info = document.createElement('div'); info.style.cssText = 'flex:1;text-align:left;font-size:12px;';
+    info.textContent = q.txt + ' (' + Math.min(q.cur, q.goal) + '/' + q.goal + ')';
+    const btn = document.createElement('button'); btn.className = 'buy-btn';
+    btn.textContent = q.done ? '✅' : q.cur >= q.goal ? '🪙 ' + q.rew : 'в процессе';
+    btn.disabled = q.done || q.cur < q.goal;
+    btn.onclick = () => { q.done = true; st.coins += q.rew; ui(); save(); renderDailyQuests(); };
+    row.append(info, btn); box.appendChild(row);
+  });
+}
+renderDailyQuests();
+
+function startWinter2021Vibe() {
+  if (window._w21Started) return; window._w21Started = true;
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const notes = [261.63, 311.13, 392.00, 466.16, 349.23, 415.30]; let step = 0;
+  setInterval(() => {
+    if (st.mute || ctx.state !== 'running') return;
+    const osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = 'triangle'; osc.frequency.value = notes[step % notes.length];
+    g.gain.setValueAtTime(0.035, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1.1);
+    osc.connect(g); g.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 1.15);
+    step++;
+  }, 650);
+}
+document.addEventListener('pointerdown', startWinter2021Vibe, { once: true });
 const ADV_DAYS = [
   [15,11,'15 декабря',1500,0],[16,11,'16 декабря',2500,0],[17,11,'17 декабря',0,2],[18,11,'18 декабря',4000,0],[19,11,'19 декабря',5500,0],[20,11,'20 декабря',0,4],
   [21,11,'21 декабря',8000,0],[22,11,'22 декабря',11000,0],[23,11,'23 декабря',0,6],[24,11,'24 декабря',15000,0],[25,11,'25 декабря',0,10],[26,11,'26 декабря',22000,0],
   [27,11,'27 декабря',30000,0],[28,11,'28 декабря',0,15],[29,11,'29 декабря',45000,0],[30,11,'30 декабря',0,25],[31,11,'31 декабря',75000,0],[1,0,'1 января',0,0]
 ];
 
-function openAdvent() {
+window.openAdvent = function() {
   if (!Array.isArray(st.adventClaimed)) st.adventClaimed = [];
   let bg = document.getElementById('adv-modal');
   if (!bg) { bg = document.createElement('div'); bg.id = 'adv-modal'; bg.className = 'modal-bg'; document.body.appendChild(bg); }
   while (bg.firstChild) bg.removeChild(bg.firstChild);
   bg.style.display = 'flex';
   const card = document.createElement('div'); card.className = 'modal-card liquid';
-  card.style.cssText = 'max-height:84vh;overflow-y:auto;width:92%;max-width:400px;border:2px solid #fbbf24;box-shadow:0 0 28px rgba(239,68,68,0.35),0 0 40px rgba(16,185,129,0.25);';
-  const g1 = document.createElement('div'); g1.style.cssText = 'letter-spacing:3px;font-size:13px;margin-bottom:4px;'; g1.textContent = '🔴🟡🟢🔵🟣🔴🟡🟢🔵🟣';
+  card.style.cssText = 'max-height:84vh;overflow-y:auto;width:92%;max-width:400px;border:1.5px solid rgba(251,191,36,0.55);';
   const h = document.createElement('h3'); h.style.cssText = 'margin:0 0 8px;color:#fde047;'; h.textContent = '🎄 новогодний адвент-календарь';
   const grid = document.createElement('div'); grid.style.cssText = 'display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0;';
   const now = new Date();
   ADV_DAYS.forEach(([d, m, dt, c, g], i) => {
     const done = st.adventClaimed.includes(i), ok = !done && now.getMonth() === m && now.getDate() === d;
     const b = document.createElement('button'); b.className = 'buy-btn';
-    b.style.cssText = 'height:84px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;font-size:11px;opacity:' + (done ? '0.5' : ok ? '1' : '0.8');
+    b.style.cssText = 'height:82px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;font-size:11px;opacity:' + (done ? '0.5' : ok ? '1' : '0.8');
     const s1 = document.createElement('span'); s1.textContent = done ? '✅' : ok ? '🎁' : '🔒';
     const s2 = document.createElement('span'); s2.textContent = dt;
     const s3 = document.createElement('span'); s3.style.color = '#fde047'; s3.textContent = c ? c + ' 🪙' : g ? g + ' 💎' : 'новый год - 2027';
     b.append(s1, s2, s3); b.disabled = !ok;
-    b.onclick = () => { st.adventClaimed.push(i); st.coins += c; if (g) addGems(g); if (i === 17 && !st.skins.includes('ny2027')) st.skins.push('ny2027'); ui(); renderShopSkins(); save(); openAdvent(); };
+    b.onclick = () => { st.adventClaimed.push(i); st.coins += c; if (g) addGems(g); if (i === 17 && !st.skins.includes('ny2027')) { st.skins.push('ny2027'); st.newSkins.push('ny2027'); } ui(); renderShopSkins(); save(); window.openAdvent(); };
     grid.appendChild(b);
   });
-  const g2 = document.createElement('div'); g2.style.cssText = 'letter-spacing:3px;font-size:13px;margin:6px 0;'; g2.textContent = '🟣🔵🟢🟡🔴🟣🔵🟢🟡🔴';
-  const cl = document.createElement('button'); cl.className = 'buy-btn'; cl.style.width = '100%'; cl.textContent = 'закрыть'; cl.onclick = () => { bg.style.display = 'none'; };
-  card.append(g1, h, grid, g2, cl); bg.appendChild(card);
-}
+  const cl = document.createElement('button'); cl.className = 'buy-btn'; cl.style.cssText = 'width:100%;margin-top:8px;'; cl.textContent = 'закрыть'; cl.onclick = () => { bg.style.display = 'none'; };
+  card.append(h, grid, cl); bg.appendChild(card);
+};
+const lgBtn = 'background:rgba(255,255,255,0.16);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.32);color:#fff !important;border-radius:14px;padding:9px;font-weight:800;font-size:12px;';
 
-setInterval(() => {
-  const sk = skinsCatalog.find(x => x.id === st.skin);
-  if (sk && sk.auto > 0 && typeof add === 'function') add(sk.auto);
-}, 1000);
-
-setTimeout(() => {
-  if (typeof setBgEffect === 'function' && st.bgEffect) setBgEffect(st.bgEffect);
-  else if (typeof applyBgEffect === 'function' && st.effect) applyBgEffect(st.effect);
-}, 5500);
-const lgBtn = 'background:rgba(255,255,255,0.16);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,0.32);color:#fff !important;border-radius:14px;padding:10px;font-weight:800;font-size:13px;';
 function openGlassAdm() {
   let bg = document.getElementById('lg-adm');
   if (!bg) { bg = document.createElement('div'); bg.id = 'lg-adm'; bg.className = 'modal-bg'; document.body.appendChild(bg); }
@@ -1488,12 +1613,15 @@ function openGlassAdm() {
   const h = document.createElement('h3'); h.innerText = 'админ-панель';
   const idIn = document.createElement('input'); idIn.id = 'lg-adm-id'; idIn.className = 'adm-input keep-case'; idIn.value = st.playerId;
   const grid = document.createElement('div'); grid.className = 'adm-grid';
-  [['taps','выдать тапы'],['coins','выдать монеты'],['gems','выдать кристаллы'],['lvl','выдать уровни'],['skins','выдать скины'],['ban','бан'],['unban','разбан'],['reset','сбросить прогресс']].forEach(([k, t]) => {
+  [['cur','тапы (баланс)'],['tap','сила тапа'],['auto','тапы в сек'],['coins','монеты'],['gems','кристаллы'],['lvl','уровень'],['skins','скины'],['ban','бан'],['unban','разбан'],['reset','сбросить прогресс']].forEach(([k, t]) => {
     const b = document.createElement('button'); b.style.cssText = lgBtn; b.innerText = t; b.onclick = () => openGlassSub(k, t); grid.appendChild(b);
   });
   const cl = document.createElement('button'); cl.style.cssText = lgBtn + 'width:100%;margin-top:10px;'; cl.innerText = 'закрыть'; cl.onclick = () => { bg.style.display = 'none'; };
   card.append(h, idIn, grid, cl); bg.appendChild(card);
 }
+
+const _prevAdm = checkAdmPass;
+checkAdmPass = function() { _prevAdm(); const m = document.getElementById('adm-modal'); if (m && m.style.display === 'flex') { m.style.display = 'none'; openGlassAdm(); } };
 function openGlassSub(k, titleTxt) {
   const tid = document.getElementById('lg-adm-id').value.trim().toUpperCase() || st.playerId;
   let sub = document.getElementById('lg-sub');
@@ -1503,149 +1631,170 @@ function openGlassSub(k, titleTxt) {
   const card = document.createElement('div'); card.className = 'modal-card liquid';
   card.style.cssText = 'background:rgba(255,255,255,0.12);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,0.3);border-radius:24px;';
   const h = document.createElement('h3'); h.innerText = titleTxt; card.appendChild(h);
-  if (k === 'reset') {
-    const warn = document.createElement('div');
-    warn.style.cssText = 'font-size:13px;margin:10px 0 14px;color:#fde047;';
-    warn.innerText = 'вы точно хотите сбросить прогресс?';
-    const row = document.createElement('div');
-    row.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:8px;';
-    const yes = document.createElement('button'); yes.style.cssText = lgBtn; yes.innerText = 'да';
-    yes.onclick = () => {
-      if (tid === st.playerId) {
-        const keepId = st.playerId;
-        st = loadSave(); st.playerId = keepId;
-        ui(); renderShopSkins(); checkAchDot(); save();
-      }
-      sub.style.display = 'none';
-    };
-    const no = document.createElement('button'); no.style.cssText = lgBtn; no.innerText = 'нет';
-    no.onclick = () => { sub.style.display = 'none'; };
-    row.append(yes, no); card.append(warn, row); sub.appendChild(card); return;
-  }
-  const picked = new Set(); let numIn = null;
-  if (k === 'skins') {
-    const box = document.createElement('div'); box.style.cssText = 'max-height:230px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin:8px 0;';
-    skinsCatalog.forEach(sk => {
-      const rs = getRarStyle(sk.rar);
-      const row = document.createElement('div'); row.style.cssText = 'display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:14px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);cursor:pointer;';
-      const chk = document.createElement('span'); chk.innerText = '⬜';
-      const pic = document.createElement('div'); pic.style.cssText = 'width:34px;height:34px;flex-shrink:0;'; pic.innerHTML = drawProChip(sk.id);
-      const info = document.createElement('div'); info.style.cssText = 'flex:1;text-align:left;';
-      const nm = document.createElement('div'); nm.style.cssText = 'font-size:12px;font-weight:800;'; nm.innerText = (st.lang === 'ru' ? sk.ru : sk.en).toLowerCase();
-      const rr = document.createElement('div'); rr.style.cssText = 'font-size:10px;font-weight:800;color:' + rs.col; rr.innerText = st.lang === 'ru' ? rs.ru : rs.en;
-      info.append(nm, rr); row.append(chk, pic, info);
-      row.onclick = () => { if (picked.has(sk.id)) { picked.delete(sk.id); chk.innerText = '⬜'; row.style.borderColor = 'rgba(255,255,255,0.16)'; } else { picked.add(sk.id); chk.innerText = '✅'; row.style.borderColor = '#fbbf24'; } };
-      box.appendChild(row);
+  let mode = 'add', numIn = null;
+  if (['cur','tap','auto','coins','gems','lvl'].includes(k)) {
+    const mRow = document.createElement('div'); mRow.style.cssText = 'display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px;';
+    [['set','установить'],['add','прибавить'],['sub','убавить']].forEach(([mk, mt]) => {
+      const mb = document.createElement('button'); mb.style.cssText = lgBtn + (mk === mode ? 'border-color:#fbbf24;' : ''); mb.innerText = mt;
+      mb.onclick = () => { mode = mk; [...mRow.children].forEach(x => x.style.borderColor = 'rgba(255,255,255,0.32)'); mb.style.borderColor = '#fbbf24'; };
+      mRow.appendChild(mb);
     });
-    card.appendChild(box);
-  } else if (k !== 'unban') {
-    numIn = document.createElement('input'); numIn.type = 'number'; numIn.className = 'adm-input'; numIn.placeholder = k === 'ban' ? 'минут бана' : 'введите число'; card.appendChild(numIn);
+    numIn = document.createElement('input'); numIn.type = 'number'; numIn.className = 'adm-input'; numIn.placeholder = 'введите число';
+    card.append(mRow, numIn);
+  } else if (k === 'ban') {
+    numIn = document.createElement('input'); numIn.type = 'number'; numIn.className = 'adm-input'; numIn.placeholder = 'минут бана'; card.appendChild(numIn);
   }
-  const ok = document.createElement('button'); ok.style.cssText = lgBtn + 'width:100%;margin-top:8px;'; ok.innerText = k === 'ban' ? 'забанить' : k === 'unban' ? 'разбанить' : 'выдать';
+  const ok = document.createElement('button'); ok.style.cssText = lgBtn + 'width:100%;margin-top:8px;'; ok.innerText = 'применить';
   ok.onclick = () => {
     const v = numIn ? Math.max(0, parseInt(numIn.value) || 0) : 0;
     if (tid === st.playerId) {
-      if (k === 'taps') { if (typeof add === 'function') add(v); else st.cur += v; }
-      if (k === 'coins') st.coins += v; if (k === 'gems') addGems(v);
-      if (k === 'lvl') { st.lvl = Math.min(200, Math.max(1, v)); st.cur = 0; }
-      if (k === 'ban') { st.banUntil = Date.now() + v * 60000; updateBanScreen(); } if (k === 'unban') { st.banUntil = 0; updateBanScreen(); }
-      if (k === 'skins') picked.forEach(id => { if (!st.skins.includes(id)) st.skins.push(id); });
-      ui(); renderShopSkins(); checkAchDot(); save();
+      const calc = (curVal) => mode === 'set' ? v : mode === 'add' ? curVal + v : Math.max(0, curVal - v);
+      if (k === 'cur') st.cur = calc(st.cur || 0);
+      if (k === 'tap') st.tap = Math.max(1, calc(st.tap || 1));
+      if (k === 'auto') st.auto = calc(st.auto || 0);
+      if (k === 'coins') st.coins = calc(st.coins || 0);
+      if (k === 'gems') st.gems = calc(st.gems || 0);
+      if (k === 'lvl') st.lvl = Math.min(200, Math.max(1, calc(st.lvl || 1)));
+      if (k === 'ban') { st.banUntil = Date.now() + v * 60000; updateBanScreen(); }
+      if (k === 'unban') { st.banUntil = 0; updateBanScreen(); }
+      if (k === 'reset') { const id = st.playerId; st = loadSave(); st.playerId = id; }
+      ui(); renderShopSkins(); renderDailyQuests(); checkAchDot(); save();
     }
     sub.style.display = 'none';
   };
   const back = document.createElement('button'); back.style.cssText = lgBtn + 'width:100%;margin-top:6px;'; back.innerText = 'назад'; back.onclick = () => { sub.style.display = 'none'; };
   card.append(ok, back); sub.appendChild(card);
 }
-const _prevAdmCheck = checkAdmPass;
-checkAdmPass = function() {
-  _prevAdmCheck();
-  const m = document.getElementById('adm-modal');
-  if (m && m.style.display === 'flex') { m.style.display = 'none'; openGlassAdm(); }
-};
-(function fixAdventClick() {
-  const btn = document.getElementById('btn-advent');
-  if (!btn) return;
-  btn.style.zIndex = '999';
-  btn.style.pointerEvents = 'auto';
-  btn.style.cursor = 'pointer';
-  btn.onclick = function(e) {
-    if (e) e.stopPropagation();
-    if (typeof window.openAdvent === 'function') window.openAdvent();
-    else if (typeof openAdvent === 'function') openAdvent();
-  };
-})();
-(function bindAdventButton() {
-  const btn = document.getElementById('btn-advent');
-  if (!btn) return;
-  btn.style.zIndex = '9999';
-  btn.style.pointerEvents = 'auto';
-  btn.style.cursor = 'pointer';
-  const trigger = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    openAdvent();
-  };
-  btn.addEventListener('pointerdown', trigger);
-  btn.addEventListener('click', trigger);
-})();
-(function fixAdventInTabGame() {
-  const b = document.getElementById('btn-advent');
-  const w = document.getElementById('btn-wardrobe');
-  const tab = document.getElementById('tab-game');
-  if (!b || !w || !tab) return;
-  tab.appendChild(b);
-  const align = () => {
-    const tr = tab.getBoundingClientRect();
-    const wr = w.getBoundingClientRect();
-    if (!wr.width) return;
-    b.style.cssText = 'position:absolute;z-index:50;pointer-events:auto;font-size:20px;width:' + wr.width + 'px;height:' + wr.height + 'px;left:' + (wr.left - tr.left) + 'px;top:' + (wr.bottom - tr.top + 8) + 'px;';
-  };
-  align(); setTimeout(align, 600);
-  b.onclick = () => openAdvent();
-})();
-// === ШАБЛОН СВОИХ ПРОМОКОДОВ ===
-const MY_PROMOS = {
-  // 'КОД': { coins: монеты, gems: кристаллы, skin: 'id_скина', taps: тапы_в_прогресс }
-  'НГ2027': { coins: 5000, gems: 5 },
-  'БЛАНК': { coins: 15000, skin: 'cheese', gems: 5 },
-  'ЗАЩИТА':  { gems: 5, taps: 1000 }
-};
 
-const _origApplyPromo = applyPromo;
-applyPromo = function() {
-  const dict = i18n[st.lang];
-  const inp = document.getElementById('promo-in');
-  const msg = document.getElementById('promo-msg');
-  const code = inp.value.trim().toUpperCase();
-  const reward = MY_PROMOS[code];
+setInterval(() => {
+  const hasDaily = st.daily && st.daily.items && st.daily.items.some(q => !q.done && q.cur >= q.goal);
+  const hasNewSkin = Array.isArray(st.newSkins) && st.newSkins.length > 0;
+  const wBtn = document.getElementById('btn-wardrobe');
+  if (wBtn) {
+    let dot = wBtn.querySelector('.badge-dot');
+    if (hasNewSkin && !dot) { dot = document.createElement('span'); dot.className = 'badge-dot'; dot.textContent = '!'; wBtn.appendChild(dot); }
+    else if (!hasNewSkin && dot) dot.remove();
+  }
+  document.querySelectorAll('.nav-btn, button').forEach(b => {
+    const t = b.textContent.replace('!', '').trim().toLowerCase();
+    if (t === 'задания') {
+      b.style.position = 'relative';
+      let d = b.querySelector('.badge-dot');
+      if (hasDaily && !d) { d = document.createElement('span'); d.className = 'badge-dot'; d.textContent = '!'; b.appendChild(d); }
+      else if (!hasDaily && d) d.remove();
+    }
+  });
+}, 1500);
+// === ДОП. МЕХАНИКИ: УДОРОЖАНИЕ СЕЙФА, РАКЕТА (CRASH), 3 ПАЧКИ И КОМБО-ИСКРЫ ===
+if (typeof SAFE_COST !== 'undefined' && !window._safeX2) { SAFE_COST = Math.floor(SAFE_COST * 2); window._safeX2 = true; }
 
-  // Если кода нет в твоём списке — сработает стандартный applyPromo (AP, ЧИПС14, ЧИПС111)
-  if (!reward) return _origApplyPromo();
+(function addArcadeToShop() {
+  const bar = document.getElementById('shop-sub-bar');
+  if (!bar || document.getElementById('btn-open-crash')) return;
+  const bCrash = document.createElement('button'); bCrash.className = 'buy-btn'; bCrash.id = 'btn-open-crash';
+  bCrash.textContent = '🚀 краш x100'; bCrash.onclick = openCrashGame;
+  const bCups = document.createElement('button'); bCups.className = 'buy-btn'; bCups.id = 'btn-open-cups';
+  bCups.textContent = '🥡 3 пачки'; bCups.onclick = openCupsGame;
+  bar.append(bCrash, bCups);
+})();
 
-  if (st.promos.includes(code)) {
-    msg.style.color = '#fbbf24';
-    msg.innerText = dict.promo_used;
-    vibrate('warning');
-    return;
+function openCrashGame() {
+  let bg = document.getElementById('arcade-pop');
+  if (!bg) { bg = document.createElement('div'); bg.id = 'arcade-pop'; bg.className = 'modal-bg'; document.body.appendChild(bg); }
+  while (bg.firstChild) bg.removeChild(bg.firstChild);
+  bg.style.display = 'flex';
+  const card = document.createElement('div'); card.className = 'modal-card liquid'; card.style.textAlign = 'center';
+  const h = document.createElement('h3'); h.textContent = '🚀 чипсовый краш';
+  const multEl = document.createElement('div'); multEl.style.cssText = 'font-size:32px;font-weight:900;color:#38bdf8;margin:10px 0;'; multEl.textContent = 'x1.00';
+  const betIn = document.createElement('input'); betIn.type = 'number'; betIn.className = 'adm-input'; betIn.value = '500'; betIn.placeholder = 'ставка в монетах';
+  const actBtn = document.createElement('button'); actBtn.className = 'buy-btn'; actBtn.style.cssText = 'width:100%;margin:8px 0;'; actBtn.textContent = 'полететь 🚀';
+  const cl = document.createElement('button'); cl.className = 'buy-btn'; cl.style.width = '100%'; cl.textContent = 'закрыть';
+  let timer = null, flying = false, curM = 1.0, bet = 0, crashAt = 1.0;
+  cl.onclick = () => { clearInterval(timer); bg.style.display = 'none'; };
+  actBtn.onclick = () => {
+    if (!flying) {
+      bet = Math.max(10, parseInt(betIn.value) || 0);
+      if (st.coins < bet) { multEl.textContent = 'мало монет!'; return; }
+      st.coins -= bet; ui(); save();
+      flying = true; curM = 1.0;
+      crashAt = Math.random() < 0.25 ? 1.05 : +(1.15 + Math.pow(Math.random(), 2.2) * 8.5).toFixed(2);
+      multEl.style.color = '#38bdf8'; actBtn.textContent = 'забрать выигрыш 💰';
+      timer = setInterval(() => {
+        curM = +(curM + 0.04 * curM).toFixed(2);
+        multEl.textContent = 'x' + curM.toFixed(2);
+        if (curM >= crashAt) {
+          clearInterval(timer); flying = false; multEl.style.color = '#ef4444';
+          multEl.textContent = '💥 сгорел на x' + crashAt.toFixed(2); actBtn.textContent = 'ещё раз 🚀';
+        }
+      }, 90);
+    } else {
+      clearInterval(timer); flying = false;
+      const win = Math.floor(bet * curM); st.coins += win;
+      multEl.style.color = '#34d399'; multEl.textContent = '✅ +' + win.toLocaleString() + ' 🪙';
+      actBtn.textContent = 'полететь 🚀'; vibrate('success'); playCrunch('coin'); ui(); save();
+    }
+  };
+  card.append(h, multEl, betIn, actBtn, cl); bg.appendChild(card);
+}
+function openCupsGame() {
+  let bg = document.getElementById('arcade-pop');
+  if (!bg) { bg = document.createElement('div'); bg.id = 'arcade-pop'; bg.className = 'modal-bg'; document.body.appendChild(bg); }
+  while (bg.firstChild) bg.removeChild(bg.firstChild);
+  bg.style.display = 'flex';
+  const card = document.createElement('div'); card.className = 'modal-card liquid'; card.style.textAlign = 'center';
+  const h = document.createElement('h3'); h.textContent = '🥡 3 пачки (выигрыш x2.5)';
+  const res = document.createElement('div'); res.style.cssText = 'font-size:13px;min-height:20px;margin:6px 0;color:#fde047;'; res.textContent = 'угадай, где золотой чипс!';
+  const betIn = document.createElement('input'); betIn.type = 'number'; betIn.className = 'adm-input'; betIn.value = '500'; betIn.placeholder = 'ставка в монетах';
+  const row = document.createElement('div'); row.style.cssText = 'display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0;';
+  let winIdx = Math.floor(Math.random() * 3), locked = false;
+  [0, 1, 2].forEach(idx => {
+    const b = document.createElement('button'); b.className = 'buy-btn'; b.style.cssText = 'height:72px;font-size:28px;'; b.textContent = '🥡';
+    b.onclick = () => {
+      if (locked) return;
+      const bet = Math.max(10, parseInt(betIn.value) || 0);
+      if (st.coins < bet) { res.textContent = 'недостаточно монет!'; return; }
+      locked = true; st.coins -= bet;
+      [...row.children].forEach((el, k) => { el.textContent = k === winIdx ? '👑' : '💨'; });
+      if (idx === winIdx) {
+        const prize = Math.floor(bet * 2.5); st.coins += prize;
+        res.textContent = '🎉 победа! +' + prize.toLocaleString() + ' 🪙'; vibrate('success'); playCrunch('coin');
+      } else {
+        res.textContent = 'мимо! повезёт в следующий раз'; vibrate('warning');
+      }
+      ui(); save();
+      setTimeout(() => { winIdx = Math.floor(Math.random() * 3); locked = false; [...row.children].forEach(el => { el.textContent = '🥡'; }); }, 1100);
+    };
+    row.appendChild(b);
+  });
+  const cl = document.createElement('button'); cl.className = 'buy-btn'; cl.style.width = '100%'; cl.textContent = 'закрыть';
+  cl.onclick = () => { bg.style.display = 'none'; };
+  card.append(h, res, betIn, row, cl); bg.appendChild(card);
+}
+
+// === ОПТИМИЗАЦИЯ ПРОИЗВОДИТЕЛЬНОСТИ И ЛЁГКИЕ КОМБО-ИСКРЫ ===
+(function optimizeEngine() {
+  const optCss = document.createElement('style');
+  optCss.textContent = '.char-btn,.modal-card,.buy-btn{will-change:transform;transform:translateZ(0)}';
+  document.head.appendChild(optCss);
+
+  // Ограничение частоты перерисовки UI (троттлинг до ~20 кадр/с вместо 60+ при автокликере)
+  if (typeof ui === 'function') {
+    const _rawUi = ui; let uiQueued = false;
+    ui = function() {
+      if (uiQueued) return; uiQueued = true;
+      setTimeout(() => { uiQueued = false; _rawUi(); }, 55);
+    };
   }
 
-  st.promos.push(code);
-  if (reward.coins) st.coins += reward.coins;
-  if (reward.gems) addGems(reward.gems);
-  if (reward.taps) add(reward.taps);
-  if (reward.skin && !st.skins.includes(reward.skin)) st.skins.push(reward.skin);
-
-  msg.style.color = '#34d399';
-  msg.innerText = dict.promo_ok;
-  inp.value = '';
-  vibrate('success');
-  playCrunch('coin');
-  checkAchDot();
-  renderShopSkins();
-  ui();
-  save();
-};
+  // Автоочистка лишних всплывающих цифр при сверхбыстрых тапах (максимум 10 на экране)
+  const tapBtn = document.getElementById('tap-btn');
+  if (tapBtn) {
+    tapBtn.addEventListener('pointerdown', () => {
+      const floats = document.querySelectorAll('.float-num, .tap-pop');
+      if (floats.length > 10) for (let i = 0; i < floats.length - 10; i++) floats[i].remove();
+    }, { passive: true });
+  }
+})();
 
 </script>
 </body>
