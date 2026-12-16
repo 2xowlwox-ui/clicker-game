@@ -6215,7 +6215,44 @@ function openProfileModal() {
 })();
 
 syncProfileEverywhere();
+// === ФИКС СОХРАНЕНИЙ v14 (ПРОСТО ВСТАВИТЬ ПЕРЕД </script>) ===
+(function fixSaveSlot() {
+  const NEW_KEY = 'chips_clean_v14_' + uid;
+  const AV_KEY = 'chips_av_v14_' + uid;
 
+  // Подхватываем данные из нового слота, если они уже есть
+  try {
+    const rawNew = localStorage.getItem(NEW_KEY);
+    if (rawNew) {
+      const parsed = JSON.parse(rawNew);
+      st = Object.assign(st, parsed);
+    }
+    const savedAv = localStorage.getItem(AV_KEY);
+    if (savedAv) st.customAvatarDataUrl = savedAv;
+  } catch (e) {}
+
+  // Переключаем функцию сохранения на новый чистый слот
+  save = function() {
+    if (isLoading) return;
+    st.lastSeen = Date.now();
+    try {
+      if (st.customAvatarDataUrl) localStorage.setItem(AV_KEY, st.customAvatarDataUrl);
+      const copy = Object.assign({}, st);
+      delete copy.customAvatarDataUrl;
+      localStorage.setItem(NEW_KEY, JSON.stringify(copy));
+    } catch (e) {}
+  };
+
+  // Сразу фиксируем текущий прогресс и обновляем экран
+  const prevLoad = isLoading;
+  isLoading = false;
+  save();
+  isLoading = prevLoad;
+  if (typeof syncProfileEverywhere === 'function') syncProfileEverywhere();
+  if (typeof refreshAllUI === 'function') refreshAllUI();
+})();
+
+  
 
 </script>
 </body>
