@@ -4270,6 +4270,135 @@ setTimeout(checkSmartBotNotifications, 4000);
 lastL = -1; lastSk = '';
 renderShopSkins();
 refreshAllUI();
+// === ПАТЧ: ОВАЛЬНЫЕ СКИНЫ ТЕЛОСЛОЖЕНИЙ И ВОЗРАСТОВ + ФИКС СОХРАНЕНИЯ МУЗЫКИ И РАМКИ ===
+
+// 1. Защита музыки, стиля музыки и рамки чипса при перезаходе
+(function persistMusicAndFrame() {
+  const raw = localStorage.getItem(SAVE_KEY);
+  if (raw) {
+    try {
+      const p = JSON.parse(raw);
+      if (p.music !== undefined) st.music = p.music;
+      if (p.musicStyle) st.musicStyle = p.musicStyle;
+      if (p.chipFrame) st.chipFrame = p.chipFrame;
+    } catch (e) {}
+  }
+  const bMus = document.getElementById('btn-music');
+  if (bMus) bMus.textContent = st.music ? 'вкл' : 'выкл';
+  if (typeof applyChipFrame === 'function') applyChipFrame();
+  setTimeout(() => { if (st.music && typeof applyMusic === 'function') applyMusic(); }, 250);
+})();
+
+// 2. Регистрация 7 новых овальных скинов (телосложения + возрасты)
+const ovalBodyAndAgeSkins = [
+  { id: 'baby', ru: 'чипс - малыш', rar: 'common', cur: 'coins', price: 18000, drop: 15, tap: 2, coin: 0, auto: 4, crit: 1, fx: '+2 тап, +4 авто/с и +1% крит (шанс: 15%)', c1: '#fef9c3', c2: '#fde047', c3: '#eab308', stroke: '#ca8a04' },
+  { id: 'skinny', ru: 'худощавый чипс', rar: 'rare', cur: 'coins', price: 48000, drop: 10, tap: 4, coin: 0, auto: 8, crit: 3, fx: '+4 тап, +8 авто/с и +3% крит (шанс: 10%)', c1: '#fef08a', c2: '#eab308', c3: '#a16207', stroke: '#854d0e' },
+  { id: 'teen', ru: 'чипс - подросток', rar: 'rare', cur: 'coins', price: 58000, drop: 9, tap: 5, coin: 1, auto: 9, crit: 3, fx: '+5 тап, +1 монета, +9 авто/с и +3% крит (шанс: 9%)', c1: '#fef08a', c2: '#facc15', c3: '#ca8a04', stroke: '#854d0e' },
+  { id: 'adult', ru: 'чипс - взрослый', rar: 'epic', cur: 'coins', price: 130000, drop: 5, tap: 12, coin: 3, auto: 16, crit: 5, fx: '+12 тап, +3 монеты, +16 авто/с и +5% крит (шанс: 5%)', c1: '#fde047', c2: '#eab308', c3: '#a16207', stroke: '#78350f' },
+  { id: 'buff', ru: 'накаченный чипс', rar: 'epic', cur: 'coins', price: 145000, drop: 4.5, tap: 14, coin: 3, auto: 12, crit: 6, fx: '+14 тап, +3 монеты, +12 авто/с и +6% крит (шанс: 4.5%)', c1: '#fde047', c2: '#f59e0b', c3: '#b45309', stroke: '#78350f' },
+  { id: 'fat', ru: 'толстый чипс', rar: 'epic', cur: 'coins', price: 185000, drop: 3.5, tap: 10, coin: 5, auto: 22, crit: 4, fx: '+10 тап, +5 монет, +22 авто/с и +4% крит (шанс: 3.5%)', c1: '#fef9c3', c2: '#facc15', c3: '#ca8a04', stroke: '#854d0e' },
+  { id: 'elder', ru: 'чипс - старик', rar: 'legendary', cur: 'gems', price: 75, drop: 1.5, tap: 26, coin: 7, auto: 28, crit: 12, fx: '+26 тап, +7 монет, +28 авто/с и +12% крит (шанс: 1.5%)', c1: '#fef3c7', c2: '#d97706', c3: '#92400e', stroke: '#78350f' }
+];
+ovalBodyAndAgeSkins.forEach(s => { if (!skinsCatalog.find(x => x.id === s.id)) skinsCatalog.push(s); });
+
+// 3. Отрисовка овальных чипсов со всеми анатомическими и возрастными деталями
+const _prevOvalBaseDraw = drawProChip;
+drawProChip = function(l, skinId) {
+  const isPreview = (typeof l === 'string' || l === 0);
+  const lvl = typeof l === 'string' ? 0 : l;
+  const sid = typeof l === 'string' ? l : (skinId || st.skin || 'classic');
+  const set = ['skinny', 'buff', 'fat', 'baby', 'teen', 'adult', 'elder'];
+  if (!set.includes(sid)) return _prevOvalBaseDraw(l, skinId);
+
+  const u = ++svgUid, hue = (lvl * 17) % 360;
+  const defs =
+    '<defs>' +
+    '<radialGradient id="ovG' + u + '" cx="36%" cy="28%" r="74%"><stop offset="0%" stop-color="#fef9c3"/><stop offset="50%" stop-color="#facc15"/><stop offset="86%" stop-color="#eab308"/><stop offset="100%" stop-color="#854d0e"/></radialGradient>' +
+    '<radialGradient id="ovM' + u + '" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#fef08a"/><stop offset="65%" stop-color="#eab308"/><stop offset="100%" stop-color="#78350f"/></radialGradient>' +
+    '</defs>';
+
+  let shape = '', details = '', eyesY = 82, mouthY = 98, headTopY = 38;
+
+  if (sid === 'skinny') {
+    // Худощавый овальный чипс: узкий овал с впалой талией, прорисованными рёбрами и ключицами
+    shape = '<path d="M100,34 C124,34 134,54 131,80 C128,100 124,112 128,132 C131,152 122,168 100,168 C78,168 69,152 72,132 C76,112 72,100 69,80 C66,54 76,34 100,34 Z" fill="url(#ovG' + u + ')" stroke="#854d0e" stroke-width="2.5"/>';
+    details =
+      '<path d="M78,106 Q92,111 100,108 Q108,111 122,106" fill="none" stroke="#854d0e" stroke-width="1.8" stroke-linecap="round"/>' +
+      '<path d="M76,118 Q90,122 97,119 M103,119 Q110,122 124,118 M75,127 Q90,131 97,128 M103,128 Q110,131 125,127 M77,136 Q90,140 97,137 M103,137 Q110,140 123,136" fill="none" stroke="#854d0e" stroke-width="1.7" stroke-linecap="round"/>' +
+      '<ellipse cx="100" cy="148" rx="1.8" ry="2.6" fill="#78350f"/>';
+  } else if (sid === 'buff') {
+    // Накаченный овальный чипс: широкие верхние плечи, узкая атлетическая талия, рельефные грудные мышцы, косые мышцы и 6 кубиков пресса
+    shape = '<path d="M100,34 C138,34 156,56 150,86 C146,106 134,122 134,138 C134,154 124,168 100,168 C76,168 66,154 66,138 C66,122 54,106 50,86 C44,56 62,34 100,34 Z" fill="url(#ovG' + u + ')" stroke="#78350f" stroke-width="2.6"/>';
+    details =
+      '<path d="M62,102 Q80,99 99,105 L99,122 Q80,126 62,118 Z M138,102 Q120,99 101,105 L101,122 Q120,126 138,118 Z" fill="url(#ovM' + u + ')" stroke="#78350f" stroke-width="1.8"/>' +
+      '<circle cx="71" cy="115" r="2.2" fill="#78350f"/><circle cx="129" cy="115" r="2.2" fill="#78350f"/>' +
+      '<path d="M64,126 L76,132 M66,135 L77,140 M136,126 L124,132 M134,135 L123,140" stroke="#854d0e" stroke-width="1.8" stroke-linecap="round"/>' +
+      '<rect x="86" y="125" width="12" height="7" rx="3" fill="url(#ovM' + u + ')" stroke="#854d0e" stroke-width="1.4"/><rect x="102" y="125" width="12" height="7" rx="3" fill="url(#ovM' + u + ')" stroke="#854d0e" stroke-width="1.4"/>' +
+      '<rect x="87" y="134" width="11" height="7" rx="3" fill="url(#ovM' + u + ')" stroke="#854d0e" stroke-width="1.4"/><rect x="102" y="134" width="11" height="7" rx="3" fill="url(#ovM' + u + ')" stroke="#854d0e" stroke-width="1.4"/>' +
+      '<rect x="88" y="143" width="10" height="7" rx="3" fill="url(#ovM' + u + ')" stroke="#854d0e" stroke-width="1.4"/><rect x="102" y="143" width="10" height="7" rx="3" fill="url(#ovM' + u + ')" stroke="#854d0e" stroke-width="1.4"/>' +
+      '<circle cx="100" cy="153" r="2" fill="#78350f"/>';
+  } else if (sid === 'fat') {
+    // Толстый овальный чипс: расширенные бока, свисающая грудь, отвисший живот со складкой и пупок
+    shape = '<path d="M100,36 C132,36 146,56 152,86 C162,118 166,154 138,168 C118,176 82,176 62,168 C34,154 38,118 48,86 C54,56 68,36 100,36 Z" fill="url(#ovG' + u + ')" stroke="#854d0e" stroke-width="2.6"/>';
+    details =
+      '<path d="M56,112 Q78,132 98,116 M144,112 Q122,132 102,116" fill="none" stroke="#78350f" stroke-width="2.4" stroke-linecap="round"/>' +
+      '<circle cx="68" cy="116" r="2.6" fill="#78350f"/><circle cx="132" cy="116" r="2.6" fill="#78350f"/>' +
+      '<path d="M50,146 Q100,174 150,146" fill="none" stroke="#78350f" stroke-width="2.6" stroke-linecap="round"/>' +
+      '<ellipse cx="100" cy="148" rx="3.4" ry="2.2" fill="#451a03"/>';
+  } else if (sid === 'baby') {
+    // Чипс - малыш: компактный пухлый овальчик, румяные щёчки, хохолок и соска
+    eyesY = 92; mouthY = 108; headTopY = 54;
+    shape = '<ellipse cx="100" cy="108" rx="44" ry="52" fill="url(#ovG' + u + ')" stroke="#ca8a04" stroke-width="2.4"/>';
+    details =
+      '<path d="M96,56 Q100,42 108,52" fill="none" stroke="#ca8a04" stroke-width="3" stroke-linecap="round"/>' +
+      '<ellipse cx="74" cy="102" rx="6" ry="3.5" fill="#f43f5e" opacity="0.35"/><ellipse cx="126" cy="102" rx="6" ry="3.5" fill="#f43f5e" opacity="0.35"/>' +
+      '<circle cx="100" cy="112" r="6.5" fill="#38bdf8" stroke="#0284c7" stroke-width="1.8"/><circle cx="100" cy="112" r="3" fill="none" stroke="#e0f2fe" stroke-width="1.6"/>' +
+      '<path d="M58,128 Q100,138 142,128 C138,150 120,160 100,160 C80,160 62,150 58,128 Z" fill="#fff" stroke="#cbd5e1" stroke-width="1.8"/>';
+  } else if (sid === 'teen') {
+    // Чипс - подросток: овальный чипс с чёлкой-хохолком, прыщиками и тоненькими усиками
+    shape = '<ellipse cx="100" cy="102" rx="48" ry="64" fill="url(#ovG' + u + ')" stroke="#854d0e" stroke-width="2.4"/>';
+    details =
+      '<path d="M66,54 Q86,32 104,42 Q120,30 134,54 Q116,44 100,48 Q84,44 66,54 Z" fill="#78350f"/>' +
+      '<circle cx="70" cy="92" r="1.8" fill="#ef4444"/><circle cx="74" cy="98" r="1.4" fill="#ef4444"/><circle cx="130" cy="93" r="1.8" fill="#ef4444"/><circle cx="125" cy="99" r="1.4" fill="#ef4444"/>' +
+      '<path d="M88,93 Q95,90 99,93 M101,93 Q105,90 112,93" stroke="#78350f" stroke-width="1.6" fill="none" stroke-linecap="round"/>';
+  } else if (sid === 'adult') {
+    // Чипс - взрослый: солидный овальный чипс со щетиной, лёгкими морщинками и галстуком
+    shape = '<ellipse cx="100" cy="102" rx="52" ry="66" fill="url(#ovG' + u + ')" stroke="#854d0e" stroke-width="2.5"/>';
+    details =
+      '<path d="M82,56 Q100,53 118,56" stroke="#a16207" stroke-width="1.5" fill="none"/>' +
+      '<path d="M54,96 C56,120 76,128 100,128 C124,128 144,120 146,96" fill="none" stroke="#78350f" stroke-width="4.5" stroke-dasharray="1.5 2.5" opacity="0.6"/>' +
+      '<polygon points="100,126 94,134 100,164 106,134" fill="#dc2626"/>';
+  } else {
+    // Чипс - старик: овальный чипс с седыми бровями, морщинами, пигментацией и пышной седой бородой
+    shape = '<ellipse cx="100" cy="102" rx="50" ry="65" fill="url(#ovG' + u + ')" stroke="#854d0e" stroke-width="2.5"/>';
+    details =
+      '<path d="M78,54 Q100,51 122,54 M82,60 Q100,57 118,60" stroke="#92400e" stroke-width="1.5" fill="none"/>' +
+      '<circle cx="132" cy="72" r="2.8" fill="#92400e" opacity="0.4"/><circle cx="68" cy="76" r="2.2" fill="#92400e" opacity="0.35"/>' +
+      '<path d="M74,72 L92,75 M126,72 L108,75" stroke="#f1f5f9" stroke-width="3.5" stroke-linecap="round"/>' +
+      '<path d="M62,96 Q68,144 100,154 Q132,144 138,96 Q120,106 100,103 Q80,106 62,96 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.8"/>';
+  }
+
+  const eyes =
+    '<circle cx="84" cy="' + eyesY + '" r="6.5" fill="#fff"/><circle cx="85.5" cy="' + eyesY + '" r="3.4" fill="#111"/>' +
+    '<circle cx="116" cy="' + eyesY + '" r="6.5" fill="#fff"/><circle cx="114.5" cy="' + eyesY + '" r="3.4" fill="#111"/>';
+  const mouth = (sid === 'baby' || sid === 'elder') ? '' : '<path d="M86,' + mouthY + ' Q100,' + (mouthY + 12) + ' 114,' + mouthY + '" stroke="#111" stroke-width="3.2" fill="none" stroke-linecap="round"/>';
+
+  if (isPreview) return '<svg viewBox="0 0 200 200">' + defs + shape + details + eyes + mouth + '</svg>';
+
+  const dy = headTopY - 38;
+  let aura = lvl >= 10 ? '<circle cx="100" cy="100" r="90" fill="none" stroke="hsl(' + hue + ',90%,65%)" stroke-width="3" stroke-dasharray="14 6"/>' : '';
+  const wings = lvl >= 30 ? '<path d="M46,96 Q6,48 16,112 Q34,106 48,114 Z" fill="#fef08a" opacity="0.82"/><path d="M154,96 Q194,48 184,112 Q166,106 152,114 Z" fill="#fef08a" opacity="0.82"/>' : '';
+  const glasses = lvl >= 10 && lvl < 22
+    ? '<rect x="68" y="' + (eyesY - 9) + '" width="26" height="16" rx="3" fill="rgba(255,255,255,0.25)" stroke="#1e293b" stroke-width="2.2"/><rect x="106" y="' + (eyesY - 9) + '" width="26" height="16" rx="3" fill="rgba(255,255,255,0.25)" stroke="#1e293b" stroke-width="2.2"/><line x1="94" y1="' + (eyesY - 1) + '" x2="106" y2="' + (eyesY - 1) + '" stroke="#1e293b" stroke-width="2.2"/>'
+    : (lvl >= 22 ? '<polygon points="66,' + (eyesY - 9) + ' 96,' + (eyesY - 9) + ' 93,' + (eyesY + 7) + ' 69,' + (eyesY + 7) + '" fill="#09090b" stroke="#fbbf24" stroke-width="2"/><polygon points="104,' + (eyesY - 9) + ' 134,' + (eyesY - 9) + ' 131,' + (eyesY + 7) + ' 107,' + (eyesY + 7) + '" fill="#09090b" stroke="#fbbf24" stroke-width="2"/><line x1="96" y1="' + (eyesY - 3) + '" x2="104" y2="' + (eyesY - 3) + '" stroke="#fbbf24" stroke-width="2.2"/>' : '');
+  let hat = lvl <= 3 ? '<polygon points="76,' + (38 + dy) + ' 84,' + (10 + dy) + ' 116,' + (10 + dy) + ' 124,' + (38 + dy) + '" fill="#71717a" stroke="#3f3f46" stroke-width="2"/>' : lvl < 12 ? '<path d="M66,' + (40 + dy) + ' Q100,' + (18 + dy) + ' 134,' + (40 + dy) + ' Z" fill="#2563eb"/><path d="M96,' + (38 + dy) + ' L144,' + (42 + dy) + ' L134,' + (35 + dy) + ' Z" fill="#1d4ed8"/>' : lvl < 25 ? '<rect x="74" y="' + (8 + dy) + '" width="52" height="25" rx="3" fill="#18181b"/><rect x="74" y="' + (27 + dy) + '" width="52" height="5" fill="#fbbf24"/><rect x="60" y="' + (32 + dy) + '" width="80" height="6" rx="3" fill="#18181b"/>' : '<polygon points="68,' + (38 + dy) + ' 80,' + (10 + dy) + ' 100,' + (28 + dy) + ' 120,' + (10 + dy) + ' 132,' + (38 + dy) + '" fill="#fbbf24" stroke="#fff" stroke-width="2"/>' + (lvl >= 50 ? '<ellipse cx="100" cy="' + (4 + dy) + '" rx="34" ry="6" fill="none" stroke="#fef08a" stroke-width="3"/>' : '');
+
+  return '<svg viewBox="0 0 200 200">' + defs + aura + wings + shape + details + eyes + mouth + glasses + hat + '</svg>';
+};
+
+lastL = -1; lastSk = '';
+renderShopSkins();
+refreshAllUI();
 
 
 </script>
