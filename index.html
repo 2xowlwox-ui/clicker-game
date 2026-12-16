@@ -5120,6 +5120,697 @@ setInterval(() => {
 }, 1000);
 
 refreshAllUI();
+// === ПАТЧ v12 (ЧАСТЬ 1/2): ПЛАШКИ БУСТОВ, АНИМАЦИЯ СУНДУКА, КРУГОВОЙ СУПЕРТАП, СИЯНИЕ, БИРЖА И СКИН 2027 ===
+
+// 1. Плашки купленных бустов под VIP в строке .active-boosts
+(function setupBoostPillsLayout() {
+  const ab = document.getElementById('active-boosts');
+  if (ab) ab.style.cssText = 'display:flex;flex-direction:column;align-items:flex-start;gap:5px;flex:1;padding-right:8px;';
+})();
+
+setInterval(() => {
+  const ab = document.getElementById('active-boosts');
+  if (!ab) return;
+  let row = document.getElementById('boost-pills-row');
+  if (!row) {
+    row = document.createElement('div');
+    row.id = 'boost-pills-row';
+    row.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;align-items:center;';
+    ab.appendChild(row);
+  }
+  while (row.firstChild) row.removeChild(row.firstChild);
+
+  const now = Date.now();
+  const x2Left = Math.ceil(((st.boostX2End || 0) - now) / 1000);
+  const c3Left = Math.ceil(((st.boostCoinEnd || 0) - now) / 1000);
+
+  if (x2Left > 0 && c3Left > 0 && Math.abs(x2Left - c3Left) <= 2) {
+    const p = document.createElement('div');
+    p.className = 'boost-pill keep-case';
+    p.style.cssText = 'border-color:#22d3ee;color:#22d3ee;background:rgba(34,211,238,0.16);box-shadow:0 0 10px rgba(34,211,238,0.28);';
+    p.textContent = '⚡ комбо 2 в 1 • ' + x2Left + 'с';
+    row.appendChild(p);
+  } else {
+    if (x2Left > 0) {
+      const p1 = document.createElement('div');
+      p1.className = 'boost-pill keep-case';
+      p1.style.cssText = 'border-color:#f97316;color:#fdba74;background:rgba(249,115,22,0.18);';
+      p1.textContent = '🔥 x2 тапы • ' + x2Left + 'с';
+      row.appendChild(p1);
+    }
+    if (c3Left > 0) {
+      const p2 = document.createElement('div');
+      p2.className = 'boost-pill keep-case';
+      p2.style.cssText = 'border-color:#fbbf24;color:#fde047;background:rgba(251,191,36,0.18);';
+      p2.textContent = '💎 x3 монеты • ' + c3Left + 'с';
+      row.appendChild(p2);
+    }
+  }
+  if (now < (st.flameBuffEnd || 0)) {
+    const pf = document.createElement('div');
+    pf.className = 'boost-pill keep-case';
+    pf.style.cssText = 'border-color:#ef4444;color:#fca5a5;background:rgba(239,68,68,0.18);';
+    pf.textContent = '🍖 сытый огонёк x2 • ' + Math.ceil((st.flameBuffEnd - now) / 60000) + 'м';
+    row.appendChild(pf);
+  }
+}, 400);
+
+// 2. Полноценная анимация открытия королевского сундука (VIP) с векторной крышкой и лучами
+openVipChestModal = function() {
+  openModalBox('👑 королевский сундук (VIP)', card => {
+    if (!isPremium()) {
+      const m = document.createElement('div');
+      m.style.cssText = 'margin:12px 0;color:#fde047;font-size:13px;';
+      m.textContent = 'эта мини-игра доступна только владельцам подписки «чипс премиум»!';
+      card.appendChild(m); return;
+    }
+    const cd = 21600000, left = cd - (Date.now() - (st.lastVipChest || 0));
+    if (left > 0) {
+      const res = document.createElement('div');
+      res.style.cssText = 'font-size:14px;font-weight:900;color:#fde047;margin:14px 0;';
+      res.textContent = 'сундук перезаряжается: ещё ' + Math.ceil(left / 3600000) + 'ч';
+      card.appendChild(res); return;
+    }
+
+    st.lastVipChest = Date.now();
+    save();
+
+    const stage = document.createElement('div');
+    stage.style.cssText = 'position:relative;height:185px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;margin:6px 0;';
+
+    const rays = document.createElement('div');
+    rays.style.cssText = 'position:absolute;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,rgba(253,224,71,0.85),rgba(245,158,11,0.25) 55%,transparent 72%);opacity:0;transform:scale(0.3);transition:all .55s ease-out;pointer-events:none;';
+
+    const chestBox = document.createElement('div');
+    chestBox.style.cssText = 'position:relative;width:136px;height:118px;z-index:2;';
+    chestBox.innerHTML =
+      '<svg viewBox="0 0 140 120" style="width:100%;height:100%;overflow:visible">' +
+      '<defs><linearGradient id="chGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient>' +
+      '<linearGradient id="chWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7c2d12"/><stop offset="100%" stop-color="#451a03"/></linearGradient></defs>' +
+      '<ellipse cx="70" cy="108" rx="54" ry="8" fill="rgba(0,0,0,0.45)"/>' +
+      '<rect x="20" y="54" width="100" height="50" rx="8" fill="url(#chWood)" stroke="url(#chGold)" stroke-width="4"/>' +
+      '<rect x="34" y="54" width="10" height="50" fill="url(#chGold)"/><rect x="96" y="54" width="10" height="50" fill="url(#chGold)"/>' +
+      '<g id="chest-lid" style="transform-origin:70px 54px;transition:transform .5s cubic-bezier(.2,1.4,.4,1)">' +
+      '<path d="M18,54 Q18,22 70,22 Q122,22 122,54 Z" fill="url(#chWood)" stroke="url(#chGold)" stroke-width="4"/>' +
+      '<rect x="34" y="23" width="10" height="31" fill="url(#chGold)"/><rect x="96" y="23" width="10" height="31" fill="url(#chGold)"/>' +
+      '<rect x="60" y="42" width="20" height="22" rx="5" fill="url(#chGold)" stroke="#78350f" stroke-width="2"/>' +
+      '<circle cx="70" cy="51" r="3" fill="#451a03"/>' +
+      '</g></svg>';
+
+    const statusTxt = document.createElement('div');
+    statusTxt.style.cssText = 'font-size:13px;font-weight:800;color:#fde047;margin-top:8px;z-index:3;';
+    statusTxt.textContent = 'вскрываем замок сундука...';
+
+    stage.append(rays, chestBox, statusTxt);
+    card.appendChild(stage);
+
+    chestBox.animate(
+      [
+        { transform: 'rotate(0deg) scale(1)' },
+        { transform: 'rotate(-7deg) scale(1.06)' },
+        { transform: 'rotate(7deg) scale(1.1)' },
+        { transform: 'rotate(-9deg) scale(1.14)' },
+        { transform: 'rotate(9deg) scale(1.18)' },
+        { transform: 'rotate(0deg) scale(1.22)' }
+      ],
+      { duration: 950 }
+    );
+
+    setTimeout(() => {
+      const lid = chestBox.querySelector('#chest-lid');
+      if (lid) lid.style.transform = 'translateY(-16px) rotate(-28deg)';
+      rays.style.opacity = '1';
+      rays.style.transform = 'scale(1.25)';
+      vibrate('success');
+
+      for (let i = 0; i < 12; i++) {
+        const sp = document.createElement('div');
+        sp.style.cssText = 'position:absolute;left:50%;top:48%;font-size:20px;pointer-events:none;z-index:4;';
+        sp.textContent = i % 2 === 0 ? '💎' : '🪙';
+        stage.appendChild(sp);
+        const ang = (-Math.PI * 0.15) - (Math.PI * 0.7 * (i / 11));
+        const dist = 65 + Math.random() * 45;
+        sp.animate(
+          [{ transform: 'translate(-50%,-50%) scale(0.4)', opacity: 1 }, { transform: 'translate(' + (Math.cos(ang) * dist) + 'px,' + (Math.sin(ang) * dist) + 'px) scale(1.15)', opacity: 0 }],
+          { duration: 850, easing: 'ease-out' }
+        ).onfinish = () => sp.remove();
+      }
+    }, 950);
+
+    setTimeout(() => {
+      const g = 2 + Math.floor(Math.random() * 4);
+      const c = 5000 + Math.floor(Math.random() * 10000) + st.lvl * 400;
+      addGems(g); st.coins += c;
+      statusTxt.classList.add('keep-case');
+      statusTxt.style.fontSize = '15px';
+      statusTxt.textContent = '🎉 награда: +' + g + ' 💎 и +' + fmtNum(c) + ' 🪙!';
+      ui(); save();
+    }, 1550);
+  });
+};
+
+// 3. Обволакивающий круговой таск-бар супертапа вокруг кнопки чипса (заполняется снизу вверх)
+(function upgradeRadialSuperBar() {
+  const oldWrap = document.getElementById('super-wrap');
+  if (oldWrap) oldWrap.remove();
+  const oldRing = document.getElementById('super-ring');
+  if (oldRing) oldRing.remove();
+
+  const wrap = document.createElement('div');
+  wrap.id = 'super-orbit';
+  wrap.style.cssText = 'position:absolute;inset:-14px;border-radius:50%;pointer-events:none;z-index:0;opacity:0;transition:opacity .18s;padding:6px;background:rgba(0,0,0,0.35);box-shadow:0 0 28px rgba(34,211,238,0.55),inset 0 0 12px rgba(255,255,255,0.25);';
+
+  const fill = document.createElement('div');
+  fill.id = 'super-orbit-fill';
+  fill.style.cssText = 'width:100%;height:100%;border-radius:50%;background:linear-gradient(to top,#22d3ee 0%,#a855f7 0%,#ec4899 0%,transparent 0%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 8px),#000 calc(100% - 7px));mask:radial-gradient(farthest-side,transparent calc(100% - 8px),#000 calc(100% - 7px));';
+
+  wrap.appendChild(fill);
+  tapBtn.appendChild(wrap);
+
+  tapBtn.addEventListener('pointerdown', () => {
+    if (Date.now() < (st.superCdEnd || 0) || Date.now() < (st.banUntil || 0)) return;
+    wrap.style.opacity = '1';
+    clearInterval(window._orbitIv);
+    window._orbitIv = setInterval(() => {
+      const pct = Math.min(100, ((Date.now() - holdStart) / 5000) * 100);
+      fill.style.background = 'linear-gradient(to top,#22d3ee 0%,#a855f7 ' + (pct * 0.5) + '%,#ec4899 ' + pct + '%,transparent ' + pct + '%)';
+      if (pct >= 100 || !holdTimer) {
+        clearInterval(window._orbitIv);
+        wrap.style.opacity = '0';
+      }
+    }, 35);
+  });
+  const resetOrbit = () => {
+    clearInterval(window._orbitIv);
+    wrap.style.opacity = '0';
+    fill.style.background = 'transparent';
+  };
+  tapBtn.addEventListener('pointerup', resetOrbit);
+  tapBtn.addEventListener('pointercancel', resetOrbit);
+})();
+
+// 4. Фикс подсветки «алмазного дождя» + новый фоновый эффект «северное сияние»
+(function fixBackgroundEffectsUI() {
+  const visSec = document.getElementById('sec-grp-visual');
+  if (!visSec) return;
+  const fxCard = [...visSec.querySelectorAll('.card')].find(c => c.textContent.toLowerCase().includes('фоновых эффектов'));
+  const fxGrid = fxCard && fxCard.querySelector('.theme-grid');
+  if (!fxGrid) return;
+
+  const opts = [
+    ['snow', '❄️ снежинки', false],
+    ['stars', '⭐ звёзды', false],
+    ['sparks', '🔥 искры неона', false],
+    ['gold', '✨ золотые блики', false],
+    ['aurora', '🌌 северное сияние', false],
+    ['vip_gems', '💎 алмазный дождь (VIP)', true]
+  ];
+
+  const renderFxButtons = () => {
+    while (fxGrid.firstChild) fxGrid.removeChild(fxGrid.firstChild);
+    opts.forEach(([key, label, vipOnly], idx) => {
+      const b = document.createElement('button');
+      b.className = 'theme-opt' + (vipOnly ? ' vip-card' : '') + ((st.fxType || 'snow') === key ? ' active' : '');
+      if (idx === opts.length - 1 && opts.length % 2 === 1) b.style.gridColumn = 'span 2';
+      b.textContent = label;
+      b.onclick = () => {
+        if (vipOnly && !isPremium()) return showVipInfo('👑 чипс премиум', 'VIP-доступ', ['этот эффект доступен только владельцам подписки «чипс премиум»!']);
+        st.fxType = key;
+        if (!st.snow) toggleSnow(); else applySnow();
+        save();
+        renderFxButtons();
+      };
+      fxGrid.appendChild(b);
+    });
+  };
+  renderFxButtons();
+})();
+
+const _v11BaseSnow = applySnow;
+applySnow = function() {
+  const mode = st.fxType || 'snow';
+  if (mode !== 'aurora' && mode !== 'vip_gems') return _v11BaseSnow();
+  const c = document.getElementById('snow-canvas');
+  if (!st.snow) { c.style.display = 'none'; return; }
+  c.style.display = 'block';
+  const ctx = c.getContext('2d');
+  c.width = innerWidth; c.height = innerHeight;
+
+  if (mode === 'vip_gems') {
+    const gems = Array.from({ length: 36 }, () => ({ x: Math.random() * c.width, y: Math.random() * c.height, s: 1.2 + Math.random() * 1.4 }));
+    ctx.font = '16px sans-serif';
+    (function loopG() {
+      if (!st.snow || st.fxType !== 'vip_gems') return;
+      ctx.clearRect(0, 0, c.width, c.height);
+      for (const g of gems) {
+        ctx.fillText('💎', g.x, g.y);
+        g.y += g.s;
+        if (g.y > c.height + 20) { g.y = -15; g.x = Math.random() * c.width; }
+      }
+      requestAnimationFrame(loopG);
+    })();
+    return;
+  }
+
+  let t = 0;
+  (function loopAurora() {
+    if (!st.snow || st.fxType !== 'aurora') return;
+    t += 0.018;
+    ctx.clearRect(0, 0, c.width, c.height);
+    const ribbons = [
+      ['rgba(16,185,129,0.28)', 'rgba(34,211,238,0.02)', 0.22],
+      ['rgba(168,85,247,0.24)', 'rgba(236,72,153,0.02)', 0.34],
+      ['rgba(52,211,153,0.22)', 'rgba(59,130,246,0.02)', 0.46]
+    ];
+    ribbons.forEach(([cTop, cBot, yRatio], idx) => {
+      const grad = ctx.createLinearGradient(0, c.height * (yRatio - 0.14), 0, c.height * (yRatio + 0.22));
+      grad.addColorStop(0, cBot);
+      grad.addColorStop(0.45, cTop);
+      grad.addColorStop(1, cBot);
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(0, c.height * yRatio);
+      for (let x = 0; x <= c.width; x += 24) {
+        const wave = Math.sin(x * 0.008 + t + idx * 1.7) * 28 + Math.cos(x * 0.015 - t * 0.8) * 14;
+        ctx.lineTo(x, c.height * yRatio + wave);
+      }
+      ctx.lineTo(c.width, c.height * (yRatio + 0.28));
+      ctx.lineTo(0, c.height * (yRatio + 0.28));
+      ctx.closePath();
+      ctx.fill();
+    });
+    requestAnimationFrame(loopAurora);
+  })();
+};
+
+// 5. Контрастный текст на зелёной кнопке в бирже CHIPS Coin
+const _v11StockModal = openStockExchangeModal;
+openStockExchangeModal = function() {
+  _v11StockModal();
+  const modal = document.getElementById('uni-modal');
+  if (!modal) return;
+  const fixSellBtn = () => {
+    const btns = modal.querySelectorAll('.buy-btn');
+    const sellBtn = btns[btns.length - 1];
+    if (!sellBtn) return;
+    if (sellBtn.disabled) {
+      sellBtn.style.background = 'rgba(16,185,129,0.22)';
+      sellBtn.style.borderColor = 'rgba(110,231,183,0.35)';
+      sellBtn.style.color = '#f1f5f9';
+    } else {
+      sellBtn.style.background = 'linear-gradient(135deg,#10b981,#059669)';
+      sellBtn.style.borderColor = 'rgba(255,255,255,0.45)';
+      sellBtn.style.color = '#ffffff';
+    }
+  };
+  fixSellBtn();
+  const obs = new MutationObserver(fixSellBtn);
+  obs.observe(modal, { subtree: true, attributes: true, childList: true });
+};
+
+// 6. Перерисованный праздничный скин «новый год - 2027»
+const _v11DrawChip2027 = drawProChip;
+drawProChip = function(l, skinId) {
+  const isPreview = (typeof l === 'string' || l === 0);
+  const lvl = typeof l === 'string' ? 0 : l;
+  const sid = typeof l === 'string' ? l : (skinId || st.skin || 'classic');
+  if (sid !== 'ny2027') return _v11DrawChip2027(l, skinId);
+
+  const u = ++svgUid;
+  const defs =
+    '<defs>' +
+    '<radialGradient id="nyIce' + u + '" cx="35%" cy="28%" r="72%"><stop offset="0%" stop-color="#ffffff"/><stop offset="45%" stop-color="#bae6fd"/><stop offset="82%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0c4a6e"/></radialGradient>' +
+    '<linearGradient id="nyHat' + u + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f43f5e"/><stop offset="60%" stop-color="#dc2626"/><stop offset="100%" stop-color="#881337"/></linearGradient>' +
+    '</defs>';
+
+  const aura = '<circle cx="100" cy="100" r="90" fill="none" stroke="#7dd3fc" stroke-width="2.5" stroke-dasharray="8 6"><animateTransform attributeName="transform" type="rotate" from="0 100 100" to="360 100 100" dur="12s" repeatCount="indefinite"/></circle>';
+  const limbs = '<path d="M52,115 Q32,108 36,128" stroke="#0284c7" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="36" cy="128" r="6" fill="#dc2626"/><path d="M148,115 Q168,108 164,128" stroke="#0284c7" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="164" cy="128" r="6" fill="#dc2626"/><path d="M84,158 L80,178 L68,178" stroke="#0284c7" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M116,158 L120,178 L132,178" stroke="#0284c7" stroke-width="6" stroke-linecap="round" fill="none"/>';
+  const body = '<path d="M100,40 C138,40 156,68 153,104 C150,140 134,164 100,164 C66,164 50,140 47,104 C44,68 62,40 100,40 Z" fill="url(#nyIce' + u + ')" stroke="#e0f2fe" stroke-width="3.5"/>';
+  const garland = '<path d="M52,116 Q100,144 148,116" fill="none" stroke="#1e293b" stroke-width="2"/><circle cx="68" cy="125" r="4" fill="#ef4444"/><circle cx="88" cy="131" r="4" fill="#fbbf24"/><circle cx="112" cy="131" r="4" fill="#22c55e"/><circle cx="132" cy="125" r="4" fill="#38bdf8"/>';
+  const badge = '<rect x="74" y="138" width="52" height="18" rx="8" fill="#0f172a" stroke="#fbbf24" stroke-width="1.8"/><text x="100" y="151" font-size="11" font-weight="900" fill="#fde047" text-anchor="middle">2027</text>';
+  const face = '<circle cx="82" cy="86" r="6.5" fill="#fff"/><circle cx="83" cy="86" r="3.2" fill="#0f172a"/><circle cx="118" cy="86" r="6.5" fill="#fff"/><circle cx="117" cy="86" r="3.2" fill="#0f172a"/><ellipse cx="73" cy="95" rx="5" ry="3" fill="#f43f5e" opacity="0.45"/><ellipse cx="127" cy="95" rx="5" ry="3" fill="#f43f5e" opacity="0.45"/><path d="M86,104 Q100,118 114,104" stroke="#0f172a" stroke-width="3.2" fill="none" stroke-linecap="round"/>';
+  const santaHat = '<path d="M56,54 Q96,10 146,46 Q156,54 150,64 Q136,54 128,50 L56,54 Z" fill="url(#nyHat' + u + ')" stroke="#fecdd3" stroke-width="1.5"/><circle cx="152" cy="62" r="9" fill="#fff"/><rect x="52" y="46" width="94" height="13" rx="6.5" fill="#fff"/>';
+  const snow = '<text x="44" y="68" font-size="14" fill="#fff">❄️</text><text x="144" y="92" font-size="12" fill="#fff">✨</text>';
+
+  if (isPreview) return '<svg viewBox="0 0 200 200">' + defs + limbs + body + garland + badge + face + santaHat + snow + '</svg>';
+  return '<svg viewBox="0 0 200 200">' + defs + aura + limbs + body + garland + badge + face + santaHat + snow + '</svg>';
+};
+lastL = -1; lastSk = ''; ui();
+// === ПАТЧ v12 (ЧАСТЬ 2/2): СИСТЕМА ВИРУСА + 10 НОВЫХ ФИШЕК ===
+
+// --- СИСТЕМА ВИРУСА (00:00 МСК 10%, ПАДЕНИЕ УРОВНЯ, ВАКЦИНА 10 💎, УВЕДОМЛЕНИЕ В БОТА) ---
+const virusCss = document.createElement('style');
+virusCss.textContent = `
+  body.infected{filter:hue-rotate(85deg) saturate(1.35)!important}
+  body.infected .header,body.infected .progress-box,body.infected .card{border-color:#22c55e!important;box-shadow:0 0 22px rgba(34,197,94,0.45)!important}
+  .virus-particle{position:fixed;font-size:24px;pointer-events:none;z-index:85;filter:drop-shadow(0 0 8px #22c55e)}
+`;
+document.head.appendChild(virusCss);
+
+function isInfected() { return !!st.isInfected; }
+
+function syncVirusVisual() {
+  document.body.classList.toggle('infected', isInfected());
+  const vCard = document.getElementById('virus-vaccine-card');
+  if (vCard) vCard.style.display = isInfected() ? 'flex' : 'none';
+}
+
+function infectChips(sourceLabel) {
+  if (isInfected()) return;
+  st.isInfected = true;
+  save();
+  syncVirusVisual();
+  openModalBox('🦠 тревога! чипс заразился вирусом!', card => {
+    const p = document.createElement('div');
+    p.style.cssText = 'font-size:13px;line-height:1.5;margin:10px 0;color:#86efac;';
+    p.textContent = 'чипс подхватил цифровой вирус! каждую секунду его опыт падает и уровень снижается. срочно купи вакцину в магазине за 10 💎!';
+    const b = document.createElement('button');
+    b.className = 'buy-btn'; b.style.width = '100%'; b.textContent = 'перейти в магазин за вакциной';
+    b.onclick = () => {
+      document.getElementById('uni-modal').style.display = 'none';
+      const shopBtn = document.getElementById('nav-shop-btn');
+      if (shopBtn) tab('shop', shopBtn);
+    };
+    card.append(p, b);
+  });
+
+  if (uid && uid !== 'guest' && STARS_API_URL) {
+    const txt = '🦠 тревога! твой чипс заразился вирусом!\n\nуровень и опыт чипса снижаются каждую секунду. срочно зайди в игру и купи вакцину за 10 💎, чтобы спасти прогресс!';
+    fetch(STARS_API_URL + '?action=virus_alert&chat_id=' + encodeURIComponent(uid) + '&text=' + encodeURIComponent(txt)).catch(() => {});
+  }
+}
+
+function cureChips() {
+  if (!isInfected() || st.gems < 10) return;
+  st.gems -= 10;
+  st.isInfected = false;
+  vibrate('success');
+  ui(); save(); syncVirusVisual();
+  openModalBox('💉 чипс здоров!', card => {
+    const p = document.createElement('div');
+    p.style.cssText = 'font-size:14px;font-weight:800;color:#34d399;margin:12px 0;';
+    p.textContent = 'вакцина сработала! вирус уничтожен, уровень больше не падает.';
+    card.appendChild(p);
+  });
+}
+
+// Карточка вакцины в магазине (появляется при заражении)
+(function addVaccineCard() {
+  const shop = document.getElementById('tab-shop');
+  if (!shop || document.getElementById('virus-vaccine-card')) return;
+  const c = document.createElement('div');
+  c.className = 'card'; c.id = 'virus-vaccine-card';
+  c.style.cssText = 'border:2px solid #22c55e;background:rgba(20,83,45,0.45);display:none;';
+  const l = document.createElement('div');
+  l.style.cssText = 'text-align:left;padding-right:8px;';
+  l.innerHTML = '<b style="color:#86efac">💉 вакцина от вируса</b><br><small style="opacity:.9">мгновенно лечит чипса и останавливает падение уровня</small>';
+  const b = document.createElement('button');
+  b.className = 'buy-btn keep-case'; b.id = 'btn-buy-vaccine';
+  b.textContent = '💎 10';
+  b.onclick = cureChips;
+  c.append(l, b);
+  shop.insertBefore(c, shop.firstChild);
+})();
+
+// Проверка ежедневного заражения в 00:00 МСК с шансом 10%
+function checkMidnightVirusMsk() {
+  const msk = new Date(Date.now() + 3 * 3600000);
+  const dayKey = msk.getUTCFullYear() + '-' + (msk.getUTCMonth() + 1) + '-' + msk.getUTCDate();
+  if (st.lastVirusCheckDay === dayKey) return;
+  st.lastVirusCheckDay = dayKey;
+  save();
+  if (!isInfected() && Math.random() < 0.10) {
+    infectChips('midnight');
+  }
+}
+setInterval(checkMidnightVirusMsk, 20000);
+setTimeout(checkMidnightVirusMsk, 11000);
+
+// Ежесекундный эффект вируса (списание опыта и падение уровня + летающие вирусы)
+setInterval(() => {
+  syncVirusVisual();
+  const vb = document.getElementById('btn-buy-vaccine');
+  if (vb) vb.disabled = st.gems < 10;
+
+  if (!isInfected() || isLoading) return;
+
+  const sk = skinsCatalog.find(s => s.id === st.skin) || skinsCatalog[0];
+  const fl = getFlameStage(st.flameDays || 1);
+  const flameMult = Date.now() < (st.flameBuffEnd || 0) ? 2 : 1;
+  const pMult = 1 + (st.prestige || 0) * 0.25;
+  const fullAuto = Math.max(1, Math.floor(((st.auto + (sk.auto || 0)) * 2 + fl.auto * flameMult) * pMult));
+
+  let drain = fullAuto;
+  while (drain > 0 && (st.lvl > 1 || st.cur > 0)) {
+    if (st.cur >= drain) {
+      st.cur -= drain;
+      drain = 0;
+    } else {
+      drain -= st.cur;
+      if (st.lvl > 1) {
+        st.lvl--;
+        st.cur = reqTaps(st.lvl);
+      } else {
+        st.cur = 0;
+        drain = 0;
+      }
+    }
+  }
+  ui(); save();
+
+  if (document.querySelectorAll('.virus-particle').length < 8) {
+    const vp = document.createElement('div');
+    vp.className = 'virus-particle';
+    vp.textContent = '🦠';
+    vp.style.left = (15 + Math.random() * (innerWidth - 50)) + 'px';
+    vp.style.top = (80 + Math.random() * (innerHeight - 180)) + 'px';
+    document.body.appendChild(vp);
+    vp.animate(
+      [{ transform: 'translate(0,0) scale(0.7)', opacity: 0.9 }, { transform: 'translate(' + ((Math.random() - 0.5) * 90) + 'px,-60px) scale(1.2)', opacity: 0 }],
+      { duration: 1800 }
+    ).onfinish = () => vp.remove();
+  }
+}, 1000);
+
+// Кнопка «🦠 заразить чипса» в админ-панели
+const _v11AdmPanel = openAdminPanel;
+openAdminPanel = function() {
+  _v11AdmPanel();
+  const grid = document.querySelector('#uni-modal .adm-grid');
+  if (!grid || document.getElementById('adm-virus-btn')) return;
+  const vb = document.createElement('button');
+  vb.id = 'adm-virus-btn'; vb.className = 'buy-btn'; vb.style.gridColumn = 'span 2';
+  vb.textContent = '🦠 заразить чипса (тест вируса)';
+  vb.onclick = () => {
+    document.getElementById('uni-modal').style.display = 'none';
+    st.isInfected = false;
+    infectChips('admin');
+  };
+  grid.appendChild(vb);
+};
+
+// --- 10 НОВЫХ ФИШЕК ОТ СЕБЯ ---
+
+// Фишка 1: Множитель оптовой закупки улучшений (x1 / x5 / x10)
+let buyQty = 1;
+(function addBulkBuySelector() {
+  const bTapCard = document.getElementById('b-tap') && document.getElementById('b-tap').closest('.card');
+  if (!bTapCard || document.getElementById('bulk-buy-bar')) return;
+  const bar = document.createElement('div');
+  bar.id = 'bulk-buy-bar';
+  bar.style.cssText = 'display:flex;gap:6px;margin-bottom:8px;';
+  [1, 5, 10].forEach(q => {
+    const b = document.createElement('button');
+    b.className = 'theme-opt keep-case' + (q === 1 ? ' active' : '');
+    b.style.cssText = 'flex:1;justify-content:center;padding:7px;';
+    b.textContent = 'купить x' + q;
+    b.onclick = () => {
+      buyQty = q;
+      bar.querySelectorAll('.theme-opt').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      ui();
+    };
+    bar.appendChild(b);
+  });
+  bTapCard.before(bar);
+})();
+
+const _v11Buy = buy;
+buy = function(k) {
+  for (let i = 0; i < buyQty; i++) {
+    const c = isPremium() ? Math.floor(st.cost[k] * 0.8) : st.cost[k];
+    if (st.coins < c) break;
+    _v11Buy(k);
+  }
+};
+
+// Фишка 2: Авто-прокачка для VIP в магазине
+(function addVipAutoUpgradeToggle() {
+  const bulk = document.getElementById('bulk-buy-bar');
+  if (!bulk || document.getElementById('vip-autoup-card')) return;
+  const c = document.createElement('div');
+  c.className = 'card vip-card'; c.id = 'vip-autoup-card';
+  c.innerHTML = '<div style="text-align:left"><b>🤖 авто-прокачка (VIP)</b><br><small style="opacity:.8">сама покупает дешёвые улучшения</small></div>';
+  const b = document.createElement('button');
+  b.className = 'buy-btn'; b.textContent = st.vipAutoBuy ? 'вкл' : 'выкл';
+  b.onclick = () => {
+    if (!isPremium()) return showVipInfo('👑 чипс премиум', 'VIP-функция', ['доступно только с подпиской «чипс премиум»!']);
+    st.vipAutoBuy = !st.vipAutoBuy;
+    b.textContent = st.vipAutoBuy ? 'вкл' : 'выкл';
+    save();
+  };
+  c.appendChild(b);
+  bulk.before(c);
+})();
+
+setInterval(() => {
+  if (!isPremium() || !st.vipAutoBuy || isLoading) return;
+  const keys = ['tap', 'coin', 'auto', 'crit'];
+  keys.sort((a, b) => st.cost[a] - st.cost[b]);
+  const best = keys[0];
+  const price = Math.floor(st.cost[best] * 0.8);
+  if (st.coins >= price) _v11Buy(best);
+}, 2500);
+
+// Фишка 3: Режим адреналина (+50% к скорости автокликера при комбо x30+)
+setInterval(() => {
+  if (combo >= 30 && !isLoading) {
+    const sk = skinsCatalog.find(s => s.id === st.skin) || skinsCatalog[0];
+    const bonus = Math.max(1, Math.floor((st.auto + (sk.auto || 0)) * 0.5));
+    add(bonus);
+  }
+}, 1000);
+
+// Фишка 4: Выбор любого уже открытого титула вручную в окне уровней
+const _v11LevelsModal = openLevelsModal;
+openLevelsModal = function() {
+  _v11LevelsModal();
+  const card = document.querySelector('#uni-modal .modal-card');
+  if (!card) return;
+  const rows = card.querySelectorAll('div > div');
+  rows.forEach((r, idx) => {
+    const lvlNum = idx + 1;
+    if (lvlNum <= st.lvl) {
+      r.style.cursor = 'pointer';
+      r.onclick = () => {
+        st.customTitleLvl = lvlNum;
+        save(); ui();
+        r.style.borderColor = '#fbbf24';
+      };
+    }
+  });
+};
+const _v11TitleFn = getUniqueTitle;
+getUniqueTitle = function(l) {
+  if (l === st.lvl && st.customTitleLvl && st.customTitleLvl <= st.lvl) return _v11TitleFn(st.customTitleLvl);
+  return _v11TitleFn(l);
+};
+
+// Фишка 5: Шкала 100% ежедневных заданий с бонусным сундуком за выполнение всех квестов дня
+const _v11RenderDaily = renderDaily;
+renderDaily = function() {
+  _v11RenderDaily();
+  const box = document.getElementById('daily-quests-box');
+  if (!box || !st.daily || !Array.isArray(st.daily.items)) return;
+  const doneCnt = st.daily.items.filter(x => x.done).length;
+  const totCnt = st.daily.items.length;
+  const barCard = document.createElement('div');
+  barCard.className = 'card';
+  barCard.style.cssText = 'flex-direction:column;align-items:stretch;gap:6px;';
+  const top = document.createElement('div');
+  top.style.cssText = 'display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;';
+  top.innerHTML = '<span>🎁 сундук за все задания дня (' + doneCnt + '/' + totCnt + ')</span>';
+  const b = document.createElement('button');
+  b.className = 'buy-btn keep-case';
+  const allClaimed = st.daily.bonusClaimed;
+  b.textContent = allClaimed ? '✅ получено' : '💎 5';
+  b.disabled = allClaimed || doneCnt < totCnt;
+  b.onclick = () => {
+    st.daily.bonusClaimed = true;
+    addGems(5); vibrate('success'); ui(); save(); renderDaily();
+  };
+  top.appendChild(b);
+  const bg = document.createElement('div'); bg.className = 'bar-bg';
+  const fl = document.createElement('div'); fl.className = 'bar-fill';
+  fl.style.width = Math.round((doneCnt / Math.max(1, totCnt)) * 100) + '%';
+  bg.appendChild(fl);
+  barCard.append(top, bg);
+  box.appendChild(barCard);
+};
+
+// Фишка 6: Тройной тап по монетам в табло — секретная пасхалка
+(function secretCoinTap() {
+  const cEl = document.querySelector('#main-header .coins');
+  if (!cEl) return;
+  let hits = 0, tmr = null;
+  cEl.style.cursor = 'pointer';
+  cEl.onclick = () => {
+    hits++;
+    clearTimeout(tmr);
+    tmr = setTimeout(() => { hits = 0; }, 700);
+    if (hits >= 3 && !st.secretEggDone) {
+      hits = 0; st.secretEggDone = true;
+      addGems(3); st.coins += 2500;
+      vibrate('success'); ui(); save();
+      openModalBox('🥚 секретная пасхалка!', c => {
+        const p = document.createElement('div');
+        p.style.cssText = 'margin:12px 0;font-size:14px;color:#fde047;';
+        p.textContent = 'ты нашёл тайник создателя: +3 💎 и +2.5K 🪙!';
+        c.appendChild(p);
+      });
+    }
+  };
+})();
+
+// Фишка 7: Карточка статистики аккаунта в настройках
+(function addStatsCardInSettings() {
+  const setTab = document.getElementById('tab-settings');
+  if (!setTab || document.getElementById('acc-stats-card')) return;
+  const c = document.createElement('div');
+  c.className = 'card'; c.id = 'acc-stats-card';
+  c.style.cssText = 'flex-direction:column;align-items:flex-start;gap:4px;font-size:12px;';
+  c.innerHTML = '<b>📊 статистика аккаунта</b>' +
+    '<div class="keep-case" style="opacity:.88">• всего тапов: ' + fmtNum(st.tot) + '</div>' +
+    '<div class="keep-case" style="opacity:.88">• открыто пачек: ' + (st.stats.packs || 0) + ' • сейфов: ' + (st.stats.safes || 0) + '</div>' +
+    '<div class="keep-case" style="opacity:.88">• макс. комбо: x' + (st.stats.maxCombo || 0) + ' • скинов: ' + st.skins.length + '</div>';
+  setTab.appendChild(c);
+})();
+
+// Фишка 8: Кнопка «поделиться рекордом» в мировом топе
+(function addShareTopBtn() {
+  const topTab = document.getElementById('tab-leaders');
+  if (!topTab || document.getElementById('btn-share-top')) return;
+  const b = document.createElement('button');
+  b.id = 'btn-share-top'; b.className = 'buy-btn';
+  b.style.cssText = 'width:100%;margin-bottom:10px;';
+  b.textContent = '📤 похвастаться уровнем в telegram';
+  b.onclick = () => {
+    const msg = '🥔 я уже ' + st.lvl + ' уровня («' + getUniqueTitle(st.lvl) + '») в игре «чипс. путь к власти»! попробуй обогнать меня!';
+    const url = 'https://' + 't.me/share/url?url=' + encodeURIComponent('https://' + 't.me/pathtopower_chipsbot') + '&text=' + encodeURIComponent(msg);
+    if (tg && tg.openTelegramLink) tg.openTelegramLink(url);
+    else window.open(url, '_blank');
+  };
+  const h = topTab.querySelector('h3');
+  if (h) h.after(b);
+})();
+
+// Фишка 9: Счастливый час (случайный бонус x2 к монетам на 10 минут)
+setInterval(() => {
+  if (!isLoading && Math.random() < 0.08 && Date.now() > (st.boostCoinEnd || 0)) {
+    st.boostCoinEnd = Date.now() + 60000;
+    floatTxt(innerWidth / 2, 160, '🍀 удача! x3 монеты на 1 мин!', '#34d399');
+  }
+}, 90000);
+
+// Фишка 10: Авто-защита от ночной яркости (мягкий ночной фильтр с 23:00 до 07:00)
+(function applyNightCare() {
+  const hr = new Date().getHours();
+  if (hr >= 23 || hr < 7) {
+    document.body.style.filter = 'brightness(0.92)';
+  }
+})();
+
+refreshAllUI();
 
 
 </script>
