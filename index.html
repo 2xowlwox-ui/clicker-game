@@ -2377,25 +2377,41 @@ window._mainLoopId = setInterval(() => {
   updateBadges();
   ui();
 }, 1000);
-// === ЧАСТЬ 2.1/2: ПОЛНОЦЕННЫЕ АНИМАЦИИ ВСЕХ 5 МИНИ-ИГР + НОВАЯ ЭКОНОМИКА ===
 
-// 1. Колесо удачи с плавным 3.2-секундным вращением на 5 оборотов (цена доп. спина: 1 500 🪙)
+// === ЧАСТЬ 1/2: ВСЕ МИНИ-ИГРЫ ПЛАТНЫЕ, С ЦЕНАМИ НА КНОПКАХ И АНИМАЦИЯМИ ===
+(function updateShopGames() {
+  const vipChest = document.querySelector('#vip-stars-box .vip-card:last-child');
+  if (vipChest && vipChest.textContent.includes('сундук')) vipChest.remove();
+
+  const prices = { 'колесо': '🪙 1 500', 'сейф': '🪙 3 500', 'краш': 'от 🪙 2 000', 'пачки': 'от 🪙 1 500', 'кости': 'от 🪙 1 500' };
+  document.querySelectorAll('#tab-shop .card').forEach(c => {
+    const b = c.querySelector('b'), btn = c.querySelector('.buy-btn');
+    if (!b || !btn) return;
+    const t = b.textContent.toLowerCase();
+    for (const [k, p] of Object.entries(prices)) {
+      if (t.includes(k)) btn.textContent = p;
+    }
+  });
+})();
+
+// 1. Колесо фортуны (платное 1 500 🪙, без бесплатных спинов)
 openWheelModal = function() {
   openModalBox('🎡 колесо удачи', card => {
     let ang = 0, spinning = false;
     const wBox = document.createElement('div'); wBox.className = 'wheel-box';
     const ptr = document.createElement('div'); ptr.className = 'wheel-pointer';
-    const svg = document.createElementNS('http://w3.org', 'svg');
+    const ns = document.documentElement.namespaceURI.replace('xhtml', 'svg');
+    const svg = document.createElementNS(ns, 'svg');
     svg.setAttribute('viewBox', '0 0 200 200');
     svg.style.cssText = 'width:100%;height:100%;border-radius:50%;border:3px solid rgba(255,255,255,0.5);box-shadow:0 8px 28px rgba(0,0,0,0.5);transition:transform 3.2s cubic-bezier(0.15,0.85,0.22,1);';
     const cols = ['#7e22ce','#db2777','#0284c7','#059669','#d97706','#0369a1'];
     const lbls = ['+1000🪙','x2🔥','+4000👆','+2500🪙','+1500🪙','+3💎'];
     for (let i = 0; i < 6; i++) {
       const a1 = (i * 60 - 90) * Math.PI / 180, a2 = ((i + 1) * 60 - 90) * Math.PI / 180;
-      const p = document.createElementNS('http://w3.org', 'path');
+      const p = document.createElementNS(ns, 'path');
       p.setAttribute('d', 'M100,100 L' + (100 + 100 * Math.cos(a1)) + ',' + (100 + 100 * Math.sin(a1)) + ' A100,100 0 0,1 ' + (100 + 100 * Math.cos(a2)) + ',' + (100 + 100 * Math.sin(a2)) + ' Z');
       p.setAttribute('fill', cols[i]); svg.appendChild(p);
-      const tx = document.createElementNS('http://w3.org', 'text');
+      const tx = document.createElementNS(ns, 'text');
       const rad = ((i * 60 + 30) - 90) * Math.PI / 180;
       tx.setAttribute('x', 100 + 62 * Math.cos(rad)); tx.setAttribute('y', 100 + 62 * Math.sin(rad));
       tx.setAttribute('fill', '#fff'); tx.setAttribute('font-size', '11'); tx.setAttribute('font-weight', '900');
@@ -2403,37 +2419,33 @@ openWheelModal = function() {
     }
     wBox.append(ptr, svg);
     const res = document.createElement('div'); res.style.cssText = 'font-size:13px;font-weight:800;color:#fde047;min-height:20px;margin:8px 0;';
-    const row = document.createElement('div'); row.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:8px;';
-    const bFree = document.createElement('button'); bFree.className = 'buy-btn'; bFree.textContent = 'бесплатно';
-    const bPaid = document.createElement('button'); bPaid.className = 'buy-btn'; bPaid.textContent = 'ещё раз (🪙 1 500)';
-    const upd = () => { const ok = Date.now() - (st.lastFreeSpin || 0) >= 43200000; bFree.disabled = spinning || !ok; bPaid.disabled = spinning || st.coins < 1500; };
-    const spin = (free) => {
-      if (spinning) return;
-      if (free) { if (Date.now() - (st.lastFreeSpin || 0) < 43200000) return; st.lastFreeSpin = Date.now(); }
-      else { if (st.coins < 1500) return; st.coins -= 1500; }
-      spinning = true; st.stats.spins++; upd(); ui(); save();
+    const bSpin = document.createElement('button'); bSpin.className = 'buy-btn'; bSpin.style.width = '100%'; bSpin.textContent = 'крутить (🪙 1 500)';
+    bSpin.disabled = st.coins < 1500;
+    bSpin.onclick = () => {
+      if (spinning || st.coins < 1500) return;
+      st.coins -= 1500; spinning = true; st.stats.spins++; bSpin.disabled = true; ui(); save();
       const idx = Math.floor(Math.random() * 6);
       ang += 1800 + (360 - (idx * 60 + 30) - (ang % 360) + 360) % 360;
       svg.style.transform = 'rotate(' + ang + 'deg)'; res.textContent = 'вращаем барабан...';
       setTimeout(() => {
         spinning = false;
         const fns = [() => st.coins += 1000, () => st.boostX2End = Date.now() + 30000, () => add(4000), () => st.coins += 2500, () => st.coins += 1500, () => addGems(3)];
-        fns[idx](); res.textContent = '🎉 выпало: ' + lbls[idx]; vibrate('success'); upd(); ui(); save(); updateBadges();
+        fns[idx](); res.textContent = '🎉 выпало: ' + lbls[idx]; bSpin.textContent = 'крутить ещё (🪙 1 500)'; bSpin.disabled = st.coins < 1500;
+        vibrate('success'); ui(); save(); updateBadges();
       }, 3250);
     };
-    bFree.onclick = () => spin(true); bPaid.onclick = () => spin(false);
-    upd(); row.append(bFree, bPaid); card.append(wBox, res, row);
+    card.append(wBox, res, bSpin);
   });
 };
 
-// 2. Сейф за 3 500 🪙 с анимацией вскрытия ячеек и подписью монет
+// 2. Сейф за 3 500 🪙 с анимацией ячеек
 openSafeModal = function() {
   openModalBox('🔐 сейф чипса', card => {
     const stTxt = document.createElement('div'); stTxt.style.cssText = 'font-size:12px;color:#22d3ee;margin-bottom:8px;';
     const grid = document.createElement('div'); grid.className = 'safe-grid';
     const again = document.createElement('button'); again.className = 'buy-btn'; again.style.cssText = 'width:100%;margin-top:8px;';
     const start = () => {
-      if (st.coins < 3500) { stTxt.textContent = 'недостаточно монет (нужно 3 500 🪙)'; again.disabled = true; again.textContent = 'сыграть ещё (🪙 3 500)'; return; }
+      if (st.coins < 3500) { stTxt.textContent = 'недостаточно монет (нужно 3 500 🪙)'; again.disabled = true; again.textContent = 'сыграть (🪙 3 500)'; return; }
       st.coins -= 3500; st.stats.safes++; ui(); save(); again.disabled = true; again.textContent = 'вскрываем сейф...';
       let tries = 3, wonC = 0, wonG = 0;
       const pool = [0,0,800,1500,2500,4000,7500,'GEM','GEM'].sort(() => Math.random() - 0.5);
@@ -2461,11 +2473,11 @@ openSafeModal = function() {
   });
 };
 
-// 3. 3 пачки чипсов с анимацией перемешивания и ставкой от 1 500 🪙
+// 3. 3 пачки чипсов с анимацией перемешивания (от 1 500 🪙)
 openCupsModal = function() {
   openModalBox('🥡 3 пачки (выигрыш x2.5)', card => {
     const res = document.createElement('div'); res.style.cssText = 'font-size:12px;color:#fde047;margin-bottom:8px;'; res.textContent = 'угадай, где золотой чипс!';
-    const bIn = document.createElement('input'); bIn.type = 'number'; bIn.className = 'adm-input'; bIn.value = '1500'; bIn.placeholder = 'мин. ставка 1 500 🪙';
+    const bIn = document.createElement('input'); bIn.type = 'number'; bIn.className = 'adm-input'; bIn.value = '1500';
     const row = document.createElement('div'); row.style.cssText = 'display:grid;grid-template-columns:repeat(3,1fr);gap:8px;';
     let win = Math.floor(Math.random() * 3), lock = false;
     [0,1,2].forEach(i => {
@@ -2476,7 +2488,7 @@ openCupsModal = function() {
         if (st.coins < bet) { res.textContent = 'нужно мин. 1 500 🪙'; return; }
         lock = true; st.coins -= bet;
         [...row.children].forEach((c, k) => {
-          c.animate([{ transform: 'translateY(-10px) scale(1.1)' }, { transform: 'translateY(0) scale(1)' }], { duration: 300 });
+          c.animate([{ transform: 'translateY(-12px) scale(1.12)' }, { transform: 'translateY(0) scale(1)' }], { duration: 300 });
           c.textContent = k === win ? '👑' : '💨';
         });
         if (i === win) { const p = Math.floor(bet * 2.5); st.coins += p; res.textContent = '🎉 победа! +' + p.toLocaleString() + ' 🪙'; vibrate('success'); }
@@ -2489,165 +2501,233 @@ openCupsModal = function() {
     card.append(res, bIn, row);
   });
 };
-// === ЧАСТЬ 2.1/2: ПОЛНОЦЕННЫЕ АНИМАЦИИ ВСЕХ 5 МИНИ-ИГР + НОВАЯ ЭКОНОМИКА ===
+// === ЧАСТЬ 2/2: КРАШ С ГРАФИКОМ, КОСТИ, VIP-ЗАДАНИЯ, ПРЕМИУМ В АДМИНКЕ И УВЕДОМЛЕНИЯ ===
 
-// 1. Колесо удачи с плавным 3.2-секундным вращением на 5 оборотов (цена доп. спина: 1 500 🪙)
-openWheelModal = function() {
-  openModalBox('🎡 колесо удачи', card => {
-    let ang = 0, spinning = false;
-    const wBox = document.createElement('div'); wBox.className = 'wheel-box';
-    const ptr = document.createElement('div'); ptr.className = 'wheel-pointer';
-    const svg = document.createElementNS('http://w3.org', 'svg');
-    svg.setAttribute('viewBox', '0 0 200 200');
-    svg.style.cssText = 'width:100%;height:100%;border-radius:50%;border:3px solid rgba(255,255,255,0.5);box-shadow:0 8px 28px rgba(0,0,0,0.5);transition:transform 3.2s cubic-bezier(0.15,0.85,0.22,1);';
-    const cols = ['#7e22ce','#db2777','#0284c7','#059669','#d97706','#0369a1'];
-    const lbls = ['+1000🪙','x2🔥','+4000👆','+2500🪙','+1500🪙','+3💎'];
-    for (let i = 0; i < 6; i++) {
-      const a1 = (i * 60 - 90) * Math.PI / 180, a2 = ((i + 1) * 60 - 90) * Math.PI / 180;
-      const p = document.createElementNS('http://w3.org', 'path');
-      p.setAttribute('d', 'M100,100 L' + (100 + 100 * Math.cos(a1)) + ',' + (100 + 100 * Math.sin(a1)) + ' A100,100 0 0,1 ' + (100 + 100 * Math.cos(a2)) + ',' + (100 + 100 * Math.sin(a2)) + ' Z');
-      p.setAttribute('fill', cols[i]); svg.appendChild(p);
-      const tx = document.createElementNS('http://w3.org', 'text');
-      const rad = ((i * 60 + 30) - 90) * Math.PI / 180;
-      tx.setAttribute('x', 100 + 62 * Math.cos(rad)); tx.setAttribute('y', 100 + 62 * Math.sin(rad));
-      tx.setAttribute('fill', '#fff'); tx.setAttribute('font-size', '11'); tx.setAttribute('font-weight', '900');
-      tx.setAttribute('text-anchor', 'middle'); tx.textContent = lbls[i]; svg.appendChild(tx);
-    }
-    wBox.append(ptr, svg);
-    const res = document.createElement('div'); res.style.cssText = 'font-size:13px;font-weight:800;color:#fde047;min-height:20px;margin:8px 0;';
-    const row = document.createElement('div'); row.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:8px;';
-    const bFree = document.createElement('button'); bFree.className = 'buy-btn'; bFree.textContent = 'бесплатно';
-    const bPaid = document.createElement('button'); bPaid.className = 'buy-btn'; bPaid.textContent = 'ещё раз (🪙 1 500)';
-    const upd = () => { const ok = Date.now() - (st.lastFreeSpin || 0) >= 43200000; bFree.disabled = spinning || !ok; bPaid.disabled = spinning || st.coins < 1500; };
-    const spin = (free) => {
-      if (spinning) return;
-      if (free) { if (Date.now() - (st.lastFreeSpin || 0) < 43200000) return; st.lastFreeSpin = Date.now(); }
-      else { if (st.coins < 1500) return; st.coins -= 1500; }
-      spinning = true; st.stats.spins++; upd(); ui(); save();
-      const idx = Math.floor(Math.random() * 6);
-      ang += 1800 + (360 - (idx * 60 + 30) - (ang % 360) + 360) % 360;
-      svg.style.transform = 'rotate(' + ang + 'deg)'; res.textContent = 'вращаем барабан...';
-      setTimeout(() => {
-        spinning = false;
-        const fns = [() => st.coins += 1000, () => st.boostX2End = Date.now() + 30000, () => add(4000), () => st.coins += 2500, () => st.coins += 1500, () => addGems(3)];
-        fns[idx](); res.textContent = '🎉 выпало: ' + lbls[idx]; vibrate('success'); upd(); ui(); save(); updateBadges();
-      }, 3250);
+// 4. Краш с графиком полёта ракеты (мин. ставка 2 000 🪙)
+openCrashModal = function() {
+  let iv = null;
+  openModalBox('🚀 чипсовый краш', card => {
+    const box = document.createElement('div');
+    box.style.cssText = 'position:relative;height:130px;border-radius:18px;background:rgba(0,0,0,0.42);border:1px solid rgba(255,255,255,0.18);overflow:hidden;margin:8px 0;';
+    const cvs = document.createElement('canvas'); cvs.width = 300; cvs.height = 130; cvs.style.cssText = 'width:100%;height:100%;display:block;';
+    const mEl = document.createElement('div'); mEl.style.cssText = 'position:absolute;top:10px;left:14px;font-size:26px;font-weight:900;color:#22d3ee;text-shadow:0 0 12px #000;'; mEl.textContent = 'x1.00';
+    box.append(cvs, mEl);
+
+    const bIn = document.createElement('input'); bIn.type = 'number'; bIn.className = 'adm-input'; bIn.value = '2000'; bIn.placeholder = 'мин. ставка 2 000 🪙';
+    const btn = document.createElement('button'); btn.className = 'buy-btn'; btn.style.width = '100%'; btn.textContent = 'полететь (🪙 2 000)';
+    bIn.oninput = () => { if (!fly) btn.textContent = 'полететь (🪙 ' + Math.max(2000, parseInt(bIn.value) || 2000).toLocaleString() + ')'; };
+
+    let fly = false, m = 1, bet = 0, boom = 1, pts = [];
+    const ctx = cvs.getContext('2d');
+    const drawGraph = (crashed) => {
+      ctx.clearRect(0, 0, 300, 130);
+      ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.lineWidth = 1;
+      for (let y = 30; y < 130; y += 30) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(300, y); ctx.stroke(); }
+      if (!pts.length) return;
+      ctx.beginPath(); ctx.strokeStyle = crashed ? '#ef4444' : '#22d3ee'; ctx.lineWidth = 3.5;
+      pts.forEach(([px, py], i) => { if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); });
+      ctx.stroke();
+      const last = pts[pts.length - 1];
+      ctx.font = '22px sans-serif'; ctx.fillText(crashed ? '💥' : '🚀', last[0] - 10, last[1] + 6);
     };
-    bFree.onclick = () => spin(true); bPaid.onclick = () => spin(false);
-    upd(); row.append(bFree, bPaid); card.append(wBox, res, row);
-  });
-};
 
-// 2. Сейф за 3 500 🪙 с анимацией вскрытия ячеек и подписью монет
-openSafeModal = function() {
-  openModalBox('🔐 сейф чипса', card => {
-    const stTxt = document.createElement('div'); stTxt.style.cssText = 'font-size:12px;color:#22d3ee;margin-bottom:8px;';
-    const grid = document.createElement('div'); grid.className = 'safe-grid';
-    const again = document.createElement('button'); again.className = 'buy-btn'; again.style.cssText = 'width:100%;margin-top:8px;';
-    const start = () => {
-      if (st.coins < 3500) { stTxt.textContent = 'недостаточно монет (нужно 3 500 🪙)'; again.disabled = true; again.textContent = 'сыграть ещё (🪙 3 500)'; return; }
-      st.coins -= 3500; st.stats.safes++; ui(); save(); again.disabled = true; again.textContent = 'вскрываем сейф...';
-      let tries = 3, wonC = 0, wonG = 0;
-      const pool = [0,0,800,1500,2500,4000,7500,'GEM','GEM'].sort(() => Math.random() - 0.5);
-      stTxt.textContent = 'открой 3 ячейки! осталось: 3';
-      while (grid.firstChild) grid.removeChild(grid.firstChild);
-      pool.forEach(val => {
-        const cell = document.createElement('div'); cell.className = 'safe-box'; cell.style.fontSize = '13px'; cell.textContent = '🔒';
-        cell.onclick = () => {
-          if (tries <= 0 || cell.classList.contains('opened')) return;
-          cell.classList.add('opened'); tries--;
-          cell.animate([{ transform: 'scale(0.8) rotate(-8deg)' }, { transform: 'scale(1.1) rotate(6deg)' }, { transform: 'scale(1)' }], { duration: 280 });
-          if (val === 'GEM') { wonG++; cell.textContent = '+1 💎'; vibrate('success'); }
-          else { wonC += val; cell.textContent = val > 0 ? '+' + val + ' монет' : 'пусто'; vibrate('light'); }
-          if (tries > 0) stTxt.textContent = 'осталось попыток: ' + tries;
-          else {
-            st.coins += wonC; if (wonG) addGems(wonG);
-            stTxt.textContent = 'итог: +' + wonC.toLocaleString() + ' монет' + (wonG ? ' и +' + wonG + ' 💎' : '');
-            again.disabled = st.coins < 3500; again.textContent = 'сыграть ещё (🪙 3 500)'; ui(); save();
+    btn.onclick = () => {
+      if (!fly) {
+        bet = Math.max(2000, parseInt(bIn.value) || 0); bIn.value = bet;
+        if (st.coins < bet) { mEl.textContent = 'нужно мин. 2 000 🪙'; return; }
+        st.coins -= bet; ui(); save(); fly = true; m = 1; pts = [[14, 114]];
+        const r = Math.random();
+        boom = r < 0.08 ? +(1.08 + Math.random() * 0.12).toFixed(2) : r < 0.62 ? +(1.35 + Math.random() * 1.5).toFixed(2) : +(2.85 + Math.pow(Math.random(), 1.8) * 12).toFixed(2);
+        mEl.style.color = '#22d3ee'; btn.textContent = 'забрать выигрыш 💰';
+        iv = setInterval(() => {
+          m = +(m + 0.035 * m).toFixed(2); mEl.textContent = 'x' + m.toFixed(2);
+          pts.push([Math.min(275, 14 + pts.length * 4.2), Math.max(22, 114 - Math.log(m) * 42)]);
+          drawGraph(false);
+          if (m >= boom) {
+            clearInterval(iv); fly = false; drawGraph(true); mEl.style.color = '#ef4444';
+            mEl.textContent = 'сгорел на x' + boom; btn.textContent = 'ещё раз (🪙 ' + bet.toLocaleString() + ')';
           }
-        };
-        grid.appendChild(cell);
-      });
+        }, 85);
+      } else {
+        clearInterval(iv); fly = false; const w = Math.floor(bet * m); st.coins += w;
+        mEl.style.color = '#34d399'; mEl.textContent = '✅ +' + w.toLocaleString() + ' 🪙';
+        btn.textContent = 'ещё раз (🪙 ' + bet.toLocaleString() + ')'; ui(); save();
+      }
     };
-    again.onclick = start; card.append(stTxt, grid, again); start();
-  });
+    card.append(box, bIn, btn);
+  }, () => clearInterval(iv));
 };
 
-// 3. 3 пачки чипсов с анимацией перемешивания и ставкой от 1 500 🪙
-openCupsModal = function() {
-  openModalBox('🥡 3 пачки (выигрыш x2.5)', card => {
-    const res = document.createElement('div'); res.style.cssText = 'font-size:12px;color:#fde047;margin-bottom:8px;'; res.textContent = 'угадай, где золотой чипс!';
-    const bIn = document.createElement('input'); bIn.type = 'number'; bIn.className = 'adm-input'; bIn.value = '1500'; bIn.placeholder = 'мин. ставка 1 500 🪙';
-    const row = document.createElement('div'); row.style.cssText = 'display:grid;grid-template-columns:repeat(3,1fr);gap:8px;';
-    let win = Math.floor(Math.random() * 3), lock = false;
-    [0,1,2].forEach(i => {
-      const b = document.createElement('button'); b.className = 'buy-btn'; b.style.cssText = 'height:74px;font-size:28px;'; b.textContent = '🥡';
+// 5. Кости удачи с анимацией вращения кубика (мин. ставка 1 500 🪙)
+openDiceModal = function() {
+  openModalBox('🎲 кости удачи (x2)', card => {
+    const faces = ['⚀','⚁','⚂','⚃','⚄','⚅'];
+    const cube = document.createElement('div');
+    cube.style.cssText = 'font-size:56px;margin:6px 0;transition:transform .45s ease-out;';
+    cube.textContent = '🎲';
+    const res = document.createElement('div');
+    res.style.cssText = 'font-size:12px;color:#fde047;margin-bottom:8px;min-height:18px;';
+    res.textContent = 'выбери исход и бросай кость';
+    const bIn = document.createElement('input'); bIn.type = 'number'; bIn.className = 'adm-input'; bIn.value = '1500';
+    const row = document.createElement('div'); row.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:8px;';
+    let rolling = false;
+    [['low','1 – 3 (x2)'],['high','4 – 6 (x2)']].forEach(([tp, lb]) => {
+      const b = document.createElement('button'); b.className = 'buy-btn'; b.textContent = lb;
       b.onclick = () => {
-        if (lock) return;
+        if (rolling) return;
         const bet = Math.max(1500, parseInt(bIn.value) || 0); bIn.value = bet;
         if (st.coins < bet) { res.textContent = 'нужно мин. 1 500 🪙'; return; }
-        lock = true; st.coins -= bet;
-        [...row.children].forEach((c, k) => {
-          c.animate([{ transform: 'translateY(-10px) scale(1.1)' }, { transform: 'translateY(0) scale(1)' }], { duration: 300 });
-          c.textContent = k === win ? '👑' : '💨';
-        });
-        if (i === win) { const p = Math.floor(bet * 2.5); st.coins += p; res.textContent = '🎉 победа! +' + p.toLocaleString() + ' 🪙'; vibrate('success'); }
-        else res.textContent = 'мимо! повезёт в следующий раз';
-        ui(); save();
-        setTimeout(() => { win = Math.floor(Math.random() * 3); lock = false; [...row.children].forEach(c => c.textContent = '🥡'); }, 1100);
+        rolling = true; st.coins -= bet; ui(); save();
+        let ticks = 0; res.textContent = 'бросаем...';
+        cube.style.transform = 'rotate(360deg) scale(1.2)';
+        const t = setInterval(() => {
+          cube.textContent = faces[Math.floor(Math.random() * 6)];
+          if (++ticks >= 8) {
+            clearInterval(t); rolling = false; cube.style.transform = 'rotate(0deg) scale(1)';
+            const d = 1 + Math.floor(Math.random() * 6); cube.textContent = faces[d - 1];
+            const ok = (tp === 'low' && d <= 3) || (tp === 'high' && d >= 4);
+            if (ok) { st.coins += bet * 2; res.textContent = '🎉 выпало ' + d + '! выигрыш +' + (bet * 2).toLocaleString() + ' 🪙'; vibrate('success'); }
+            else res.textContent = 'выпало ' + d + ' • попробуй ещё раз';
+            ui(); save();
+          }
+        }, 70);
       };
       row.appendChild(b);
     });
-    card.append(res, bIn, row);
+    card.append(cube, res, bIn, row);
   });
 };
-// === ФИКС УВЕДОМЛЕНИЙ (!) НА ВСЕХ ВКЛАДКАХ И КНОПКАХ ===
+
+// 6. Постоянный блок VIP-заданий + 10 сложных многоуровневых заданий
+const superAchs = [
+  { id: 'taps', ru: 'легенда клика: набрать {n} тапов', val: s => s.tot, tiers: [1000,10000,50000,250000,1000000,5000000,25000000,100000000,500000000,2000000000] },
+  { id: 'lvl', ru: 'путь к власти: достичь {n} уровня', val: s => s.lvl, tiers: [5,15,30,50,75,100,130,160,185,200] },
+  { id: 'coins_h', ru: 'миллиардер: накопить {n} 🪙 на балансе', val: s => s.coins, tiers: [25000,100000,500000,2500000,10000000,50000000,250000000,1000000000] },
+  { id: 'gems', ru: 'ювелир: добыть {n} 💎 за всё время', val: s => s.totGems, tiers: [5,15,40,90,180,350,600,1000] },
+  { id: 'packs', ru: 'коллекционер: открыть {n} пачек чипсов', val: s => s.stats.packs, tiers: [2,8,20,45,90,160,250] },
+  { id: 'safes', ru: 'медвежатник: взломать сейф {n} раз', val: s => s.stats.safes, tiers: [1,5,15,35,70,120,200] },
+  { id: 'spins', ru: 'везунчик: крутить колесо {n} раз', val: s => s.stats.spins, tiers: [3,10,25,60,120,250,500] },
+  { id: 'combo', ru: 'безумный темп: набить комбо x{n}', val: s => s.stats.maxCombo, tiers: [25,60,120,200,300,450,650] },
+  { id: 'skins_c', ru: 'модник: собрать {n} скинов в гардеробе', val: s => s.skins.length, tiers: [2,4,6,8,10] },
+  { id: 'streak', ru: 'хранитель огня: серия {n} дн. подряд', val: s => s.flameDays, tiers: [3,7,14,30,60,100] }
+];
+
+renderPermAchs = function() {
+  const box = document.getElementById('ach-list'); if (!box) return;
+  while (box.firstChild) box.removeChild(box.firstChild);
+
+  const vh = document.createElement('h4'); vh.style.cssText = 'margin:6px 0;color:#fbbf24;';
+  vh.textContent = isPremium() ? '👑 задания «чипс премиум»' : '👑 VIP-задания (требуется «чипс премиум»)';
+  box.appendChild(vh);
+
+  [
+    { id: 'vip_t', t: 'VIP-мастер: сделать 25 000 тапов', cur: st.tot, g: 25000, r: 5 },
+    { id: 'vip_l', t: 'VIP-элита: достичь 30 уровня', cur: st.lvl, g: 30, r: 10 },
+    { id: 'vip_c', t: 'VIP-магнат: накопить 150 000 🪙', cur: st.coins, g: 150000, r: 15 }
+  ].forEach(v => {
+    const done = !!st.achStep[v.id], ok = isPremium() && !done && v.cur >= v.g;
+    const row = document.createElement('div'); row.className = 'card vip-card';
+    if (!isPremium()) row.style.opacity = '0.68';
+    const l = document.createElement('div'); l.style.cssText = 'flex:1;text-align:left;font-size:12px;padding-right:8px;';
+    l.textContent = v.t + ' (' + Math.min(v.cur, v.g).toLocaleString() + '/' + v.g.toLocaleString() + ')';
+    const b = document.createElement('button'); b.className = 'buy-btn';
+    b.textContent = done ? '✅' : !isPremium() ? '🔒 VIP' : '💎 ' + v.r;
+    b.disabled = !ok;
+    b.onclick = () => { st.achStep[v.id] = 1; addGems(v.r); ui(); save(); renderPermAchs(); updateBadges(); };
+    row.append(l, b); box.appendChild(row);
+  });
+
+  superAchs.forEach(a => {
+    const step = st.achStep[a.id] || 0, max = step >= a.tiers.length, target = a.tiers[max ? a.tiers.length - 1 : step];
+    const cur = a.val(st), ok = !max && cur >= target, rew = (step + 1) * 2000;
+    const row = document.createElement('div'); row.className = 'card';
+    const l = document.createElement('div'); l.style.cssText = 'flex:1;text-align:left;font-size:12px;padding-right:8px;';
+    l.textContent = a.ru.replace('{n}', target.toLocaleString()) + ' [' + Math.min(step + 1, a.tiers.length) + '/' + a.tiers.length + '] (' + Math.min(cur, target).toLocaleString() + '/' + target.toLocaleString() + ')';
+    const b = document.createElement('button'); b.className = 'buy-btn';
+    b.textContent = max ? '✅ макс' : '🪙 ' + rew.toLocaleString();
+    b.disabled = !ok;
+    b.onclick = () => { st.achStep[a.id] = step + 1; st.coins += rew; ui(); save(); renderPermAchs(); updateBadges(); };
+    row.append(l, b); box.appendChild(row);
+  });
+};
+
+// 7. Кнопка выдачи «👑 чипс премиум» в админ-панели
+openAdminPanel = function() {
+  openModalBox('⚡ админ-панель', card => {
+    const idIn = document.createElement('input'); idIn.className = 'adm-input keep-case'; idIn.value = st.playerId;
+    const grid = document.createElement('div'); grid.className = 'adm-grid';
+    [['cur','тапы (баланс)'],['tap','сила тапа'],['auto','тапы в сек'],['coins','монеты'],['gems','кристаллы'],['lvl','уровень'],['skins','скины'],['prem','👑 чипс премиум'],['reset','сбросить прогресс']].forEach(([k, t]) => {
+      const b = document.createElement('button'); b.className = 'buy-btn'; b.textContent = t;
+      b.onclick = () => {
+        if (k === 'prem') {
+          openModalBox('👑 выдать чипс премиум', c2 => {
+            [[7,'на 7 дней'],[30,'на 30 дней'],[90,'на 90 дней'],[0,'снять премиум']].forEach(([d, lbl]) => {
+              const pb = document.createElement('button'); pb.className = 'buy-btn'; pb.style.cssText = 'width:100%;margin-bottom:6px;'; pb.textContent = lbl;
+              pb.onclick = () => {
+                if (idIn.value.trim().toUpperCase() === st.playerId) {
+                  if (d === 0) st.premUntil = 0; else activatePremium(d);
+                  refreshAllUI(); save();
+                }
+                openAdminPanel();
+              };
+              c2.appendChild(pb);
+            });
+          });
+          return;
+        }
+        openAdminSub(k, t, idIn.value.trim().toUpperCase());
+      };
+      grid.appendChild(b);
+    });
+    card.append(idIn, grid);
+  });
+};
+
+// 8. Рабочие красные уведомления (!) на вкладках
 updateBadges = function() {
   const setDot = (el, show) => {
     if (!el) return;
     let d = el.querySelector('.badge-dot');
-    if (show && !d) {
-      d = document.createElement('span');
-      d.className = 'badge-dot';
-      d.textContent = '!';
-      el.appendChild(d);
-    } else if (!show && d) {
-      d.remove();
-    }
+    if (show && !d) { d = document.createElement('span'); d.className = 'badge-dot'; d.textContent = '!'; el.appendChild(d); }
+    else if (!show && d) d.remove();
   };
-
   const now = Date.now();
   const dailyReady = Array.isArray(st.daily && st.daily.items) && st.daily.items.some(q => !q.done && q.cur >= q.goal);
-  const permReady = typeof superAchs !== 'undefined' && superAchs.some(a => {
-    const s = st.achStep[a.id] || 0;
-    return s < a.tiers.length && a.val(st) >= a.tiers[s];
-  });
-  const vipReady = typeof isPremium === 'function' && isPremium() && (
-    (!st.achStep.vip_t && st.tot >= 25000) ||
-    (!st.achStep.vip_l && st.lvl >= 30) ||
-    (!st.achStep.vip_c && st.coins >= 150000)
-  );
+  const permReady = superAchs.some(a => { const s = st.achStep[a.id] || 0; return s < a.tiers.length && a.val(st) >= a.tiers[s]; });
+  const vipReady = isPremium() && ((!st.achStep.vip_t && st.tot >= 25000) || (!st.achStep.vip_l && st.lvl >= 30) || (!st.achStep.vip_c && st.coins >= 150000));
+  const advOk = ADV_DAYS.some(([d, m], i) => !st.adventClaimed.includes(i) && new Date().getMonth() === m && new Date().getDate() === d);
 
-  const freeSpinReady = now - (st.lastFreeSpin || 0) >= 43200000;
-  const dailyBonusReady = now - (st.lastDaily || 0) >= 86400000;
-  const vipChestReady = typeof isPremium === 'function' && isPremium() && (now - (st.lastVipChest || 0) >= 21600000);
-  const advOk = typeof ADV_DAYS !== 'undefined' && ADV_DAYS.some(([d, m], i) => !st.adventClaimed.includes(i) && new Date().getMonth() === m && new Date().getDate() === d);
-
-  // Гардероб (новый скин) и адвент-календарь
   setDot(document.getElementById('btn-wardrobe'), Array.isArray(st.newSkins) && st.newSkins.length > 0);
   setDot(document.getElementById('btn-advent'), advOk);
-
-  // Вкладки нижней панели (серия, задания, магазин)
   setDot(document.getElementById('nav-streak-btn'), st.flameLastDay !== todayStr());
   setDot(document.getElementById('nav-ach-btn'), dailyReady || permReady || vipReady);
-  setDot(document.getElementById('nav-shop-btn'), freeSpinReady || dailyBonusReady || vipChestReady);
-
-  // Кнопки внутри магазина (колесо удачи, ежедневный бонус, VIP-сундук)
-  setDot(document.getElementById('btn-open-wheel'), freeSpinReady);
+  setDot(document.getElementById('nav-shop-btn'), now - (st.lastDaily || 0) >= 86400000);
   const bDaily = document.getElementById('btn-daily');
-  if (bDaily) { bDaily.style.position = 'relative'; setDot(bDaily, dailyBonusReady); }
+  if (bDaily) { bDaily.style.position = 'relative'; setDot(bDaily, now - (st.lastDaily || 0) >= 86400000); }
 };
 
+// 9. Оплата звёздами через GET-запрос (обходит CORS-блокировку Telegram WebView)
+buyWithStars = async function(title, desc, stars, payload, onSuccess) {
+  const showMsg = (txt) => openModalBox('⭐ оплата звёздами', c => {
+    const p = document.createElement('div'); p.style.cssText = 'margin:12px 0;font-size:13px;line-height:1.45;'; p.textContent = txt; c.appendChild(p);
+  });
+  if (!STARS_API_URL) { onSuccess(); return; }
+  showMsg('⏳ создаём счёт на ' + stars + ' ⭐...');
+  try {
+    const q = '?action=invoice&stars=' + encodeURIComponent(stars) + '&title=' + encodeURIComponent(title) + '&desc=' + encodeURIComponent(desc) + '&payload=' + encodeURIComponent(payload);
+    const r = await fetch(STARS_API_URL + q);
+    const data = await r.json();
+    if (!data.url) { showMsg('⚠️ сервер не выдал счёт: ' + JSON.stringify(data)); return; }
+    document.getElementById('uni-modal').style.display = 'none';
+    if (tg && tg.openInvoice) {
+      tg.openInvoice(data.url, status => { if (status === 'paid') { onSuccess(); vibrate('success'); ui(); save(); refreshAllUI(); showMsg('✅ оплата прошла! Награда начислена.'); } });
+    } else window.open(data.url, '_blank');
+  } catch (e) {
+    showMsg('❌ ошибка сети при подключении к ' + STARS_API_URL);
+  }
+};
+
+renderPermAchs();
 updateBadges();
 
 </script>
