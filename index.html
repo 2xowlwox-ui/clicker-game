@@ -5811,6 +5811,410 @@ setInterval(() => {
 })();
 
 refreshAllUI();
+// === ПАТЧ v13 (ЧАСТЬ 1/2): ПРОФИЛЬ ИГРОКА, НИК ВЕЗДЕ В ИГРЕ И 10 РИСОВАННЫХ АВАТАРОК ===
+
+// 1. Получение и сохранение ника игрока (используется везде, включая мировой топ)
+function getPlayerNick() {
+  if (st.customNick && st.customNick.trim()) return st.customNick.trim();
+  const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+  if (u && u.first_name) return (u.first_name + (u.last_name ? ' ' + u.last_name : '')).trim();
+  return 'игрок_' + String(st.playerId || '000').slice(-4);
+}
+
+// 2. 10 уникальных авторских SVG-аватарок
+const presetAvatars = [
+  {
+    id: 'av_king',
+    name: 'король хруста',
+    svg: '<svg viewBox="0 0 100 100"><defs><radialGradient id="g1" cx="35%" cy="30%"><stop offset="0%" stop-color="#fde047"/><stop offset="100%" stop-color="#b45309"/></radialGradient></defs><rect width="100" height="100" fill="#1e1035"/><circle cx="50" cy="56" r="30" fill="url(#g1)" stroke="#fff" stroke-width="2"/><polygon points="28,32 36,14 50,26 64,14 72,32" fill="#fbbf24" stroke="#fff" stroke-width="1.5"/><circle cx="41" cy="52" r="4" fill="#fff"/><circle cx="42" cy="52" r="2" fill="#111"/><circle cx="59" cy="52" r="4" fill="#fff"/><circle cx="58" cy="52" r="2" fill="#111"/><path d="M40,65 Q50,74 60,65" stroke="#111" stroke-width="3" fill="none" stroke-linecap="round"/></svg>'
+  },
+  {
+    id: 'av_hacker',
+    name: 'чипс-хакер',
+    svg: '<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#021810"/><text x="8" y="22" font-size="11" fill="#22c55e" opacity=".55" font-family="monospace">0101101</text><text x="48" y="88" font-size="11" fill="#22c55e" opacity=".55" font-family="monospace">110010</text><path d="M22,95 Q22,36 50,36 Q78,36 78,95 Z" fill="#064e3b" stroke="#22c55e" stroke-width="2"/><circle cx="50" cy="58" r="22" fill="#facc15"/><rect x="33" y="50" width="15" height="9" rx="2" fill="#09090b" stroke="#22c55e" stroke-width="1.8"/><rect x="52" y="50" width="15" height="9" rx="2" fill="#09090b" stroke="#22c55e" stroke-width="1.8"/><line x1="48" y1="54" x2="52" y2="54" stroke="#22c55e" stroke-width="2"/><path d="M43,68 L57,66" stroke="#111" stroke-width="2.5" stroke-linecap="round"/></svg>'
+  },
+  {
+    id: 'av_cyber',
+    name: 'киберпанк',
+    svg: '<svg viewBox="0 0 100 100"><defs><linearGradient id="g3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#ec4899"/></linearGradient></defs><rect width="100" height="100" fill="#0f0722"/><circle cx="50" cy="52" r="30" fill="#fde047" stroke="url(#g3)" stroke-width="4"/><rect x="28" y="43" width="44" height="12" rx="6" fill="#09090b" stroke="#22d3ee" stroke-width="2"/><line x1="34" y1="49" x2="66" y2="49" stroke="#ec4899" stroke-width="3" stroke-linecap="round"/><path d="M40,66 Q50,62 60,66" stroke="#111" stroke-width="3" fill="none"/></svg>'
+  },
+  {
+    id: 'av_gang',
+    name: 'уличный босс',
+    svg: '<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#1f1209"/><circle cx="50" cy="54" r="29" fill="#f59e0b" stroke="#78350f" stroke-width="2.5"/><path d="M23,42 Q50,28 77,42 L74,49 Q50,36 26,49 Z" fill="#ef4444"/><polygon points="32,48 48,48 46,58 34,58" fill="#111"/><polygon points="52,48 68,48 66,58 54,58" fill="#111"/><line x1="48" y1="51" x2="52" y2="51" stroke="#111" stroke-width="2.5"/><path d="M41,68 Q50,74 59,68" stroke="#111" stroke-width="3" fill="none"/></svg>'
+  },
+  {
+    id: 'av_astro',
+    name: 'космонавт',
+    svg: '<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#060b1e"/><circle cx="18" cy="20" r="2" fill="#fff"/><circle cx="82" cy="26" r="1.5" fill="#fff"/><circle cx="76" cy="78" r="2" fill="#fff"/><circle cx="50" cy="52" r="36" fill="rgba(255,255,255,0.16)" stroke="#38bdf8" stroke-width="3"/><circle cx="50" cy="54" r="24" fill="#fde047"/><circle cx="42" cy="50" r="4.5" fill="#111"/><circle cx="43.5" cy="48.5" r="1.5" fill="#fff"/><circle cx="58" cy="50" r="4.5" fill="#111"/><circle cx="59.5" cy="48.5" r="1.5" fill="#fff"/><circle cx="50" cy="63" r="4" fill="#ef4444"/></svg>'
+  },
+  {
+    id: 'av_rich',
+    name: 'миллиардер',
+    svg: '<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#072214"/><circle cx="50" cy="54" r="30" fill="#fbbf24" stroke="#fef08a" stroke-width="3"/><text x="34" y="56" font-size="18" font-weight="900" fill="#15803d">$</text><text x="54" y="56" font-size="18" font-weight="900" fill="#15803d">$</text><path d="M36,66 Q50,79 64,66 Z" fill="#fff" stroke="#111" stroke-width="2"/></svg>'
+  },
+  {
+    id: 'av_ninja',
+    name: 'чипс-ниндзя',
+    svg: '<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#111827"/><circle cx="50" cy="52" r="30" fill="#1f2937" stroke="#ef4444" stroke-width="2.5"/><rect x="26" y="43" width="48" height="15" rx="7" fill="#fde047"/><path d="M34,47 L46,51 M66,47 L54,51" stroke="#111" stroke-width="2.5" stroke-linecap="round"/><circle cx="41" cy="51" r="2.5" fill="#111"/><circle cx="59" cy="51" r="2.5" fill="#111"/><path d="M74,38 L88,30 L82,44 Z" fill="#ef4444"/></svg>'
+  },
+  {
+    id: 'av_mad',
+    name: 'безумный повар',
+    svg: '<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#2a0a1e"/><circle cx="50" cy="56" r="28" fill="#facc15"/><path d="M26,38 Q22,18 40,22 Q50,10 60,22 Q78,18 74,38 Z" fill="#fff"/><circle cx="40" cy="53" r="7" fill="#fff" stroke="#111" stroke-width="2"/><circle cx="40" cy="53" r="2.5" fill="#111"/><circle cx="60" cy="53" r="5" fill="#fff" stroke="#111" stroke-width="2"/><circle cx="60" cy="53" r="2" fill="#111"/><path d="M38,70 Q45,64 50,70 Q55,76 62,70" stroke="#111" stroke-width="2.8" fill="none"/></svg>'
+  },
+  {
+    id: 'av_demon',
+    name: 'острый чили',
+    svg: '<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#2b0606"/><polygon points="28,36 22,16 40,28" fill="#ef4444"/><polygon points="72,36 78,16 60,28" fill="#ef4444"/><circle cx="50" cy="55" r="29" fill="#dc2626" stroke="#fca5a5" stroke-width="2"/><polygon points="34,47 46,52 34,55" fill="#fef08a"/><polygon points="66,47 54,52 66,55" fill="#fef08a"/><path d="M38,68 Q50,77 62,68" stroke="#fef08a" stroke-width="3" fill="none"/></svg>'
+  },
+  {
+    id: 'av_pixel',
+    name: '8-бит ретро',
+    svg: '<svg viewBox="0 0 100 100" shape-rendering="crispEdges"><rect width="100" height="100" fill="#1e1b4b"/><rect x="24" y="24" width="52" height="52" fill="#facc15"/><rect x="20" y="32" width="4" height="36" fill="#facc15"/><rect x="76" y="32" width="4" height="36" fill="#facc15"/><rect x="34" y="42" width="8" height="8" fill="#111"/><rect x="58" y="42" width="8" height="8" fill="#111"/><rect x="36" y="60" width="28" height="6" fill="#111"/><rect x="32" y="56" width="4" height="4" fill="#111"/><rect x="64" y="56" width="4" height="4" fill="#111"/></svg>'
+  }
+];
+
+function renderAvatarInto(el, sizePx) {
+  if (!el) return;
+  while (el.firstChild) el.removeChild(el.firstChild);
+  el.style.width = sizePx + 'px';
+  el.style.height = sizePx + 'px';
+  el.style.borderRadius = '50%';
+  el.style.overflow = 'hidden';
+  el.style.flexShrink = '0';
+
+  if (st.customAvatarDataUrl) {
+    const img = document.createElement('img');
+    img.src = st.customAvatarDataUrl;
+    img.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;';
+    el.appendChild(img);
+    return;
+  }
+  const av = presetAvatars.find(a => a.id === st.avatarId) || presetAvatars[0];
+  el.innerHTML = av.svg;
+}
+
+// 3. Кнопка профиля в левой части главного экрана (под плашками бустов / над тап-зоной)
+(function mountProfileChip() {
+  const subrow = document.getElementById('main-subrow');
+  if (!subrow || document.getElementById('btn-open-profile')) return;
+
+  const pill = document.createElement('div');
+  pill.id = 'btn-open-profile';
+  pill.className = 'liquid';
+  pill.style.cssText = 'display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:999px;cursor:pointer;margin-bottom:4px;max-width:210px;';
+
+  const avWrap = document.createElement('div');
+  avWrap.id = 'hud-avatar';
+  avWrap.style.cssText = 'border:1.5px solid var(--cyan);box-shadow:0 0 10px rgba(34,211,238,0.4);';
+  renderAvatarInto(avWrap, 30);
+
+  const nickSpan = document.createElement('span');
+  nickSpan.id = 'hud-nick';
+  nickSpan.className = 'nick';
+  nickSpan.style.cssText = 'font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
+  nickSpan.textContent = getPlayerNick();
+
+  pill.append(avWrap, nickSpan);
+  pill.onclick = () => openProfileModal();
+
+  const ab = document.getElementById('active-boosts');
+  if (ab) ab.prepend(pill);
+})();
+
+function syncProfileEverywhere() {
+  const hudAv = document.getElementById('hud-avatar');
+  if (hudAv) renderAvatarInto(hudAv, 30);
+  const hudNick = document.getElementById('hud-nick');
+  if (hudNick) hudNick.textContent = getPlayerNick();
+  if (typeof renderLeaders === 'function') renderLeaders();
+}
+
+// 4. Подменяем ник в мировом топе-50 + добавляем аватарку игрока рядом с его строкой
+const _v12RenderLeaders = renderLeaders;
+renderLeaders = function() {
+  const origUser = tg && tg.initDataUnsafe ? tg.initDataUnsafe.user : null;
+  if (tg && tg.initDataUnsafe) {
+    tg.initDataUnsafe.user = Object.assign({}, origUser || {}, { first_name: getPlayerNick(), last_name: '' });
+  }
+  _v12RenderLeaders();
+  if (tg && tg.initDataUnsafe) {
+    tg.initDataUnsafe.user = origUser;
+  }
+
+  const meCard = document.querySelector('#leaders .card.me');
+  if (meCard && !meCard.querySelector('.me-top-av')) {
+    const av = document.createElement('div');
+    av.className = 'me-top-av';
+    av.style.cssText = 'margin-right:8px;border:1.5px solid var(--cyan);';
+    renderAvatarInto(av, 32);
+    const rk = meCard.querySelector('.rank');
+    if (rk) rk.after(av);
+  }
+};
+
+// Также обновляем ник в кнопке шаринга рекорда
+const _v12ShareBtn = document.getElementById('btn-share-top');
+if (_v12ShareBtn) {
+  _v12ShareBtn.onclick = () => {
+    const msg = '🥔 ' + getPlayerNick() + ' уже ' + st.lvl + ' уровня («' + getUniqueTitle(st.lvl) + '») в игре «чипс. путь к власти»! попробуй обогнать!';
+    const url = 'https://' + 't.me/share/url?url=' + encodeURIComponent('https://' + 't.me/pathtopower_chipsbot') + '&text=' + encodeURIComponent(msg);
+    if (tg && tg.openTelegramLink) tg.openTelegramLink(url);
+    else window.open(url, '_blank');
+  };
+}
+// === ПАТЧ v13 (ЧАСТЬ 2/2): ОКНО ПРОФИЛЯ И КРУГЛАЯ ОБРЕЗКА ФОТО КАК В TELEGRAM ===
+
+function openAvatarCropperModal(file, onDone) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      openModalBox('✂️ обрезка фото', (card, closeModal) => {
+        const hint = document.createElement('div');
+        hint.style.cssText = 'font-size:11px;opacity:.85;margin-bottom:8px;';
+        hint.textContent = 'двигай фото пальцем и настрой масштаб';
+
+        const boxSize = 240;
+        const stage = document.createElement('div');
+        stage.style.cssText = 'position:relative;width:' + boxSize + 'px;height:' + boxSize + 'px;margin:0 auto;border-radius:20px;overflow:hidden;background:#05030d;touch-action:none;cursor:grab;border:1px solid rgba(255,255,255,0.25);';
+
+        const cvs = document.createElement('canvas');
+        cvs.width = boxSize * 2;
+        cvs.height = boxSize * 2;
+        cvs.style.cssText = 'width:100%;height:100%;display:block;';
+        stage.appendChild(cvs);
+
+        const baseScale = Math.max(boxSize / img.width, boxSize / img.height);
+        let zoom = 1;
+        let offX = 0, offY = 0;
+        let dragging = false, lastX = 0, lastY = 0;
+
+        const clampOffset = () => {
+          const curScale = baseScale * zoom;
+          const halfW = (img.width * curScale) / 2;
+          const halfH = (img.height * curScale) / 2;
+          const limX = Math.max(0, halfW - boxSize / 2);
+          const limY = Math.max(0, halfH - boxSize / 2);
+          offX = Math.max(-limX, Math.min(limX, offX));
+          offY = Math.max(-limY, Math.min(limY, offY));
+        };
+
+        const drawCropPreview = () => {
+          clampOffset();
+          const ctx = cvs.getContext('2d');
+          const S = boxSize * 2;
+          ctx.clearRect(0, 0, S, S);
+
+          const curScale = baseScale * zoom * 2;
+          const dw = img.width * curScale;
+          const dh = img.height * curScale;
+          const dx = S / 2 + offX * 2 - dw / 2;
+          const dy = S / 2 + offY * 2 - dh / 2;
+
+          ctx.drawImage(img, dx, dy, dw, dh);
+
+          // Тёмная маска вокруг круга как в Telegram
+          ctx.save();
+          ctx.fillStyle = 'rgba(4, 2, 12, 0.65)';
+          ctx.beginPath();
+          ctx.rect(0, 0, S, S);
+          ctx.arc(S / 2, S / 2, S * 0.46, 0, Math.PI * 2, true);
+          ctx.fill();
+
+          // Светящаяся белая окружность области обрезки
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(S / 2, S / 2, S * 0.46, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        stage.addEventListener('pointerdown', e => {
+          dragging = true;
+          lastX = e.clientX;
+          lastY = e.clientY;
+          stage.setPointerCapture(e.pointerId);
+        });
+        stage.addEventListener('pointermove', e => {
+          if (!dragging) return;
+          offX += e.clientX - lastX;
+          offY += e.clientY - lastY;
+          lastX = e.clientX;
+          lastY = e.clientY;
+          drawCropPreview();
+        });
+        const stopDrag = () => { dragging = false; };
+        stage.addEventListener('pointerup', stopDrag);
+        stage.addEventListener('pointercancel', stopDrag);
+
+        const zoomRow = document.createElement('div');
+        zoomRow.style.cssText = 'display:flex;align-items:center;gap:8px;margin:12px 0;';
+        const zMin = document.createElement('span'); zMin.textContent = '➖';
+        const slider = document.createElement('input');
+        slider.type = 'range'; slider.min = '1'; slider.max = '3'; slider.step = '0.02'; slider.value = '1';
+        slider.style.cssText = 'flex:1;accent-color:var(--cyan);';
+        slider.oninput = () => { zoom = parseFloat(slider.value) || 1; drawCropPreview(); };
+        const zMax = document.createElement('span'); zMax.textContent = '➕';
+        zoomRow.append(zMin, slider, zMax);
+
+        const saveBtn = document.createElement('button');
+        saveBtn.className = 'buy-btn';
+        saveBtn.style.width = '100%';
+        saveBtn.textContent = '✅ сохранить аватар';
+        saveBtn.onclick = () => {
+          const out = document.createElement('canvas');
+          out.width = 256; out.height = 256;
+          const octx = out.getContext('2d');
+          octx.beginPath();
+          octx.arc(128, 128, 128, 0, Math.PI * 2);
+          octx.closePath();
+          octx.clip();
+
+          const ratio = 256 / (boxSize * 0.92);
+          const curScale = baseScale * zoom * ratio;
+          const dw = img.width * curScale;
+          const dh = img.height * curScale;
+          const dx = 128 + offX * ratio - dw / 2;
+          const dy = 128 + offY * ratio - dh / 2;
+          octx.drawImage(img, dx, dy, dw, dh);
+
+          const dataUrl = out.toDataURL('image/jpeg', 0.86);
+          closeModal();
+          onDone(dataUrl);
+        };
+
+        drawCropPreview();
+        card.append(hint, stage, zoomRow, saveBtn);
+      });
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function openProfileModal() {
+  openModalBox('👤 профиль игрока', card => {
+    const topBox = document.createElement('div');
+    topBox.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:12px;';
+
+    const bigAv = document.createElement('div');
+    bigAv.style.cssText = 'border:2.5px solid var(--cyan);box-shadow:0 0 20px rgba(34,211,238,0.45);';
+    renderAvatarInto(bigAv, 76);
+
+    const lvlSub = document.createElement('div');
+    lvlSub.style.cssText = 'font-size:12px;color:#fde047;font-weight:800;';
+    lvlSub.textContent = st.lvl + ' ур. • ' + getUniqueTitle(st.lvl);
+
+    topBox.append(bigAv, lvlSub);
+
+    // Поле смены ника
+    const nickLbl = document.createElement('div');
+    nickLbl.style.cssText = 'text-align:left;font-size:11px;font-weight:800;opacity:.85;margin-bottom:4px;';
+    nickLbl.textContent = '✏️ твой игровой ник (отображается в топе и везде):';
+
+    const nickRow = document.createElement('div');
+    nickRow.className = 'promo-row';
+    nickRow.style.marginTop = '0';
+
+    const nickIn = document.createElement('input');
+    nickIn.type = 'text';
+    nickIn.maxLength = 18;
+    nickIn.className = 'promo-input keep-case';
+    nickIn.value = getPlayerNick();
+    nickIn.placeholder = 'введи ник...';
+
+    const nickMsg = document.createElement('div');
+    nickMsg.style.cssText = 'font-size:11px;font-weight:800;min-height:16px;margin-bottom:8px;color:#34d399;';
+
+    const nickSave = document.createElement('button');
+    nickSave.className = 'buy-btn';
+    nickSave.textContent = 'сохранить';
+    nickSave.onclick = () => {
+      const val = nickIn.value.trim();
+      if (!val) return;
+      st.customNick = val.slice(0, 18);
+      save();
+      syncProfileEverywhere();
+      vibrate('success');
+      nickMsg.textContent = '✅ ник обновлён по всей игре!';
+    };
+    nickRow.append(nickIn, nickSave);
+
+    // Загрузка своего фото с устройства
+    const uploadBtn = document.createElement('button');
+    uploadBtn.className = 'buy-btn';
+    uploadBtn.style.cssText = 'width:100%;margin-bottom:10px;background:linear-gradient(135deg,#0284c7,#2563eb);';
+    uploadBtn.textContent = '📷 загрузить фото с устройства и обрезать';
+    uploadBtn.onclick = () => {
+      const inp = document.createElement('input');
+      inp.type = 'file';
+      inp.accept = 'image/*';
+      inp.onchange = () => {
+        if (!inp.files || !inp.files[0]) return;
+        openAvatarCropperModal(inp.files[0], croppedUrl => {
+          st.customAvatarDataUrl = croppedUrl;
+          save();
+          renderAvatarInto(bigAv, 76);
+          syncProfileEverywhere();
+          vibrate('success');
+        });
+      };
+      inp.click();
+    };
+
+    // Сетка из 10 готовых рисованных аватарок
+    const avTitle = document.createElement('div');
+    avTitle.style.cssText = 'text-align:left;font-size:11px;font-weight:800;opacity:.85;margin-bottom:6px;';
+    avTitle.textContent = '🎨 или выбери готовую аватарку:';
+
+    const grid = document.createElement('div');
+    grid.style.cssText = 'display:grid;grid-template-columns:repeat(5,1fr);gap:8px;';
+
+    const renderPresetGrid = () => {
+      while (grid.firstChild) grid.removeChild(grid.firstChild);
+      presetAvatars.forEach(av => {
+        const isCur = !st.customAvatarDataUrl && (st.avatarId || 'av_king') === av.id;
+        const item = document.createElement('div');
+        item.title = av.name;
+        item.style.cssText = 'aspect-ratio:1;border-radius:50%;overflow:hidden;cursor:pointer;border:2.5px solid ' + (isCur ? '#fbbf24' : 'rgba(255,255,255,0.22)') + ';box-shadow:' + (isCur ? '0 0 12px #fbbf24' : 'none') + ';transition:transform .12s;';
+        item.innerHTML = av.svg;
+        item.onclick = () => {
+          st.customAvatarDataUrl = '';
+          st.avatarId = av.id;
+          save();
+          renderAvatarInto(bigAv, 76);
+          syncProfileEverywhere();
+          renderPresetGrid();
+          vibrate('light');
+        };
+        grid.appendChild(item);
+      });
+    };
+    renderPresetGrid();
+
+    card.append(topBox, nickLbl, nickRow, nickMsg, uploadBtn, avTitle, grid);
+  });
+}
+
+// Дублируем кнопку «👤 профиль (ник и аватар)» в настройки для удобного доступа
+(function addProfileBtnInSettings() {
+  const setTab = document.getElementById('tab-settings');
+  if (!setTab || document.getElementById('settings-profile-card')) return;
+  const c = document.createElement('div');
+  c.className = 'card'; c.id = 'settings-profile-card';
+  c.innerHTML = '<div style="text-align:left"><b>👤 профиль игрока</b><br><small style="opacity:.8">смена ника, 10 аватарок и обрезка своего фото</small></div>';
+  const b = document.createElement('button');
+  b.className = 'buy-btn'; b.textContent = 'открыть';
+  b.onclick = openProfileModal;
+  c.appendChild(b);
+  const h = setTab.querySelector('h3');
+  if (h) h.after(c);
+})();
+
+syncProfileEverywhere();
 
 
 </script>
