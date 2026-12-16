@@ -6251,6 +6251,80 @@ syncProfileEverywhere();
   if (typeof syncProfileEverywhere === 'function') syncProfileEverywhere();
   if (typeof refreshAllUI === 'function') refreshAllUI();
 })();
+// === ФИКС v15: КРУГОВОЙ SVG-ТАСКБАР СУПЕРТАПА И ЗАЩИТА ТЕКСТА ОТ ПЕРЕКРЫТИЯ ===
+(function fixSuperOrbitAndSpacing() {
+  const btn = document.getElementById('tap-btn');
+  if (!btn) return;
+
+  // Убираем старые версии кольца и добавляем безопасный отступ снизу, чтобы кнопка не наезжала на текст
+  const oldOrbit = document.getElementById('super-orbit');
+  if (oldOrbit) oldOrbit.remove();
+  btn.style.marginBottom = '18px';
+
+  // Создаём чёткий векторный круговой таск-бар вокруг кнопки, заполняющийся снизу вверх
+  const orbit = document.createElement('div');
+  orbit.id = 'super-orbit-svg';
+  orbit.style.cssText = 'position:absolute;inset:-14px;pointer-events:none;z-index:6;opacity:0;transition:opacity .15s;';
+  orbit.innerHTML =
+    '<svg viewBox="0 0 254 254" style="width:100%;height:100%;overflow:visible">' +
+    '<defs>' +
+    '<linearGradient id="supGradV15" x1="0" y1="1" x2="0" y2="0">' +
+    '<stop offset="0%" stop-color="#22d3ee"/>' +
+    '<stop offset="50%" stop-color="#a855f7"/>' +
+    '<stop offset="100%" stop-color="#ec4899"/>' +
+    '</linearGradient>' +
+    '<clipPath id="supClipV15"><rect id="sup-clip-rect" x="0" y="254" width="254" height="0"/></clipPath>' +
+    '</defs>' +
+    '<circle cx="127" cy="127" r="120" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="8"/>' +
+    '<circle cx="127" cy="127" r="120" fill="none" stroke="url(#supGradV15)" stroke-width="9" stroke-linecap="round" clip-path="url(#supClipV15)" style="filter:drop-shadow(0 0 8px #22d3ee)"/>' +
+    '</svg>';
+
+  btn.appendChild(orbit);
+
+  // Следим, чтобы кольцо не пропадало при перерисовке скина или уровня
+  const _prevUiV15 = ui;
+  ui = function() {
+    _prevUiV15();
+    if (!btn.contains(orbit)) btn.appendChild(orbit);
+  };
+
+  const setOrbitProgress = (pct) => {
+    const rect = orbit.querySelector('#sup-clip-rect');
+    if (!rect) return;
+    const clamped = Math.max(0, Math.min(100, pct));
+    const h = (clamped / 100) * 254;
+    rect.setAttribute('y', String(254 - h));
+    rect.setAttribute('height', String(h));
+  };
+
+  btn.addEventListener('pointerdown', () => {
+    if (Date.now() < (st.superCdEnd || 0) || Date.now() < (st.banUntil || 0)) return;
+    if (!btn.contains(orbit)) btn.appendChild(orbit);
+    setOrbitProgress(0);
+    orbit.style.opacity = '1';
+
+    clearInterval(window._orbitIv);
+    window._orbitIv = setInterval(() => {
+      const pct = Math.min(100, ((Date.now() - holdStart) / 5000) * 100);
+      setOrbitProgress(pct);
+      // Аккуратный рост кнопки (до +7%), чтобы она не перекрывала надписи снизу
+      btn.style.transform = 'scale(' + (1 + pct * 0.0007) + ') rotate(' + (Math.sin(pct * 0.35) * 2) + 'deg)';
+      if (pct >= 100 || !holdTimer) {
+        clearInterval(window._orbitIv);
+        orbit.style.opacity = '0';
+        setOrbitProgress(0);
+      }
+    }, 30);
+  });
+
+  const hideOrbit = () => {
+    clearInterval(window._orbitIv);
+    orbit.style.opacity = '0';
+    setOrbitProgress(0);
+  };
+  btn.addEventListener('pointerup', hideOrbit);
+  btn.addEventListener('pointercancel', hideOrbit);
+})();
 
   
 
