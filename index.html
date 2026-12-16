@@ -3251,6 +3251,616 @@ ui = function() {
 lastL = -1; lastSk = '';
 renderShopSkins();
 refreshAllUI();
+// === МОДУЛЬ v12 (ЧАСТЬ 4): ВОЗВРАТ ВСЕХ ФУНКЦИЙ v9/v10 И ЗАЩИТА МУЗЫКИ ===
+
+// 1. Жёсткая защита музыки, звука, темы и эффектов при перезаходе
+(function restoreAudioAndVisualSettings() {
+  const realUid = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) ? String(tg.initDataUnsafe.user.id) : uid;
+  const raw = localStorage.getItem('chips_v7_' + realUid) || localStorage.getItem(SAVE_KEY);
+  if (raw) {
+    try {
+      const p = JSON.parse(raw);
+      if (p.music !== undefined) st.music = p.music;
+      if (p.sound !== undefined) st.sound = p.sound;
+      if (p.musicStyle) st.musicStyle = p.musicStyle;
+      if (p.soundType) st.soundType = p.soundType;
+      if (p.theme) st.theme = p.theme;
+      if (p.fxType) st.fxType = p.fxType;
+      if (p.snow !== undefined) st.snow = p.snow;
+      if (p.chipFrame) st.chipFrame = p.chipFrame;
+      if (p.premTrialUsed) st.premTrialUsed = p.premTrialUsed;
+      if (p.flameShields !== undefined) st.flameShields = p.flameShields;
+      if (p.flameBuffEnd) st.flameBuffEnd = p.flameBuffEnd;
+      if (p.chipsShares !== undefined) st.chipsShares = p.chipsShares;
+    } catch (e) {}
+  }
+  const bMus = document.getElementById('btn-music'); if (bMus) bMus.textContent = st.music ? 'вкл' : 'выкл';
+  const bSnd = document.getElementById('btn-sound'); if (bSnd) bSnd.textContent = st.sound ? 'вкл' : 'выкл';
+  const bSnw = document.getElementById('btn-snow'); if (bSnw) bSnw.textContent = st.snow ? 'вкл' : 'выкл';
+  if (typeof fullThemes !== 'undefined' && st.theme) setTheme(st.theme);
+  setTimeout(() => {
+    if (st.snow) applySnow();
+    if (st.music) applyMusic();
+  }, 200);
+})();
+
+// 2. Пропуск 10-секундной загрузки для VIP + пробный период 3 часа (1 раз на аккаунт)
+(function mountVipLoaderAndTrial() {
+  const ldCard = document.querySelector('#loader .load-card');
+  if (ldCard && isPremium() && !document.getElementById('btn-skip-load')) {
+    const btn = document.createElement('button');
+    btn.id = 'btn-skip-load'; btn.className = 'buy-btn vip-card';
+    btn.style.cssText = 'margin-top:14px;width:100%;font-size:12px;';
+    btn.textContent = '⏩ пропустить загрузку (VIP)';
+    btn.onclick = () => {
+      const ld = document.getElementById('loader');
+      if (ld) { ld.style.opacity = '0'; ld.style.display = 'none'; }
+      isLoading = false; lastL = -1; lastSk = '';
+      refreshAllUI(); applySnow(); applyMusic();
+    };
+    ldCard.appendChild(btn);
+  }
+
+  const vipCard = document.querySelector('#vip-stars-box .vip-card');
+  if (vipCard && !document.getElementById('btn-vip-trial')) {
+    const tBtn = document.createElement('button');
+    tBtn.id = 'btn-vip-trial'; tBtn.className = 'buy-btn';
+    tBtn.style.cssText = 'width:100%;margin-top:4px;background:linear-gradient(135deg,#10b981,#059669);';
+    if (st.premTrialUsed) {
+      tBtn.textContent = 'пробный период (3ч) использован'; tBtn.disabled = true;
+    } else {
+      tBtn.textContent = '🎁 попробовать бесплатно 3 часа (1 раз)';
+      tBtn.onclick = () => {
+        if (st.premTrialUsed) return;
+        st.premTrialUsed = true;
+        st.premUntil = Math.max(Date.now(), st.premUntil || 0) + 3 * 3600000;
+        if (!st.skins.includes('premium_phoenix')) { st.skins.push('premium_phoenix'); st.newSkins.push('premium_phoenix'); }
+        st.skin = 'premium_phoenix';
+        tBtn.textContent = 'пробный период (3ч) активирован!'; tBtn.disabled = true;
+        lastL = -1; lastSk = ''; vibrate('success'); ui(); renderShopSkins(); updateBadges(); save();
+      };
+    }
+    vipCard.appendChild(tBtn);
+  }
+})();
+
+// 3. Хранилище файлов (IndexedDB) для своей музыки, звука тапа и обоев (VIP)
+const MediaDB = {
+  open() {
+    return new Promise((res, rej) => {
+      const req = indexedDB.open('chips_vip_media', 1);
+      req.onupgradeneeded = () => req.result.createObjectStore('files');
+      req.onsuccess = () => res(req.result);
+      req.onerror = () => rej(req.error);
+    });
+  },
+  async put(key, blob) {
+    const db = await this.open();
+    return new Promise((res) => { const tx = db.transaction('files', 'readwrite'); tx.objectStore('files').put(blob, key); tx.oncomplete = () => res(); });
+  },
+  async get(key) {
+    const db = await this.open();
+    return new Promise((res) => { const tx = db.transaction('files', 'readonly'); const r = tx.objectStore('files').get(key); r.onsuccess = () => res(r.result || null); r.onerror = () => res(null); });
+  },
+  async del(key) { const db = await this.open(); const tx = db.transaction('files', 'readwrite'); tx.objectStore('files').delete(key); }
+};
+
+let customBgUrl = null, customMusicAudio = null, customTapUrl = null;
+async function loadCustomVipMedia() {
+  const bgBlob = await MediaDB.get('bg');
+  if (bgBlob) {
+    if (customBgUrl) URL.revokeObjectURL(customBgUrl);
+    customBgUrl = URL.createObjectURL(bgBlob);
+    document.body.style.backgroundImage = 'linear-gradient(rgba(7,4,16,0.58),rgba(7,4,16,0.68)),url("' + customBgUrl + '")';
+    document.body.style.backgroundSize = 'cover'; document.body.style.backgroundPosition = 'center';
+  }
+  const tapBlob = await MediaDB.get('tap');
+  if (tapBlob) { if (customTapUrl) URL.revokeObjectURL(customTapUrl); customTapUrl = URL.createObjectURL(tapBlob); }
+  const musBlob = await MediaDB.get('music');
+  if (musBlob) {
+    if (customMusicAudio) customMusicAudio.pause();
+    customMusicAudio = new Audio(URL.createObjectURL(musBlob));
+    customMusicAudio.loop = true; customMusicAudio.volume = 0.45;
+    if (st.music && st.musicStyle === 'custom' && isPremium()) customMusicAudio.play().catch(() => {});
+  }
+}
+loadCustomVipMedia();
+
+// Выбор музыки (лоу-фай / VIP / своя) и мягкий VIP-звук «хрустальный бархат»
+applyMusic = function() {
+  if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+  if (customMusicAudio) { customMusicAudio.pause(); customMusicAudio.currentTime = 0; }
+  if (!st.music) return;
+  const style = (isPremium() && st.musicStyle) ? st.musicStyle : 'lofi';
+  if (style === 'custom' && customMusicAudio) { customMusicAudio.play().catch(() => {}); return; }
+  if (style === 'vip') {
+    const chords = [[261.63, 329.63, 392, 493.88], [220, 261.63, 329.63, 392], [174.61, 220, 261.63, 349.23], [196, 246.94, 293.66, 392]];
+    let s = 0;
+    const t = () => {
+      if (!st.music) return;
+      try {
+        const ctx = getAudio(), now = ctx.currentTime, c = chords[s % 4];
+        c.forEach((f, i) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = 'sine'; o.frequency.setValueAtTime(f, now + i * 0.12);
+          g.gain.setValueAtTime(0.001, now + i * 0.12); g.gain.linearRampToValueAtTime(0.022, now + i * 0.12 + 0.25); g.gain.exponentialRampToValueAtTime(0.0005, now + i * 0.12 + 2.4);
+          o.connect(g); g.connect(ctx.destination); o.start(now + i * 0.12); o.stop(now + i * 0.12 + 2.5);
+        });
+        s++;
+      } catch (e) {}
+    };
+    t(); musicTimer = setInterval(t, 2400); return;
+  }
+  const c1 = [[220,261.63,329.63,392],[174.61,220,261.63,349.23],[130.81,196,246.94,329.63],[164.81,196,246.94,293.66]];
+  const l1 = [659.25,587.33,523.25,493.88,523.25,659.25,587.33,440,523.25,493.88,392,440,493.88,587.33,523.25,493.88];
+  let mStep = 0;
+  const tickLofi = () => {
+    if (!st.music) return;
+    try {
+      const ctx = getAudio(), now = ctx.currentTime, c = c1[Math.floor(mStep / 4) % 4];
+      if (mStep % 4 === 0) c.forEach(f => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0.022, now); g.gain.exponentialRampToValueAtTime(0.0008, now + 2); o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now + 2.1); });
+      const lo = ctx.createOscillator(), lg = ctx.createGain(); lo.type = 'sine'; lo.frequency.value = l1[mStep % l1.length]; lg.gain.setValueAtTime(0.03, now); lg.gain.exponentialRampToValueAtTime(0.0008, now + 0.48); lo.connect(lg); lg.connect(ctx.destination); lo.start(now); lo.stop(now + 0.5);
+      mStep++;
+    } catch (e) {}
+  };
+  tickLofi(); musicTimer = setInterval(tickLofi, 540);
+};
+
+const _v12TapSnd = playTapSound;
+playTapSound = function() {
+  if (!st.sound) return;
+  if (st.soundType === 'custom' && customTapUrl && isPremium()) {
+    try { const a = new Audio(customTapUrl); a.volume = 0.55; a.play().catch(() => {}); } catch (e) {}
+    return;
+  }
+  if (st.soundType === 'vip_velvet' && isPremium()) {
+    try {
+      const ctx = getAudio(), now = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(528, now); o.frequency.exponentialRampToValueAtTime(396, now + 0.08);
+      g.gain.setValueAtTime(0.065, now); g.gain.exponentialRampToValueAtTime(0.0005, now + 0.09);
+      o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now + 0.095);
+    } catch (e) {}
+    return;
+  }
+  _v12TapSnd();
+};
+
+// 4. Кнопки кастомизации и рамок в настройках (без слова «язык»)
+const chipFrames = [
+  { id: 'none', name: 'стандарт', vip: false, css: '', ring: 'border:2px solid rgba(255,255,255,0.35);' },
+  { id: 'cyber', name: 'кибер-неон', vip: false, css: '0 0 45px #22d3ee, inset 0 0 24px rgba(34,211,238,0.55)', ring: 'border:2.5px solid #22d3ee;box-shadow:0 0 14px #22d3ee,inset 0 0 8px #22d3ee;' },
+  { id: 'fire', name: 'адское пламя', vip: false, css: '0 0 48px #ef4444, inset 0 0 26px rgba(249,115,22,0.65)', ring: 'border:2.5px solid #ef4444;box-shadow:0 0 14px #f97316,inset 0 0 8px #ef4444;' },
+  { id: 'vip_crown', name: '👑 золото (VIP)', vip: true, css: '0 0 58px #fbbf24, 0 0 25px #fde047, inset 0 0 30px rgba(251,191,36,0.75)', ring: 'border:2.5px solid #fbbf24;box-shadow:0 0 16px #fbbf24,inset 0 0 10px #fde047;' }
+];
+function applyChipFrame() {
+  const f = chipFrames.find(x => x.id === (st.chipFrame || 'none')) || chipFrames[0];
+  if (f.vip && !isPremium()) { tapBtn.style.boxShadow = ''; return; }
+  tapBtn.style.boxShadow = f.css;
+  if (f.id === 'vip_crown') tapBtn.style.borderColor = '#fbbf24';
+}
+applyChipFrame();
+
+(function buildAllSettingsControls() {
+  const setTab = document.getElementById('tab-settings');
+  if (!setTab) return;
+  setTab.querySelectorAll('.sec-btn span:first-child').forEach(sp => {
+    if (sp.textContent.includes('язык')) sp.textContent = '🎟️ промокоды и ID';
+  });
+  setTab.querySelectorAll('.card').forEach(c => {
+    const b = c.querySelector('b'); if (b && b.textContent.toLowerCase().includes('язык')) c.remove();
+  });
+
+  const pickFile = (accept, cb) => {
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = accept;
+    inp.onchange = () => { if (inp.files && inp.files[0]) cb(inp.files[0]); }; inp.click();
+  };
+
+  const audioSec = document.getElementById('sec-grp-audio');
+  if (audioSec && !document.getElementById('music-style-card')) {
+    const mc = document.createElement('div'); mc.className = 'card'; mc.id = 'music-style-card'; mc.style.cssText = 'flex-direction:column;align-items:stretch;';
+    const mh = document.createElement('b'); mh.textContent = '🎧 стиль фоновой музыки';
+    const mg = document.createElement('div'); mg.className = 'theme-grid';
+    [['lofi','🎵 лоу-фай чилл'],['vip','🌌 VIP эмбиент'],['custom','📁 своя музыка (VIP)']].forEach(([k, t], idx) => {
+      const b = document.createElement('button');
+      b.className = 'theme-opt' + (k !== 'lofi' ? ' vip-card' : '') + ((st.musicStyle || 'lofi') === k ? ' active' : '');
+      if (idx === 2) b.style.gridColumn = 'span 2'; b.textContent = t;
+      b.onclick = () => {
+        if (k !== 'lofi' && !isPremium()) return showVipInfo('👑 чипс премиум', 'VIP-музыка', ['доступно только с подпиской «чипс премиум»!']);
+        if (k === 'custom') {
+          pickFile('audio/*', async file => { await MediaDB.put('music', file); st.musicStyle = 'custom'; save(); mg.querySelectorAll('.theme-opt').forEach(x => x.classList.remove('active')); b.classList.add('active'); await loadCustomVipMedia(); applyMusic(); });
+          return;
+        }
+        st.musicStyle = k; save(); mg.querySelectorAll('.theme-opt').forEach(x => x.classList.remove('active')); b.classList.add('active'); applyMusic();
+      };
+      mg.appendChild(b);
+    });
+    mc.append(mh, mg); audioSec.appendChild(mc);
+
+    const sndGrid = audioSec.querySelector('.theme-grid');
+    if (sndGrid) {
+      const b1 = document.createElement('button'); b1.className = 'theme-opt vip-card'; b1.style.gridColumn = 'span 2'; b1.textContent = '✨ хрустальный бархат (VIP)';
+      b1.onclick = () => { if (!isPremium()) return showVipInfo('👑 чипс премиум', 'VIP-звук', ['доступно только с подпиской «чипс премиум»!']); st.soundType = 'vip_velvet'; save(); playTapSound(); };
+      const b2 = document.createElement('button'); b2.className = 'theme-opt vip-card'; b2.style.gridColumn = 'span 2'; b2.textContent = '📁 свой звук тапа (VIP)';
+      b2.onclick = () => { if (!isPremium()) return showVipInfo('👑 чипс премиум', 'VIP-звук', ['доступно только с подпиской «чипс премиум»!']); pickFile('audio/*', async file => { await MediaDB.put('tap', file); st.soundType = 'custom'; save(); await loadCustomVipMedia(); playTapSound(); }); };
+      sndGrid.append(b1, b2);
+    }
+  }
+
+  const visSec = document.getElementById('sec-grp-visual');
+  if (visSec && !document.getElementById('settings-frame-card')) {
+    const card = document.createElement('div'); card.className = 'card'; card.id = 'settings-frame-card'; card.style.cssText = 'flex-direction:column;align-items:stretch;gap:8px;';
+    const h = document.createElement('b'); h.textContent = '⭕ рамка вокруг кнопки чипса';
+    const grid = document.createElement('div'); grid.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:8px;';
+    const drawF = () => {
+      while (grid.firstChild) grid.removeChild(grid.firstChild);
+      chipFrames.forEach(fr => {
+        const opt = document.createElement('div');
+        opt.className = 'theme-opt' + (fr.vip ? ' vip-card' : '') + ((st.chipFrame || 'none') === fr.id ? ' active' : '');
+        opt.style.cssText = 'flex-direction:column;justify-content:center;padding:10px 6px;gap:6px;';
+        const prev = document.createElement('div'); prev.style.cssText = 'width:38px;height:38px;border-radius:50%;background:radial-gradient(circle,#fde047,#d97706);' + fr.ring;
+        const lbl = document.createElement('span'); lbl.style.fontSize = '11px'; lbl.textContent = fr.name;
+        opt.append(prev, lbl);
+        opt.onclick = () => { if (fr.vip && !isPremium()) return showVipInfo('👑 чипс премиум', 'VIP-рамка', ['доступно только с подпиской «чипс премиум»!']); st.chipFrame = fr.id; applyChipFrame(); save(); drawF(); };
+        grid.appendChild(opt);
+      });
+    };
+    drawF(); card.append(h, grid); visSec.appendChild(card);
+
+    const wc = document.createElement('div'); wc.className = 'card vip-card'; wc.style.cssText = 'flex-direction:column;align-items:stretch;gap:8px;';
+    const wh = document.createElement('b'); wh.textContent = '🖼️ свой фон с устройства (VIP)';
+    const row = document.createElement('div'); row.style.cssText = 'display:grid;grid-template-columns:2fr 1fr;gap:6px;';
+    const bUp = document.createElement('button'); bUp.className = 'buy-btn'; bUp.textContent = 'выбрать фото';
+    bUp.onclick = () => { if (!isPremium()) return showVipInfo('👑 чипс премиум', 'VIP-обои', ['доступно только с подпиской «чипс премиум»!']); pickFile('image/*', async file => { await MediaDB.put('bg', file); await loadCustomVipMedia(); }); };
+    const bCl = document.createElement('button'); bCl.className = 'buy-btn'; bCl.style.background = 'rgba(255,255,255,0.15)'; bCl.textContent = 'сброс';
+    bCl.onclick = async () => { await MediaDB.del('bg'); document.body.style.backgroundImage = ''; };
+    row.append(bUp, bCl); wc.append(wh, row); visSec.appendChild(wc);
+  }
+})();
+
+// 5. Метеоритный дождь с 5-сек тревогой, биржа акций, престиж, тамагочи-огонёк и умные уведомления
+function triggerMeteorShower() {
+  if (window._meteorBusy || isLoading) return;
+  window._meteorBusy = true;
+  const frame = document.createElement('div');
+  frame.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:90;border:4px solid #ef4444;box-shadow:inset 0 0 42px rgba(239,68,68,0.85);';
+  const banner = document.createElement('div');
+  banner.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:95;background:rgba(127,29,29,0.92);border:1.5px solid #f87171;color:#fff;padding:10px 16px;border-radius:18px;font-size:12px;font-weight:900;text-align:center;width:90%;max-width:360px;';
+  document.body.append(frame, banner);
+  let sec = 5;
+  const beep = (hi) => { if (!st.sound) return; try { const c = getAudio(), n = c.currentTime, o = c.createOscillator(), g = c.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(hi ? 880 : 620, n); g.gain.setValueAtTime(0.08, n); g.gain.exponentialRampToValueAtTime(0.001, n + 0.22); o.connect(g); g.connect(c.destination); o.start(n); o.stop(n + 0.24); } catch (e) {} };
+  const warn = () => { banner.textContent = '⚠️ ВНИМАНИЕ! через ' + sec + ' начнется метеоритный дождь хруста!'; beep(false); };
+  warn();
+  const iv = setInterval(() => {
+    sec--;
+    if (sec > 0) warn();
+    else {
+      clearInterval(iv); beep(true);
+      frame.style.borderColor = '#fbbf24'; frame.style.boxShadow = 'inset 0 0 36px rgba(251,191,36,0.65)';
+      banner.style.background = 'rgba(120,53,15,0.92)'; banner.style.borderColor = '#fbbf24';
+      banner.textContent = '☄️ МЕТЕОРИТНЫЙ ДОЖДЬ ХРУСТА! Лови чипсы (12с)!';
+      let sp = 0;
+      const rIv = setInterval(() => {
+        sp++;
+        const m = document.createElement('div');
+        m.style.cssText = 'position:fixed;top:-40px;left:' + (20 + Math.random() * (innerWidth - 70)) + 'px;font-size:32px;z-index:88;cursor:pointer;';
+        m.textContent = Math.random() < 0.25 ? '💎' : '☄️';
+        document.body.appendChild(m);
+        const a = m.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(' + (innerHeight + 60) + 'px)' }], { duration: 2400, easing: 'linear' });
+        m.onpointerdown = (e) => {
+          e.stopPropagation();
+          if (m.textContent === '💎') { addGems(1); floatTxt(e.clientX, e.clientY, '+1 💎', '#22d3ee'); }
+          else { const rew = (120 + st.lvl * 25) * (isPremium() ? 2 : 1); st.coins += rew; floatTxt(e.clientX, e.clientY, '+' + fmtNum(rew) + ' 🪙', '#fbbf24'); }
+          vibrate('light'); ui(); save(); m.remove();
+        };
+        a.onfinish = () => m.remove();
+        if (sp >= 26) { clearInterval(rIv); setTimeout(() => { frame.remove(); banner.remove(); window._meteorBusy = false; }, 2200); }
+      }, 450);
+    }
+  }, 1000);
+}
+setInterval(triggerMeteorShower, 210000);
+
+window.openPrestigeModal = function() {
+  openModalBox('♾️ престиж и перерождение', (card, closeFn) => {
+    const pLvl = st.prestige || 0, can = st.lvl >= 50;
+    const p = document.createElement('div'); p.style.cssText = 'font-size:12px;line-height:1.5;margin-bottom:12px;';
+    p.innerHTML = 'текущий престиж: <b style="color:#fbbf24">' + pLvl + '</b> (бонус: <b>+' + (pLvl * 25) + '%</b> ко всем тапам и монетам навсегда).<br><br>с <b>50 уровня</b> можно переродиться: уровень и монеты сбросятся, но сохранятся скины, кристаллы, VIP и усилится постоянный множитель!';
+    const btn = document.createElement('button'); btn.className = 'buy-btn'; btn.style.width = '100%';
+    btn.textContent = can ? '✨ совершить перерождение (+25%)' : 'требуется 50 уровень (сейчас ' + st.lvl + ')';
+    btn.disabled = !can;
+    btn.onclick = () => {
+      if (st.lvl < 50) return;
+      st.prestige = pLvl + 1; st.lvl = 1; st.cur = 0; st.coins = 0; st.tap = 1; st.coin = 1; st.auto = 0;
+      st.cost = { tap: 25, coin: 60, auto: 120, crit: 100 };
+      lastL = -1; vibrate('success'); ui(); save(); closeFn();
+    };
+    card.append(p, btn);
+  });
+};
+
+let chipsPrice = 500, chipsHistory = [460, 480, 470, 510, 495, 500];
+setInterval(() => {
+  chipsPrice = Math.max(150, Math.min(2500, chipsPrice + Math.floor((Math.random() - 0.48) * 90)));
+  chipsHistory.push(chipsPrice); if (chipsHistory.length > 24) chipsHistory.shift();
+}, 3000);
+
+function openStockExchangeModal() {
+  let iv = null;
+  openModalBox('📈 биржа CHIPS Coin', card => {
+    const cvs = document.createElement('canvas'); cvs.width = 560; cvs.height = 200;
+    cvs.style.cssText = 'width:100%;height:100px;background:rgba(0,0,0,0.4);border-radius:14px;border:1px solid rgba(34,211,238,0.3);margin-bottom:8px;';
+    const info = document.createElement('div'); info.style.cssText = 'font-size:13px;font-weight:800;margin-bottom:8px;';
+    const row = document.createElement('div'); row.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:8px;';
+    const bBuy = document.createElement('button'); bBuy.className = 'buy-btn'; bBuy.textContent = 'купить 1 акцию';
+    const bSell = document.createElement('button'); bSell.className = 'buy-btn'; bSell.style.background = 'linear-gradient(135deg,#10b981,#059669)';
+    const renderChart = () => {
+      const ctx = cvs.getContext('2d'); ctx.clearRect(0, 0, 560, 200);
+      const min = Math.min(...chipsHistory) - 20, max = Math.max(...chipsHistory) + 20;
+      ctx.beginPath(); ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 4;
+      chipsHistory.forEach((v, i) => { const x = (i / Math.max(1, chipsHistory.length - 1)) * 540 + 10, y = 185 - ((v - min) / Math.max(1, max - min)) * 170; if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+      ctx.stroke();
+      const s = st.chipsShares || 0;
+      info.innerHTML = 'курс: <span style="color:#fde047">' + fmtNum(chipsPrice) + ' 🪙</span> • акций: <span style="color:#22d3ee">' + s + '</span>';
+      bBuy.disabled = st.coins < chipsPrice; bSell.disabled = s <= 0; bSell.textContent = 'продать (' + fmtNum(s * chipsPrice) + ' 🪙)';
+    };
+    bBuy.onclick = () => { if (st.coins >= chipsPrice) { st.coins -= chipsPrice; st.chipsShares = (st.chipsShares || 0) + 1; ui(); save(); renderChart(); } };
+    bSell.onclick = () => { const s = st.chipsShares || 0; if (s > 0) { st.coins += s * chipsPrice; st.chipsShares = 0; vibrate('success'); ui(); save(); renderChart(); } };
+    renderChart(); iv = setInterval(renderChart, 1500);
+    row.append(bBuy, bSell); card.append(cvs, info, row);
+  }, () => clearInterval(iv));
+}
+
+(function mountShopExtras() {
+  const target = document.getElementById('b-pack') && document.getElementById('b-pack').closest('.card');
+  if (!target || document.getElementById('btn-stock-mkt')) return;
+  const mk = (id, t, d, fn) => {
+    const c = document.createElement('div'); c.className = 'card'; c.id = id;
+    c.innerHTML = '<div style="text-align:left;padding-right:8px"><b>' + t + '</b><br><small style="opacity:.8">' + d + '</small></div>';
+    const b = document.createElement('button'); b.className = 'buy-btn'; b.textContent = 'открыть'; b.onclick = fn;
+    c.appendChild(b); return c;
+  };
+  target.after(mk('btn-stock-mkt', '📈 биржа CHIPS Coin', 'покупай акции на спаде и продавай на пике', openStockExchangeModal), mk('btn-prestige-card', '♾️ престиж (перерождение)', '+25% к доходу навсегда с 50 уровня', openPrestigeModal));
+})();
+
+// Поглаживание огонька + множитель престижа + кнопка метеоритного дождя в админке
+const orb = document.getElementById('flame-orb');
+if (orb && !orb.dataset.petOk) {
+  orb.dataset.petOk = '1'; orb.style.cursor = 'pointer'; let pCd = 0;
+  orb.onclick = (e) => {
+    orb.animate([{ transform: 'scale(0.88)' }, { transform: 'scale(1.22) rotate(8deg)' }, { transform: 'scale(1)' }], { duration: 350 });
+    if (Date.now() > pCd) { pCd = Date.now() + 3000; const rew = (15 + st.lvl * 4) * (isPremium() ? 2 : 1); st.coins += rew; floatTxt(e.clientX, e.clientY - 20, '❤️ +' + fmtNum(rew) + ' 🪙', '#fbbf24'); ui(); save(); }
+  };
+}
+
+const _v12BaseAdd = add;
+add = function(n) { _v12BaseAdd(Math.floor(n * (1 + (st.prestige || 0) * 0.25))); };
+
+const _v12Adm = openAdminPanel;
+openAdminPanel = function() {
+  _v12Adm();
+  const grid = document.querySelector('#uni-modal .adm-grid');
+  if (!grid || document.getElementById('adm-meteor-btn')) return;
+  const mb = document.createElement('button'); mb.id = 'adm-meteor-btn'; mb.className = 'buy-btn'; mb.style.gridColumn = 'span 2';
+  mb.textContent = '☄️ запустить метеоритный дождь';
+  mb.onclick = () => { document.getElementById('uni-modal').style.display = 'none'; triggerMeteorShower(); };
+  grid.appendChild(mb);
+};
+
+// Умные уведомления от бота + 15 января
+function sendBotNotify(dedupKey, text, extra) {
+  if (!uid || uid === 'guest' || !STARS_API_URL) return;
+  st.sentNotifs = st.sentNotifs || {};
+  if (st.sentNotifs[dedupKey]) return;
+  st.sentNotifs[dedupKey] = Date.now(); save();
+  fetch(STARS_API_URL + '?action=notify&chat_id=' + encodeURIComponent(uid) + '&text=' + encodeURIComponent(text) + (extra || '')).catch(() => {});
+}
+function checkSmartBotNotifications() {
+  if (!uid || uid === 'guest') return;
+  const now = Date.now(), msk = new Date(now + 3 * 3600000);
+  if (msk.getUTCMonth() === 0 && msk.getUTCDate() === 15) {
+    sendBotNotify('bday_' + msk.getUTCFullYear(), '🎂 сегодня 15 января — день рождения создателя игры «чипс. путь к власти»!\nдарим тебе 24 часа подписки «чипс премиум». спасибо, что играешь с нами! 🥔👑', '&bday_year=' + msk.getUTCFullYear());
+  }
+  if (st.flameLastTs && !isPremium()) {
+    const left = (st.flameLastTs + 86400000) - now;
+    if (left > 0 && left <= 3 * 3600000) sendBotNotify('flame_' + Math.floor(st.flameLastTs / 86400000), '🔥 твой огонёк скоро потухнет! поддержи его в игре, пока серия не сгорела!');
+  }
+  const ln = new Date();
+  const advIdx = ADV_DAYS.findIndex(([d, m], i) => !st.adventClaimed.includes(i) && ln.getMonth() === m && ln.getDate() === d);
+  if (advIdx !== -1) sendBotNotify('adv_' + ln.getFullYear() + '_' + advIdx, '🎄 заберите подарок в адвент-календаре за ' + ADV_DAYS[advIdx][2] + ' — завтра забрать его уже будет нельзя!');
+}
+setInterval(checkSmartBotNotifications, 30000);
+setTimeout(checkSmartBotNotifications, 4000);
+
+lastL = -1; lastSk = '';
+renderShopSkins();
+refreshAllUI();
+// === ПОЛНЫЙ ФИКС ВСЕХ БАГОВ + НАСТОЯЩИЙ КРУГОВОЙ ТАСК-БАР СУПЕР-ТАПА ВОКРУГ КНОПКИ ===
+
+// 1. Круговая шкала супер-тапа вокруг самой кнопки чипса (заполняется плавно сверху вниз)
+(function buildCircleSuperTapAroundButton() {
+  const oldWrap = document.getElementById('super-wrap');
+  if (oldWrap) oldWrap.style.display = 'none';
+  ['super-ring', 'super-svg-ring', 'super-circle-bar'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.remove();
+  });
+
+  // Создаём двойное кольцо-маску вокруг кнопки: левая и правая дуги заполняются сверху вниз (от 0° до 180°)
+  const ring = document.createElement('div');
+  ring.id = 'super-circle-bar';
+  ring.style.cssText = 'position:absolute;inset:-11px;border-radius:50%;pointer-events:none;z-index:10;opacity:0;transition:opacity .15s;-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 8px),#000 calc(100% - 7px));mask:radial-gradient(farthest-side,transparent calc(100% - 8px),#000 calc(100% - 7px));background:transparent;box-shadow:0 0 22px rgba(34,211,238,0.85);';
+  tapBtn.appendChild(ring);
+
+  const setRingProgress = (pct) => {
+    // pct от 0 до 1 -> заполняет симметрично сверху вниз по обеим сторонам круга
+    const deg = Math.min(180, Math.max(0, pct * 180));
+    ring.style.background =
+      'conic-gradient(from 0deg,' +
+      '#22d3ee 0deg,' +
+      '#ec4899 ' + (deg * 0.6) + 'deg,' +
+      '#fbbf24 ' + deg + 'deg,' +
+      'transparent ' + deg + 'deg ' + (360 - deg) + 'deg,' +
+      '#fbbf24 ' + (360 - deg) + 'deg,' +
+      '#ec4899 ' + (360 - deg * 0.6) + 'deg,' +
+      '#22d3ee 360deg)';
+  };
+
+  let holdStartTs = 0, ringIv = null;
+  const startHold = () => {
+    if (Date.now() < (st.superCdEnd || 0) || Date.now() < (st.banUntil || 0)) return;
+    holdStartTs = Date.now();
+    ring.style.opacity = '1';
+    setRingProgress(0);
+    clearInterval(ringIv);
+    ringIv = setInterval(() => {
+      const p = (Date.now() - holdStartTs) / 5000;
+      setRingProgress(p);
+      if (p >= 1) {
+        clearInterval(ringIv);
+        ring.style.opacity = '0';
+      }
+    }, 25);
+  };
+  const stopHold = () => {
+    clearInterval(ringIv);
+    ring.style.opacity = '0';
+    setRingProgress(0);
+  };
+
+  tapBtn.addEventListener('pointerdown', startHold);
+  tapBtn.addEventListener('pointerup', stopHold);
+  tapBtn.addEventListener('pointercancel', stopHold);
+  tapBtn.addEventListener('pointerleave', stopHold);
+})();
+
+// 2. Восстановление всех старых фиксов: буст 2-в-1, динамические цены, ежедневный бонус, перегрев и автотап
+function getDynPrice(base) {
+  const scaled = Math.ceil(base * (1 + (Math.max(1, st.lvl) - 1) * 0.22) * 1.08);
+  return (typeof isPremium === 'function' && isPremium()) ? Math.floor(scaled * 0.8) : scaled;
+}
+
+(function ensureComboBoostAndDaily() {
+  const bCoinBtn = document.getElementById('btn-bcoin');
+  const bCoinCard = bCoinBtn && bCoinBtn.closest('.card');
+  if (bCoinCard && !document.getElementById('btn-bcombo')) {
+    const c = document.createElement('div');
+    c.className = 'card'; c.style.borderColor = 'var(--cyan)';
+    c.innerHTML = '<div><b>⚡ комбо-буст 2 в 1 (x2 тап + x3 🪙)</b><br><small style="opacity:.8">действует 30 секунд</small></div>';
+    const btn = document.createElement('button');
+    btn.className = 'buy-btn'; btn.id = 'btn-bcombo';
+    btn.onclick = () => {
+      const now = Date.now(), cost = getDynPrice(550);
+      if (st.coins < cost || (now < (st.boostX2End || 0) && now < (st.boostCoinEnd || 0))) return;
+      st.coins -= cost; st.boostX2End = now + 30000; st.boostCoinEnd = now + 30000;
+      vibrate('success'); ui(); save();
+    };
+    c.appendChild(btn);
+    bCoinCard.after(c);
+  }
+
+  const bd = document.getElementById('btn-daily');
+  if (bd) {
+    bd.onclick = (e) => {
+      e.preventDefault(); e.stopPropagation();
+      const now = Date.now(), day = 86400000, last = Number(st.lastDaily) || 0;
+      if (now - last < day) return;
+      if (last > 0 && now - last > day * 2) st.dailyStreak = 1;
+      const streak = Math.max(1, Number(st.dailyStreak) || 1);
+      const rew = streak * 500;
+      st.coins = (Number(st.coins) || 0) + rew;
+      st.lastDaily = now;
+      st.dailyStreak = streak + 1;
+      vibrate('success'); ui(); save(); updateBadges();
+    };
+  }
+})();
+
+window.buyBoost = function(tp) {
+  const now = Date.now();
+  if (tp === 'x2') {
+    const cost = getDynPrice(250);
+    if (st.coins >= cost && now >= (st.boostX2End || 0)) { st.coins -= cost; st.boostX2End = now + 30000; vibrate('success'); }
+  } else if (tp === 'coin3') {
+    const cost = getDynPrice(350);
+    if (st.coins >= cost && now >= (st.boostCoinEnd || 0)) { st.coins -= cost; st.boostCoinEnd = now + 30000; vibrate('success'); }
+  }
+  ui(); save();
+};
+
+// 3. Единый неразрывный игровой цикл (чинит автотап, перегрев, таймеры бустов и кнопки магазина)
+if (window._masterHeartbeat) clearInterval(window._masterHeartbeat);
+window._masterHeartbeat = setInterval(() => {
+  if (isLoading) return;
+  const now = Date.now();
+  const sk = skinsCatalog.find(s => s.id === st.skin) || skinsCatalog[0];
+  const fl = getFlameStage(st.flameDays || 1);
+  const flameMult = now < (st.flameBuffEnd || 0) ? 2 : 1;
+  const multTap = (now < (st.boostX2End || 0) ? 2 : 1) * (now < feverEnd ? 2 : 1);
+
+  // Живой автотап
+  const autoGain = ((st.auto + (sk.auto || 0)) * 2 + fl.auto * flameMult) * multTap;
+  if (autoGain > 0) { add(autoGain); save(); }
+
+  // Живой перегрев (fever)
+  if (now >= feverEnd && now >= (st.feverCdEnd || 0) && feverVal > 0) {
+    feverVal = Math.max(0, feverVal - 3);
+  }
+  const fLbl = document.getElementById('fever-lbl'), fFill = document.getElementById('fever-fill');
+  if (fLbl && fFill) {
+    if (now < feverEnd) {
+      fFill.style.width = ((feverEnd - now) / 100) + '%';
+      fLbl.textContent = '🔥 ПЕРЕГРЕВ x2 ТАПОВ! (' + Math.ceil((feverEnd - now) / 1000) + 'с)';
+      tapBtn.classList.add('fever');
+    } else if (now < (st.feverCdEnd || 0)) {
+      fFill.style.width = '0%';
+      const l = Math.ceil((st.feverCdEnd - now) / 1000);
+      fLbl.textContent = '❄️ остывание перегрева: ' + Math.floor(l / 60) + ':' + String(l % 60).padStart(2, '0');
+      tapBtn.classList.remove('fever');
+    } else {
+      fFill.style.width = feverVal + '%';
+      fLbl.textContent = '🔥 перегрев: набивай темп';
+      tapBtn.classList.remove('fever');
+    }
+  }
+
+  // Пропорциональные цены и таймеры бустов
+  const pPack = getDynPrice(2500), pX2 = getDynPrice(250), pCoin = getDynPrice(350), pCombo = getDynPrice(550);
+  const bPack = document.getElementById('b-pack'); if (bPack) { bPack.textContent = '🪙 ' + fmtNum(pPack); bPack.disabled = st.coins < pPack; }
+  const bx2 = document.getElementById('btn-bx2');
+  if (bx2) {
+    if (now < (st.boostX2End || 0)) { bx2.disabled = true; bx2.textContent = Math.ceil((st.boostX2End - now) / 1000) + 'с'; }
+    else { bx2.disabled = st.coins < pX2; bx2.textContent = '🪙 ' + fmtNum(pX2); }
+  }
+  const bc = document.getElementById('btn-bcoin');
+  if (bc) {
+    if (now < (st.boostCoinEnd || 0)) { bc.disabled = true; bc.textContent = Math.ceil((st.boostCoinEnd - now) / 1000) + 'с'; }
+    else { bc.disabled = st.coins < pCoin; bc.textContent = '🪙 ' + fmtNum(pCoin); }
+  }
+  const bcb = document.getElementById('btn-bcombo');
+  if (bcb) {
+    if (now < (st.boostX2End || 0) && now < (st.boostCoinEnd || 0)) { bcb.disabled = true; bcb.textContent = Math.ceil((st.boostX2End - now) / 1000) + 'с'; }
+    else { bcb.disabled = st.coins < pCombo; bcb.textContent = '🪙 ' + fmtNum(pCombo); }
+  }
+
+  // Ежедневный бонус
+  const bd = document.getElementById('btn-daily');
+  if (bd) {
+    const day = 86400000, last = Number(st.lastDaily) || 0;
+    const sEl = document.getElementById('daily-streak'); if (sEl) sEl.textContent = st.dailyStreak || 1;
+    const rEl = document.getElementById('daily-reward'); if (rEl) rEl.textContent = fmtNum((st.dailyStreak || 1) * 500);
+    if (now - last >= day) { bd.disabled = false; bd.textContent = 'забрать'; }
+    else { const l = day - (now - last); bd.disabled = true; bd.textContent = Math.floor(l / 3600000) + 'ч ' + Math.floor((l % 3600000) / 60000) + 'м'; }
+  }
+
+  // Текст перезарядки супер-тапа
+  const sCd = Math.ceil(((st.superCdEnd || 0) - now) / 1000);
+  if (superLbl) superLbl.textContent = sCd > 0 ? '⏳ перезарядка супер-тапа: ' + sCd + 'с' : '⚡ зажми чипс на 5с для супер-тапа x12';
+
+  updateBadges();
+  ui();
+}, 1000);
+
+refreshAllUI();
 
 
 </script>
