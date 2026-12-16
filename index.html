@@ -1717,6 +1717,459 @@ refreshAllUI();
     }
   }, 100);
 })();
+// === ФИНАЛЬНЫЙ МОДУЛЬ v8 (ЧАСТЬ 1/3): ЛОАДЕР, КРУГЛОЕ МЕНЮ, СКИНЫ И ПРЕМИУМ-КАТАЛОГ ===
+for (let i = 1; i < 9999; i++) clearInterval(i);
+
+const STARS_API_URL = 'https://vercel.app';
+
+// 1. Ровный 10-секундный загрузчик без дёрганий
+(function cleanTenSecLoader() {
+  const ld = document.getElementById('loader');
+  const card = ld && ld.querySelector('.load-card');
+  const fill = document.getElementById('load-fill');
+  const pct = document.getElementById('load-pct');
+  const stTxt = document.getElementById('load-status');
+  if (!ld || !fill || !pct || !stTxt) return;
+
+  fill.style.transition = 'width 0.1s linear';
+  const icoEl = card && card.firstElementChild;
+  const stages = [
+    ['🥔🌱', 'собираем отборный картофель...'],
+    ['🔪🧂', 'нарезаем и посыпаем морской солью...'],
+    ['🔥🍳', 'обжариваем до золотистого хруста...'],
+    ['🛍️✨', 'прячем редкие скины в пачки...'],
+    ['👑🚀', 'полируем корону и готовим трон...']
+  ];
+  let step = 0, lastIdx = -1;
+  ld.style.display = 'flex'; ld.style.opacity = '1'; isLoading = true;
+
+  const iv = setInterval(() => {
+    step++;
+    if (step > 100) step = 100;
+    fill.style.width = step + '%';
+    pct.textContent = step + '%';
+    const idx = Math.min(4, Math.floor((step - 1) / 20));
+    if (idx !== lastIdx) {
+      lastIdx = idx;
+      if (icoEl) icoEl.textContent = stages[idx][0];
+      stTxt.textContent = stages[idx][1];
+    }
+    if (step >= 100) {
+      clearInterval(iv);
+      ld.style.opacity = '0';
+      setTimeout(() => {
+        ld.style.display = 'none';
+        isLoading = false;
+        lastL = -1; lastSk = '';
+        refreshAllUI(); applySnow(); applyMusic();
+      }, 400);
+    }
+  }, 100);
+})();
+
+// 2. Нижняя панель: только крупные эмодзи + круглая Liquid Glass подсветка
+const navCss = document.createElement('style');
+navCss.textContent = `
+  .nav{justify-content:space-around!important;align-items:center!important;padding:6px 8px!important}
+  .nav-btn{flex:none!important;width:46px!important;height:46px!important;border-radius:50%!important;font-size:21px!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:0!important}
+  .nav-btn.active{background:linear-gradient(135deg,var(--neon),var(--pink))!important;border:1.5px solid rgba(255,255,255,0.6)!important;box-shadow:0 0 18px var(--neon),inset 0 2px 3px rgba(255,255,255,0.6)!important}
+  .vip-card{border:1.5px solid #fbbf24!important;box-shadow:0 0 22px rgba(251,191,36,0.35),inset 0 0 14px rgba(251,191,36,0.18)!important;position:relative;overflow:hidden}
+  .vip-card::after{content:'✨';position:absolute;top:6px;right:8px;font-size:12px;animation:sparkBlink 1.4s infinite alternate}
+  @keyframes sparkBlink{0%{opacity:.3;transform:scale(.8)}100%{opacity:1;transform:scale(1.2)}}
+`;
+document.head.appendChild(navCss);
+
+applyLanguageUI = function() {
+  const icons = ['🥔', '🛒', '🔥', '🏅', '🏆', '⚙️'];
+  document.querySelectorAll('.nav-btn').forEach((btn, i) => {
+    const dot = btn.querySelector('.badge-dot');
+    btn.textContent = icons[i] || '🥔';
+    if (dot) btn.appendChild(dot);
+  });
+  updateBadges();
+};
+applyLanguageUI();
+
+// 3. Эксклюзивные донат-скины и премиум-скин в каталог
+const extraVipSkins = [
+  { id: 'premium_phoenix', ru: 'золотой феникс', rar: 'premium', cur: 'prem', price: 0, drop: 0, tap: 90, coin: 30, auto: 80, crit: 22, fx: '+90 тап, +30 монет, +80 авто/с, +22% крит (только для чипс премиум)', c1: '#fef08a', c2: '#f97316', c3: '#dc2626', stroke: '#fff' },
+  { id: 'cosmic_god', ru: 'космический бог', rar: 'donate', cur: 'stars', price: 8, drop: 0, tap: 120, coin: 40, auto: 110, crit: 25, fx: '+120 тап, +40 монет, +110 авто/с, +25% крит (эксклюзив за ⭐)', c1: '#e879f9', c2: '#6366f1', c3: '#0f172a', stroke: '#22d3ee' }
+];
+extraVipSkins.forEach(s => { if (!skinsCatalog.find(x => x.id === s.id)) skinsCatalog.push(s); });
+
+getRarInfo = function(r) {
+  if (r === 'rare') return { ru: 'редкий', col: '#38bdf8' };
+  if (r === 'epic') return { ru: 'эпический', col: '#c084fc' };
+  if (r === 'legendary') return { ru: 'легендарный', col: '#fbbf24' };
+  if (r === 'premium') return { ru: 'чипс премиум', col: '#fb923c' };
+  if (r === 'donate') return { ru: 'эксклюзив ⭐', col: '#f472b6' };
+  if (r === 'archive') return { ru: 'архивный', col: '#94a3b8' };
+  return { ru: 'обычный', col: '#cbd5e1' };
+};
+
+// 4. Отрисовка скинов: голые с руками и ногами в списке, полная экипировка по уровням на главном экране
+drawProChip = function(l, skinId) {
+  const isPreview = (typeof l === 'string' || l === 0);
+  if (typeof l === 'string') { skinId = l; l = 0; }
+  const sid = skinId || st.skin || 'classic';
+  const sk = skinsCatalog.find(s => s.id === sid) || skinsCatalog[0];
+  const u = ++svgUid, hue = (l * 17) % 360;
+
+  const limbs = '<path d="M52,115 Q34,110 38,128" stroke="' + sk.c3 + '" stroke-width="5.5" stroke-linecap="round" fill="none"/><path d="M148,115 Q166,110 162,128" stroke="' + sk.c3 + '" stroke-width="5.5" stroke-linecap="round" fill="none"/><path d="M84,158 L80,178 L70,178" stroke="' + sk.c3 + '" stroke-width="5.5" stroke-linecap="round" fill="none"/><path d="M116,158 L120,178 L130,178" stroke="' + sk.c3 + '" stroke-width="5.5" stroke-linecap="round" fill="none"/>';
+
+  let body = '<path d="M100,38 C138,38 156,66 153,102 C150,138 134,162 100,162 C66,162 50,138 47,102 C44,66 62,38 100,38 Z" fill="url(#cg' + u + ')" stroke="' + sk.stroke + '" stroke-width="3.5"/>';
+  if (sid === 'cheese') body = '<polygon points="100,32 162,154 38,154" fill="url(#cg' + u + ')" stroke="#ca8a04" stroke-width="4" stroke-linejoin="round"/><circle cx="78" cy="126" r="7" fill="#b45309" opacity=".45"/><circle cx="120" cy="134" r="9" fill="#b45309" opacity=".45"/>';
+  else if (sid === 'cyber') body = '<polygon points="100,34 152,64 152,136 100,166 48,136 48,64" fill="url(#cg' + u + ')" stroke="#22d3ee" stroke-width="4"/>';
+  else if (sid === 'goldbar') body = '<polygon points="66,40 134,40 152,158 48,158" fill="url(#cg' + u + ')" stroke="#fef08a" stroke-width="4"/><text x="100" y="142" font-size="12" font-weight="900" fill="#78350f" text-anchor="middle">999.9</text>';
+  else if (sid === 'neon_king') body = '<polygon points="100,30 158,72 138,156 62,156 42,72" fill="url(#cg' + u + ')" stroke="#22d3ee" stroke-width="4"/>';
+  else if (sid === 'truffle') body += '<circle cx="75" cy="70" r="6" fill="#3b0764" opacity=".5"/><circle cx="126" cy="122" r="8" fill="#3b0764" opacity=".5"/><circle cx="72" cy="128" r="5" fill="#3b0764" opacity=".5"/>';
+  else if (sid === 'wasabi') body += '<path d="M68,62 Q100,52 132,62" stroke="#1a2e05" stroke-width="4" fill="none" opacity=".5"/>';
+  else if (sid === 'ny2027') body += '<text x="100" y="150" font-size="13" font-weight="900" fill="#0c4a6e" text-anchor="middle">2027</text>';
+
+  const eyes = '<circle cx="82" cy="86" r="6" fill="#fff"/><circle cx="83" cy="86" r="3" fill="#111"/><circle cx="118" cy="86" r="6" fill="#fff"/><circle cx="117" cy="86" r="3" fill="#111"/>';
+  const mouth = '<path d="M85,108 Q100,124 115,108" stroke="#111" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
+
+  let fxAnim = '';
+  if (sid === 'premium_phoenix' || sid === 'cosmic_god') {
+    fxAnim = '<circle cx="100" cy="100" r="86" fill="none" stroke="' + (sid === 'premium_phoenix' ? '#fb923c' : '#22d3ee') + '" stroke-width="3" stroke-dasharray="10 6"><animateTransform attributeName="transform" type="rotate" from="0 100 100" to="360 100 100" dur="6s" repeatCount="indefinite"/></circle>';
+  }
+
+  if (isPreview) {
+    return '<svg viewBox="0 0 200 200"><defs><radialGradient id="cg' + u + '" cx="38%" cy="32%" r="68%"><stop offset="0%" stop-color="' + sk.c1 + '"/><stop offset="55%" stop-color="' + sk.c2 + '"/><stop offset="100%" stop-color="' + sk.c3 + '"/></radialGradient></defs>' + fxAnim + limbs + body + eyes + mouth + '</svg>';
+  }
+
+  let aura = l >= 10 ? '<circle cx="100" cy="100" r="88" fill="none" stroke="hsl(' + hue + ',90%,65%)" stroke-width="3" stroke-dasharray="14 6"/>' : '';
+  const wings = l >= 30 ? '<path d="M50,92 Q8,45 16,110 Q32,104 48,114 Z" fill="#fef08a" opacity="0.8"/><path d="M150,92 Q192,45 184,110 Q168,104 152,114 Z" fill="#fef08a" opacity="0.8"/>' : '';
+  const scar = l <= 4 ? '<rect x="64" y="126" width="16" height="9" rx="2" transform="rotate(-15 64 126)" fill="#d6d3d1" stroke="#57534e" stroke-width="1.5"/>' : '';
+  const glasses = l >= 10 && l < 22 ? '<rect x="66" y="77" width="28" height="17" rx="3" fill="rgba(255,255,255,0.25)" stroke="#1e293b" stroke-width="2.5"/><rect x="106" y="77" width="28" height="17" rx="3" fill="rgba(255,255,255,0.25)" stroke="#1e293b" stroke-width="2.5"/><line x1="94" y1="85" x2="106" y2="85" stroke="#1e293b" stroke-width="2.5"/>' : (l >= 22 ? '<polygon points="64,77 96,77 92,94 68,94" fill="#09090b" stroke="#fbbf24" stroke-width="2"/><polygon points="104,77 136,77 132,94 108,94" fill="#09090b" stroke="#fbbf24" stroke-width="2"/><line x1="96" y1="82" x2="104" y2="82" stroke="#fbbf24" stroke-width="2.5"/>' : '');
+  const cig = l >= 8 && l <= 28 ? '<rect x="112" y="113" width="22" height="4" rx="1" transform="rotate(14 112 113)" fill="#fff"/><rect x="130" y="117" width="5" height="4" transform="rotate(14 130 117)" fill="#ef4444"/>' : '';
+  let acc = (l >= 12 && l < 28 ? '<polygon points="100,122 93,128 100,156 107,128" fill="#ef4444"/>' : '') + (l >= 16 && l < 35 ? '<rect x="148" y="124" width="24" height="18" rx="3" fill="#78350f" stroke="#451a03" stroke-width="2"/>' : '') + (l >= 28 ? '<path d="M72,120 Q100,146 128,120" stroke="#fbbf24" stroke-width="4.5" fill="none" stroke-dasharray="5 2"/><circle cx="100" cy="136" r="6" fill="#fbbf24"/>' : '') + (l >= 40 ? '<line x1="164" y1="68" x2="164" y2="168" stroke="#fbbf24" stroke-width="4.5" stroke-linecap="round"/><circle cx="164" cy="64" r="9" fill="#22d3ee" stroke="#fef08a" stroke-width="2.5"/>' : '') + (l >= 60 ? '<path d="M24,116 L44,116 L40,136 L28,136 Z" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/>' : '');
+  let hat = sid === 'ny2027' ? '<path d="M58,52 Q100,8 146,52 Z" fill="#dc2626"/><rect x="52" y="45" width="96" height="11" rx="5" fill="#fff"/>' : l <= 3 ? '<polygon points="74,48 82,16 118,16 126,48" fill="#71717a" stroke="#3f3f46" stroke-width="2"/>' : l < 12 ? '<path d="M62,52 Q100,26 138,52 Z" fill="#2563eb"/><path d="M95,50 L148,54 L138,47 Z" fill="#1d4ed8"/>' : l < 25 ? '<rect x="70" y="16" width="60" height="28" rx="3" fill="#18181b"/><rect x="70" y="37" width="60" height="6" fill="#fbbf24"/><rect x="54" y="42" width="92" height="7" rx="3" fill="#18181b"/>' : '<polygon points="62,48 76,16 100,38 124,16 138,48" fill="#fbbf24" stroke="#fff" stroke-width="2"/>' + (l >= 50 ? '<ellipse cx="100" cy="12" rx="36" ry="7" fill="none" stroke="#fef08a" stroke-width="3.5"/>' : '');
+
+  return '<svg viewBox="0 0 200 200"><defs><radialGradient id="cg' + u + '" cx="38%" cy="32%" r="68%"><stop offset="0%" stop-color="' + sk.c1 + '"/><stop offset="55%" stop-color="' + sk.c2 + '"/><stop offset="100%" stop-color="' + sk.c3 + '"/></radialGradient></defs>' + fxAnim + aura + wings + limbs + body + scar + eyes + glasses + mouth + cig + acc + hat + '</svg>';
+};
+lastL = -1; lastSk = ''; ui();
+// === ФИНАЛЬНЫЙ МОДУЛЬ v8 (ЧАСТЬ 2/3): TELEGRAM STARS ⭐, ЧИПС ПРЕМИУМ И КНОПКИ «!» ===
+function isPremium() { return (st.premUntil || 0) > Date.now(); }
+
+async function buyWithStars(title, desc, stars, payload, onSuccess) {
+  if (!STARS_API_URL) { onSuccess(); return; }
+  try {
+    const r = await fetch(STARS_API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'invoice', title, desc, stars, payload })
+    });
+    const data = await r.json();
+    if (!data.url) return;
+    if (tg && tg.openInvoice) {
+      tg.openInvoice(data.url, status => {
+        if (status === 'paid') { onSuccess(); vibrate('success'); ui(); save(); refreshAllUI(); }
+      });
+    } else window.open(data.url, '_blank');
+  } catch (e) {}
+}
+
+function activatePremium(days) {
+  const base = Math.max(Date.now(), st.premUntil || 0);
+  st.premUntil = base + days * 86400000;
+  if (!st.skins.includes('premium_phoenix')) { st.skins.push('premium_phoenix'); st.newSkins.push('premium_phoenix'); }
+  st.skin = 'premium_phoenix';
+  lastL = -1; lastSk = '';
+  ui(); renderShopSkins(); updateBadges(); save();
+}
+
+function showVipInfo(title, badgeTxt, lines) {
+  openModalBox(title, card => {
+    const b = document.createElement('div');
+    b.style.cssText = 'display:inline-block;padding:4px 12px;border-radius:12px;background:rgba(251,191,36,0.2);color:#fbbf24;font-size:11px;font-weight:900;margin-bottom:10px;';
+    b.textContent = badgeTxt;
+    const list = document.createElement('div');
+    list.style.cssText = 'text-align:left;font-size:12px;line-height:1.5;display:flex;flex-direction:column;gap:6px;background:rgba(0,0,0,0.28);padding:12px;border-radius:16px;';
+    lines.forEach(txt => {
+      const p = document.createElement('div');
+      p.textContent = txt;
+      list.appendChild(p);
+    });
+    card.append(b, list);
+  });
+}
+
+setInterval(() => {
+  if (isPremium()) {
+    const td = todayStr();
+    if (st.flameLastDay !== td) {
+      st.flameDays = (st.flameLastDay ? st.flameDays + 1 : 1);
+      st.flameLastDay = td;
+      save();
+    }
+  }
+}, 5000);
+
+(function buildStarsVipShop() {
+  const shop = document.getElementById('tab-shop');
+  if (!shop || document.getElementById('vip-stars-box')) return;
+  const box = document.createElement('div'); box.id = 'vip-stars-box';
+
+  const h1 = document.createElement('h3'); h1.style.cssText = 'margin:4px 0 8px;color:#fbbf24;';
+  h1.textContent = isPremium() ? '👑 чипс премиум активен' : '👑 подписка «чипс премиум»';
+  box.appendChild(h1);
+
+  const pCard = document.createElement('div'); pCard.className = 'card vip-card'; pCard.style.cssText = 'flex-direction:column;align-items:stretch;gap:8px;';
+  const pHead = document.createElement('div'); pHead.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;';
+  const pTop = document.createElement('div'); pTop.style.textAlign = 'left';
+  const pB = document.createElement('b'); pB.style.color = '#fde047';
+  pB.textContent = isPremium() ? '✨ активен до ' + new Date(st.premUntil).toLocaleDateString() : '👑 чипс премиум';
+  const pD = document.createElement('div'); pD.style.cssText = 'font-size:11px;opacity:.85;margin-top:2px;';
+  pD.textContent = 'максимум бонусов, авто-огонёк и VIP-скин';
+  pTop.append(pB, pD);
+
+  const pInfoBtn = document.createElement('button'); pInfoBtn.className = 'buy-btn'; pInfoBtn.style.cssText = 'padding:7px 11px;font-weight:900;';
+  pInfoBtn.textContent = '!';
+  pInfoBtn.onclick = () => showVipInfo('👑 что такое чипс премиум?', 'VIP-статус • максимальная выгода', [
+    '📌 зачем нужна подписка: она ускоряет прокачку в несколько раз, защищает твою серию от обнуления и открывает закрытый VIP-контент.',
+    '🔥 автопродление огонька: серия дней продлевается сама каждый день, даже если ты не успел зайти в игру.',
+    '🦅 анимированный скин «золотой феникс»: даёт +90 к силе тапа, +30 монет за цикл, +80 автотапов/сек и +22% к криту.',
+    '⚡ быстрый супер-тап x12: перезарядка сокращается в 2 раза (всего 12 секунд вместо 25).',
+    '👑 королевский сундук: бесплатная VIP-мини-игра каждые 6 часов с гарантированными кристаллами 💎.',
+    '🏅 VIP-задания и стиль: закрытые квесты на кристаллы, тема «королевское золото» и эффект «алмазный дождь».'
+  ]);
+  pHead.append(pTop, pInfoBtn);
+
+  const pBtns = document.createElement('div'); pBtns.style.cssText = 'display:grid;grid-template-columns:repeat(3,1fr);gap:6px;';
+  [[7, 3, '1 нед • 3 ⭐'], [30, 6, '1 мес • 6 ⭐'], [90, 9, '3 мес • 9 ⭐']].forEach(([d, stars, lbl]) => {
+    const b = document.createElement('button'); b.className = 'buy-btn'; b.style.fontSize = '11px'; b.textContent = lbl;
+    b.onclick = () => buyWithStars('чипс премиум (' + d + ' дн.)', 'VIP-подписка и скин золотой феникс', stars, 'prem_' + d, () => activatePremium(d));
+    pBtns.appendChild(b);
+  });
+  pCard.append(pHead, pBtns);
+  box.appendChild(pCard);
+
+  const h2 = document.createElement('h3'); h2.style.cssText = 'margin:12px 0 8px;color:#38bdf8;'; h2.textContent = '⭐ наборы за звёзды';
+  box.appendChild(h2);
+
+  const packs = [
+    ['💎 мешочек кристаллов', '+25 редких кристаллов', '1 ⭐', 1, ['начисляет 25 редких кристаллов 💎 на баланс.', 'кристаллы нужны для покупки легендарных скинов с мощными бафами.'], () => addGems(25)],
+    ['💎 сундук кристаллов', '+85 кристаллов (+15 в подарок)', '3 ⭐', 3, ['выгодный набор: 85 редких кристаллов 💎.', 'хватит на покупку легендарного скина «кибер-хром» и улучшений.'], () => addGems(85)],
+    ['💎 королевская казна', '+200 кристаллов + 50 000 🪙', '6 ⭐', 6, ['огромный запас: 200 кристаллов 💎 и 50 000 монет 🪙.', 'позволяет сразу скупить топовые скины и прокачать характеристики.'], () => { addGems(200); st.coins += 50000; }],
+    ['🌌 скин «космический бог»', 'анимированный скин за ⭐', '8 ⭐', 8, ['эксклюзивный анимированный скин, который нельзя выбить из пачки.', 'бонусы: +120 к силе тапа, +40 монет, +110 автотапов/сек и +25% к криту.'], () => { if (!st.skins.includes('cosmic_god')) { st.skins.push('cosmic_god'); st.newSkins.push('cosmic_god'); } st.skin = 'cosmic_god'; lastL = -1; renderShopSkins(); }]
+  ];
+  packs.forEach(([t, d, btnTxt, stars, infoLines, fn]) => {
+    const c = document.createElement('div'); c.className = 'card vip-card';
+    const l = document.createElement('div'); l.style.cssText = 'text-align:left;padding-right:8px;flex:1;';
+    const bEl = document.createElement('b'); bEl.textContent = t;
+    const dEl = document.createElement('div'); dEl.style.cssText = 'font-size:11px;opacity:.85;'; dEl.textContent = d;
+    l.append(bEl, dEl);
+    const q = document.createElement('button'); q.className = 'buy-btn'; q.style.cssText = 'padding:7px 11px;margin-right:6px;font-weight:900;'; q.textContent = '!';
+    q.onclick = () => showVipInfo(t, 'эксклюзив за ⭐', infoLines);
+    const btn = document.createElement('button'); btn.className = 'buy-btn'; btn.textContent = btnTxt;
+    btn.onclick = () => buyWithStars(t, d, stars, 'pack_' + stars, () => { fn(); ui(); save(); updateBadges(); });
+    c.append(l, q, btn); box.appendChild(c);
+  });
+
+  const vipGame = document.createElement('div'); vipGame.className = 'card vip-card';
+  const vgL = document.createElement('div'); vgL.style.cssText = 'text-align:left;padding-right:8px;flex:1;';
+  const vgB = document.createElement('b'); vgB.textContent = '👑 королевский сундук (VIP)';
+  const vgD = document.createElement('div'); vgD.style.cssText = 'font-size:11px;opacity:.85;'; vgD.textContent = 'бесплатный сундук раз в 6 часов';
+  vgL.append(vgB, vgD);
+  const vgQ = document.createElement('button'); vgQ.className = 'buy-btn'; vgQ.style.cssText = 'padding:7px 11px;margin-right:6px;font-weight:900;'; vgQ.textContent = '!';
+  vgQ.onclick = () => showVipInfo('👑 королевский сундук', 'только для чипс премиум', [
+    'бесплатная мини-игра для владельцев подписки «чипс премиум».',
+    'открывается каждые 6 часов без траты монет и кристаллов.',
+    'гарантированная награда: от 2 до 5 редких кристаллов 💎 и от 5 000 до 15 000 монет 🪙.'
+  ]);
+  const vgBtn = document.createElement('button'); vgBtn.className = 'buy-btn'; vgBtn.textContent = 'открыть';
+  vgBtn.onclick = openVipChestModal;
+  vipGame.append(vgL, vgQ, vgBtn);
+  box.appendChild(vipGame);
+
+  shop.insertBefore(box, shop.firstChild);
+})();
+
+function openVipChestModal() {
+  openModalBox('👑 королевский сундук (VIP)', card => {
+    if (!isPremium()) {
+      const m = document.createElement('div'); m.style.cssText = 'margin:12px 0;color:#fde047;font-size:13px;';
+      m.textContent = 'эта мини-игра доступна только владельцам подписки «чипс премиум»!';
+      card.appendChild(m); return;
+    }
+    const cd = 21600000, left = cd - (Date.now() - (st.lastVipChest || 0));
+    const res = document.createElement('div'); res.style.cssText = 'font-size:15px;font-weight:900;color:#fde047;margin:14px 0;';
+    if (left > 0) { res.textContent = 'сундук перезаряжается: ещё ' + Math.ceil(left / 3600000) + 'ч'; card.appendChild(res); return; }
+    st.lastVipChest = Date.now();
+    const g = 2 + Math.floor(Math.random() * 4), c = 5000 + Math.floor(Math.random() * 10000);
+    addGems(g); st.coins += c;
+    res.textContent = '🎉 VIP-награда: +' + g + ' 💎 и +' + c.toLocaleString() + ' 🪙!';
+    card.appendChild(res); ui(); save();
+  });
+}
+// === ФИНАЛЬНЫЙ МОДУЛЬ v8 (ЧАСТЬ 3/3): VIP-ФИШКИ, ГРАФИК В КРАШЕ, СЛОЖНЫЕ ЗАДАНИЯ И УВЕДОМЛЕНИЯ ===
+
+// 1. VIP-тема «королевское золото» и VIP-эффект «алмазный дождь»
+fullThemes.vip_gold = { bg: '#0c0802', txt: '#fef9c3', glass: 'rgba(251,191,36,0.10)', glassHi: 'rgba(251,191,36,0.20)', border: 'rgba(251,191,36,0.45)', neon: '#f59e0b', pink: '#fbbf24', cyan: '#fde047', o1: '#78350f', o2: '#b45309', o3: '#451a03' };
+
+(function addVipCustomization() {
+  const thGrid = document.querySelector('#sec-grp-visual .theme-grid');
+  if (thGrid && !document.getElementById('th-vip_gold')) {
+    const b = document.createElement('button'); b.className = 'theme-opt vip-card'; b.id = 'th-vip_gold'; b.style.gridColumn = 'span 2';
+    const dot = document.createElement('span'); dot.className = 'dot'; dot.style.background = '#fbbf24';
+    b.append(dot, document.createTextNode('👑 королевское золото (VIP)'));
+    b.onclick = () => { if (!isPremium()) return showVipInfo('👑 чипс премиум', 'VIP-доступ', ['эта тема доступна только владельцам подписки «чипс премиум»!']); setTheme('vip_gold'); };
+    thGrid.appendChild(b);
+  }
+  const fxGrid = document.querySelectorAll('#sec-grp-visual .theme-grid')[1];
+  if (fxGrid && !document.getElementById('fx-vip_gems')) {
+    const b = document.createElement('button'); b.className = 'theme-opt vip-card'; b.id = 'fx-vip_gems'; b.style.gridColumn = 'span 2';
+    b.textContent = '💎 алмазный дождь (VIP)';
+    b.onclick = () => { if (!isPremium()) return showVipInfo('👑 чипс премиум', 'VIP-доступ', ['этот эффект доступен только владельцам подписки «чипс премиум»!']); st.fxType = 'vip_gems'; if (!st.snow) toggleSnow(); else applySnow(); save(); };
+    fxGrid.appendChild(b);
+  }
+})();
+
+const _baseSnow = applySnow;
+applySnow = function() {
+  if ((st.fxType || 'snow') !== 'vip_gems') return _baseSnow();
+  const c = document.getElementById('snow-canvas');
+  if (!st.snow) { c.style.display = 'none'; return; }
+  c.style.display = 'block'; const ctx = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight;
+  const gems = Array.from({ length: 35 }, () => ({ x: Math.random() * c.width, y: Math.random() * c.height, s: 1.2 + Math.random() * 1.4 }));
+  ctx.font = '16px sans-serif';
+  (function loop() {
+    if (!st.snow || st.fxType !== 'vip_gems') return;
+    ctx.clearRect(0, 0, c.width, c.height);
+    for (const g of gems) { ctx.fillText('💎', g.x, g.y); g.y += g.s; if (g.y > c.height + 20) { g.y = -15; g.x = Math.random() * c.width; } }
+    requestAnimationFrame(loop);
+  })();
+};
+
+// Ускоренный супер-тап x12 (12с вместо 25с) для владельцев «чипс премиум»
+const _origSuperTap = triggerSuperTap;
+triggerSuperTap = function(x, y) {
+  _origSuperTap(x, y);
+  if (isPremium()) st.superCdEnd = Date.now() + 12000;
+};
+
+// 2. График полёта ракеты в «краше» + честный рандом + новая экономика ставок
+openCrashModal = function() {
+  let iv = null;
+  openModalBox('🚀 чипсовый краш', card => {
+    const box = document.createElement('div');
+    box.style.cssText = 'position:relative;height:130px;border-radius:18px;background:rgba(0,0,0,0.42);border:1px solid rgba(255,255,255,0.18);overflow:hidden;margin:8px 0;';
+    const cvs = document.createElement('canvas'); cvs.width = 300; cvs.height = 130; cvs.style.cssText = 'width:100%;height:100%;display:block;';
+    const mEl = document.createElement('div'); mEl.style.cssText = 'position:absolute;top:10px;left:14px;font-size:26px;font-weight:900;color:#22d3ee;text-shadow:0 0 12px #000;'; mEl.textContent = 'x1.00';
+    box.append(cvs, mEl);
+
+    const bIn = document.createElement('input'); bIn.type = 'number'; bIn.className = 'adm-input'; bIn.value = '1000'; bIn.placeholder = 'мин. ставка 1 000 🪙';
+    const btn = document.createElement('button'); btn.className = 'buy-btn'; btn.style.width = '100%'; btn.textContent = 'полететь (🪙 1 000)';
+    bIn.oninput = () => { if (!fly) btn.textContent = 'полететь (🪙 ' + Math.max(1000, parseInt(bIn.value) || 1000).toLocaleString() + ')'; };
+
+    let fly = false, m = 1, bet = 0, boom = 1, pts = [];
+    const ctx = cvs.getContext('2d');
+    const drawGraph = (crashed) => {
+      ctx.clearRect(0, 0, 300, 130);
+      ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.lineWidth = 1;
+      for (let y = 30; y < 130; y += 30) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(300, y); ctx.stroke(); }
+      if (!pts.length) return;
+      ctx.beginPath(); ctx.strokeStyle = crashed ? '#ef4444' : '#22d3ee'; ctx.lineWidth = 3.5;
+      pts.forEach(([px, py], i) => { if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); });
+      ctx.stroke();
+      const last = pts[pts.length - 1];
+      ctx.font = '22px sans-serif'; ctx.fillText(crashed ? '💥' : '🚀', last[0] - 10, last[1] + 6);
+    };
+
+    btn.onclick = () => {
+      if (!fly) {
+        bet = Math.max(1000, parseInt(bIn.value) || 0); bIn.value = bet;
+        if (st.coins < bet) { mEl.textContent = 'нужно мин. 1 000 🪙'; return; }
+        st.coins -= bet; ui(); save(); fly = true; m = 1; pts = [[14, 114]];
+        const r = Math.random();
+        boom = r < 0.08 ? +(1.08 + Math.random() * 0.12).toFixed(2) : r < 0.62 ? +(1.35 + Math.random() * 1.5).toFixed(2) : +(2.85 + Math.pow(Math.random(), 1.8) * 12).toFixed(2);
+        mEl.style.color = '#22d3ee'; btn.textContent = 'забрать выигрыш 💰';
+        iv = setInterval(() => {
+          m = +(m + 0.035 * m).toFixed(2); mEl.textContent = 'x' + m.toFixed(2);
+          pts.push([Math.min(275, 14 + pts.length * 4.2), Math.max(22, 114 - Math.log(m) * 42)]);
+          drawGraph(false);
+          if (m >= boom) {
+            clearInterval(iv); fly = false; drawGraph(true); mEl.style.color = '#ef4444';
+            mEl.textContent = 'сгорел на x' + boom; btn.textContent = 'ещё раз (🪙 ' + bet.toLocaleString() + ')';
+          }
+        }, 85);
+      } else {
+        clearInterval(iv); fly = false; const w = Math.floor(bet * m); st.coins += w;
+        mEl.style.color = '#34d399'; mEl.textContent = '✅ +' + w.toLocaleString() + ' 🪙';
+        btn.textContent = 'ещё раз (🪙 ' + bet.toLocaleString() + ')'; ui(); save();
+      }
+    };
+    card.append(box, bIn, btn);
+  }, () => clearInterval(iv));
+};
+
+// 3. Усложнённые многоуровневые задания + VIP-задания + честные уведомления (!)
+const hardAchs = [
+  { id: 'taps', ru: 'легенда клика: набрать {n} тапов', val: s => s.tot, tiers: [500,5000,25000,100000,500000,2500000,10000000,50000000,200000000,1000000000] },
+  { id: 'lvl', ru: 'путь к власти: достичь {n} уровня', val: s => s.lvl, tiers: [5,12,25,40,60,85,115,145,175,200] },
+  { id: 'coins_h', ru: 'миллиардер: накопить {n} 🪙', val: s => s.coins, tiers: [10000,50000,250000,1000000,5000000,25000000,100000000,500000000] },
+  { id: 'gems', ru: 'ювелир: добыть {n} 💎', val: s => s.totGems, tiers: [5,15,40,90,180,350,600,1000] },
+  { id: 'packs', ru: 'коллекционер: открыть {n} пачек', val: s => s.stats.packs, tiers: [2,8,20,45,90,160,250] },
+  { id: 'streak', ru: 'хранитель огня: серия {n} дн.', val: s => s.flameDays, tiers: [3,7,14,30,60,100] }
+];
+
+renderPermAchs = function() {
+  const box = document.getElementById('ach-list'); if (!box) return;
+  while (box.firstChild) box.removeChild(box.firstChild);
+
+  if (isPremium()) {
+    const vh = document.createElement('h4'); vh.style.cssText = 'margin:6px 0;color:#fbbf24;'; vh.textContent = '👑 задания «чипс премиум»';
+    box.appendChild(vh);
+    [
+      { id: 'vip_t', t: 'VIP-мастер: сделать 25 000 тапов', cur: st.tot, g: 25000, r: 5 },
+      { id: 'vip_l', t: 'VIP-элита: достичь 30 уровня', cur: st.lvl, g: 30, r: 10 }
+    ].forEach(v => {
+      const done = !!st.achStep[v.id], ok = !done && v.cur >= v.g;
+      const row = document.createElement('div'); row.className = 'card vip-card';
+      const l = document.createElement('div'); l.style.cssText = 'flex:1;text-align:left;font-size:12px;'; l.textContent = v.t + ' (' + Math.min(v.cur, v.g).toLocaleString() + '/' + v.g.toLocaleString() + ')';
+      const b = document.createElement('button'); b.className = 'buy-btn'; b.textContent = done ? '✅' : '💎 ' + v.r; b.disabled = !ok;
+      b.onclick = () => { st.achStep[v.id] = 1; addGems(v.r); ui(); save(); renderPermAchs(); updateBadges(); };
+      row.append(l, b); box.appendChild(row);
+    });
+  }
+
+  hardAchs.forEach(a => {
+    const step = st.achStep[a.id] || 0, max = step >= a.tiers.length, target = a.tiers[max ? a.tiers.length - 1 : step];
+    const cur = a.val(st), ok = !max && cur >= target, rew = (step + 1) * 1500;
+    const row = document.createElement('div'); row.className = 'card';
+    const l = document.createElement('div'); l.style.cssText = 'flex:1;text-align:left;font-size:12px;padding-right:8px;';
+    l.textContent = a.ru.replace('{n}', target.toLocaleString()) + ' [' + Math.min(step + 1, a.tiers.length) + '/' + a.tiers.length + '] (' + Math.min(cur, target).toLocaleString() + '/' + target.toLocaleString() + ')';
+    const b = document.createElement('button'); b.className = 'buy-btn';
+    b.textContent = max ? '✅ макс' : '🪙 ' + rew.toLocaleString();
+    b.disabled = !ok;
+    b.onclick = () => { st.achStep[a.id] = step + 1; st.coins += rew; ui(); save(); renderPermAchs(); updateBadges(); };
+    row.append(l, b); box.appendChild(row);
+  });
+};
+
+updateBadges = function() {
+  const setDot = (el, show) => {
+    if (!el) return;
+    let d = el.querySelector('.badge-dot');
+    if (show && !d) { d = document.createElement('span'); d.className = 'badge-dot'; d.textContent = '!'; el.appendChild(d); }
+    else if (!show && d) d.remove();
+  };
+  const now = Date.now();
+  const dailyReady = Array.isArray(st.daily && st.daily.items) && st.daily.items.some(q => !q.done && q.cur >= q.goal);
+  const permReady = hardAchs.some(a => { const s = st.achStep[a.id] || 0; return s < a.tiers.length && a.val(st) >= a.tiers[s]; });
+  const vipReady = isPremium() && ((!st.achStep.vip_t && st.tot >= 25000) || (!st.achStep.vip_l && st.lvl >= 30));
+
+  setDot(document.getElementById('btn-wardrobe'), Array.isArray(st.newSkins) && st.newSkins.length > 0);
+  setDot(document.getElementById('nav-streak-btn'), st.flameLastDay !== todayStr());
+  setDot(document.getElementById('nav-ach-btn'), dailyReady || permReady || vipReady);
+  setDot(document.getElementById('nav-shop-btn'), now - (st.lastFreeSpin || 0) >= 43200000 || now - (st.lastDaily || 0) >= 86400000);
+  setDot(document.getElementById('btn-open-wheel'), now - (st.lastFreeSpin || 0) >= 43200000);
+  const advOk = ADV_DAYS.some(([d, m], i) => !st.adventClaimed.includes(i) && new Date().getMonth() === m && new Date().getDate() === d);
+  setDot(document.getElementById('btn-advent'), advOk);
+};
+
+refreshAllUI();
 
 </script>
 </body>
