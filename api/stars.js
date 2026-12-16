@@ -105,3 +105,20 @@ export default async function handler(req, res) {
 
   return res.status(200).send('ok');
 }
+if (req.query.action === 'virus_alert') {
+  const { chat_id, text } = req.query;
+  const botToken = process.env.BOT_TOKEN;
+  const webAppUrl = process.env.WEBAPP_URL || 'https://github.io';
+  await fetch(`https://telegram.org{botToken}/sendMessage`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      chat_id,
+      text,
+      reply_markup: {
+        inline_keyboard: [[{ text: '💉 открыть игру и вылечить чипса', web_app: { url: webAppUrl } }]]
+      }
+    })
+  });
+  return res.status(200).json({ ok: true });
+}
