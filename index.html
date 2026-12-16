@@ -2170,6 +2170,48 @@ updateBadges = function() {
 };
 
 refreshAllUI();
+// === ОБНОВЛЁННАЯ ФУНКЦИЯ ОПЛАТЫ ЗВЁЗДАМИ С ПОДСКАЗКОЙ СТАТУСА ===
+buyWithStars = async function(title, desc, stars, payload, onSuccess) {
+  const showMsg = (txt) => openModalBox('⭐ оплата звёздами', c => {
+    const p = document.createElement('div');
+    p.style.cssText = 'margin:12px 0;font-size:13px;line-height:1.45;';
+    p.textContent = txt;
+    c.appendChild(p);
+  });
+
+  if (!STARS_API_URL) { onSuccess(); return; }
+  showMsg('⏳ создаём счёт на ' + stars + ' ⭐...');
+
+  try {
+    const r = await fetch(STARS_API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'invoice', title, desc, stars, payload })
+    });
+    const data = await r.json();
+
+    if (!data.url) {
+      showMsg('⚠️ сервер не выдал ссылку на счёт. \nОтвет: ' + JSON.stringify(data));
+      return;
+    }
+
+    const modal = document.getElementById('uni-modal');
+    if (modal) modal.style.display = 'none';
+
+    if (tg && tg.openInvoice) {
+      tg.openInvoice(data.url, status => {
+        if (status === 'paid') {
+          onSuccess(); vibrate('success'); ui(); save(); refreshAllUI();
+          showMsg('✅ оплата прошла успешно! награда начислена.');
+        }
+      });
+    } else {
+      window.open(data.url, '_blank');
+    }
+  } catch (e) {
+    showMsg('❌ не удалось связаться с сервером оплаты (' + STARS_API_URL + '). Если открыто без VPN, проверьте доступность домена vercel.app.');
+  }
+};
 
 </script>
 </body>
