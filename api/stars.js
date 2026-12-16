@@ -4,7 +4,7 @@ export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
   if (req.method === 'OPTIONS') return res.status(200).end();
 
-  const data = req.body || {};
+  const data = Object.assign({}, req.query || {}, req.body || {});
   const TG_API = 'https://' + 'api.telegram.org/bot' + process.env.BOT_TOKEN;
 
   // 1. Подтверждение оплаты от серверов Telegram (обязательно для Stars)
