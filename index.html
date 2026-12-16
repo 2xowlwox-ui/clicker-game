@@ -4078,6 +4078,360 @@ drawProChip = function(l, skinId) {
 
 renderShopSkins();
 lastL = -1; lastSk = ''; ui();
+// === ОБНОВЛЕНИЕ v11 (ЧАСТЬ 1/3): СОКРАЩЕНИЕ ЧИСЕЛ, ПРЕСТИЖ В ШАПКЕ, КОЛЬЦО СУПЕР-ТАПА И РАМКИ ===
+
+// 1. Форматирование больших чисел (K, M, B, T, Qa)
+function fmtNum(n) {
+  n = Math.floor(Number(n) || 0);
+  if (n < 10000) return n.toLocaleString();
+  const units = [[1e15, 'Qa'], [1e12, 'T'], [1e9, 'B'], [1e6, 'M'], [1e3, 'K']];
+  for (const [div, suf] of units) {
+    if (n >= div) return (n / div).toFixed(n >= div * 100 ? 0 : n >= div * 10 ? 1 : 2).replace(/\.0+$/, '') + suf;
+  }
+  return n.toLocaleString();
+}
+
+// 2. Добавляем значок престижа 👑 в верхнюю шапку рядом с монетами и кристаллами
+(function addPrestigeHeaderBadge() {
+  const row = document.querySelector('.wallet-row');
+  if (!row || document.getElementById('hdr-prestige')) return;
+  const pEl = document.createElement('div');
+  pEl.id = 'hdr-prestige';
+  pEl.style.cssText = 'font-size:17px;font-weight:900;color:#fb923c;text-shadow:0 1px 6px rgba(0,0,0,.4);cursor:pointer;';
+  pEl.innerHTML = '👑 <span id="prestige-val">0</span>';
+  pEl.onclick = () => { if (typeof openPrestigeModal === 'function') openPrestigeModal(); };
+  row.appendChild(pEl);
+})();
+
+// 3. Круговая шкала супер-тапа вокруг самой кнопки (заполняется симметрично сверху вниз)
+(function setupTopDownCircleRing() {
+  const oldLinear = document.getElementById('super-ring');
+  if (oldLinear) oldLinear.remove();
+  const oldBar = document.getElementById('super-wrap');
+  if (oldBar) oldBar.style.display = 'none';
+  if (document.getElementById('super-svg-ring')) return;
+
+  const ns = 'http://w3.org';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.id = 'super-svg-ring';
+  svg.setAttribute('viewBox', '0 0 240 240');
+  svg.style.cssText = 'position:absolute;inset:-10px;width:calc(100% + 20px);height:calc(100% + 20px);pointer-events:none;z-index:5;opacity:0;transition:opacity .15s;';
+
+  const defs = document.createElementNS(ns, 'defs');
+  const grad = document.createElementNS(ns, 'linearGradient');
+  grad.id = 'supGrad'; grad.setAttribute('x1', '0%'); grad.setAttribute('y1', '0%'); grad.setAttribute('x2', '0%'); grad.setAttribute('y2', '100%');
+  grad.innerHTML = '<stop offset="0%" stop-color="#22d3ee"/><stop offset="50%" stop-color="#ec4899"/><stop offset="100%" stop-color="#fbbf24"/>';
+  defs.appendChild(grad); svg.appendChild(defs);
+
+  // Две полуокружности (левая и правая), обе идут от верхней точки (120, 8) к нижней (120, 232)
+  const halfLen = Math.PI * 112;
+  const makeHalf = (sweep) => {
+    const p = document.createElementNS(ns, 'path');
+    p.setAttribute('d', 'M 120 8 A 112 112 0 0 ' + sweep + ' 120 232');
+    p.setAttribute('fill', 'none');
+    p.setAttribute('stroke', 'url(#supGrad)');
+    p.setAttribute('stroke-width', '7');
+    p.setAttribute('stroke-linecap', 'round');
+    p.setAttribute('stroke-dasharray', String(halfLen));
+    p.setAttribute('stroke-dashoffset', String(halfLen));
+    return p;
+  };
+  const leftArc = makeHalf(0), rightArc = makeHalf(1);
+  svg.append(leftArc, rightArc);
+  tapBtn.appendChild(svg);
+
+  tapBtn.addEventListener('pointerdown', () => {
+    if (Date.now() < (st.superCdEnd || 0) || Date.now() < (st.banUntil || 0)) return;
+    svg.style.opacity = '1';
+    clearInterval(window._ringWatch);
+    window._ringWatch = setInterval(() => {
+      const pct = Math.min(1, (Date.now() - holdStart) / 5000);
+      const off = String(halfLen * (1 - pct));
+      leftArc.setAttribute('stroke-dashoffset', off);
+      rightArc.setAttribute('stroke-dashoffset', off);
+      if (pct >= 1 || !holdTimer) { clearInterval(window._ringWatch); svg.style.opacity = '0'; }
+    }, 35);
+  });
+  const resetRing = () => {
+    clearInterval(window._ringWatch);
+    svg.style.opacity = '0';
+    leftArc.setAttribute('stroke-dashoffset', String(halfLen));
+    rightArc.setAttribute('stroke-dashoffset', String(halfLen));
+  };
+  tapBtn.addEventListener('pointerup', resetRing);
+  tapBtn.addEventListener('pointercancel', resetRing);
+})();
+
+// 4. Фикс гардероба (убираем рекурсию при нажатии "надеть" и убираем рамки из гардероба)
+openWardrobe = function() {
+  st.newSkins = []; updateBadges(); save();
+  openModalBox('🧥 гардероб чипса', card => {
+    const list = document.createElement('div');
+    list.style.cssText = 'display:flex;flex-direction:column;gap:8px;max-height:66vh;overflow-y:auto;padding-right:4px;';
+    const renderRows = () => {
+      while (list.firstChild) list.removeChild(list.firstChild);
+      skinsCatalog.forEach(sk => {
+        const owned = st.skins.includes(sk.id), eq = st.skin === sk.id, ri = getRarInfo(sk.rar);
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex;align-items:center;gap:8px;padding:8px;border-radius:16px;background:rgba(255,255,255,0.08);border:1.5px solid ' + (eq ? '#fbbf24' : 'rgba(255,255,255,0.16)') + ';opacity:' + (owned ? '1' : '0.48');
+        const pic = document.createElement('div'); pic.style.cssText = 'width:44px;height:44px;flex-shrink:0;';
+        pic.innerHTML = drawProChip(sk.id);
+        const info = document.createElement('div'); info.style.cssText = 'flex:1;text-align:left;min-width:0;';
+        const nm = document.createElement('div'); nm.style.cssText = 'font-weight:800;font-size:12px;'; nm.textContent = sk.ru;
+        const rr = document.createElement('div'); rr.style.cssText = 'font-size:11px;font-weight:800;color:' + ri.col; rr.textContent = ri.ru;
+        info.append(nm, rr);
+        const q = document.createElement('button'); q.className = 'buy-btn'; q.style.cssText = 'padding:6px 10px;font-weight:900;'; q.textContent = '!';
+        q.onclick = (e) => { e.stopPropagation(); showSkinFx(sk.id); };
+        const b = document.createElement('button'); b.className = 'buy-btn'; b.style.cssText = 'padding:6px 10px;font-size:11px;';
+        b.textContent = eq ? 'надето' : owned ? 'надеть' : 'закрыто';
+        b.disabled = !owned || eq;
+        b.onclick = (e) => {
+          e.stopPropagation();
+          if (!owned) return;
+          st.skin = sk.id; lastL = -1; lastSk = '';
+          vibrate('success'); save(); ui(); renderRows();
+        };
+        row.append(pic, info, q, b); list.appendChild(row);
+      });
+    };
+    renderRows();
+    card.appendChild(list);
+  });
+};
+
+// 5. Настройки: убираем слово "язык" из заголовка и переносим визуальный выбор рамок в "оформление и эффекты"
+(function setupFramesInSettings() {
+  const setTab = document.getElementById('tab-settings');
+  if (!setTab) return;
+  setTab.querySelectorAll('.sec-btn span:first-child').forEach(sp => {
+    if (sp.textContent.includes('язык')) sp.textContent = '🎟️ промокоды и ID';
+  });
+
+  const visSec = document.getElementById('sec-grp-visual');
+  if (!visSec || document.getElementById('settings-frame-card')) return;
+
+  const card = document.createElement('div'); card.className = 'card'; card.id = 'settings-frame-card';
+  card.style.cssText = 'flex-direction:column;align-items:stretch;gap:8px;';
+  const h = document.createElement('b'); h.textContent = '⭕ рамка вокруг кнопки чипса';
+  const grid = document.createElement('div'); grid.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:8px;';
+
+  const frames = [
+    { id: 'none', name: 'стандарт', vip: false, ring: 'border:2px solid rgba(255,255,255,0.35);' },
+    { id: 'cyber', name: 'кибер-неон', vip: false, ring: 'border:2.5px solid #22d3ee;box-shadow:0 0 14px #22d3ee,inset 0 0 8px #22d3ee;' },
+    { id: 'fire', name: 'адское пламя', vip: false, ring: 'border:2.5px solid #ef4444;box-shadow:0 0 14px #f97316,inset 0 0 8px #ef4444;' },
+    { id: 'vip_crown', name: '👑 золото (VIP)', vip: true, ring: 'border:2.5px solid #fbbf24;box-shadow:0 0 16px #fbbf24,inset 0 0 10px #fde047;' }
+  ];
+
+  const renderGrid = () => {
+    while (grid.firstChild) grid.removeChild(grid.firstChild);
+    frames.forEach(fr => {
+      const opt = document.createElement('div');
+      const active = (st.chipFrame || 'none') === fr.id;
+      opt.className = 'theme-opt' + (fr.vip ? ' vip-card' : '') + (active ? ' active' : '');
+      opt.style.cssText = 'flex-direction:column;justify-content:center;padding:10px 6px;gap:6px;';
+      const prev = document.createElement('div');
+      prev.style.cssText = 'width:38px;height:38px;border-radius:50%;background:radial-gradient(circle,#fde047,#d97706);' + fr.ring;
+      const lbl = document.createElement('span'); lbl.style.fontSize = '11px'; lbl.textContent = fr.name;
+      opt.append(prev, lbl);
+      opt.onclick = () => {
+        if (fr.vip && !isPremium()) return showVipInfo('👑 чипс премиум', 'VIP-рамка', ['доступно только с подпиской «чипс премиум»!']);
+        st.chipFrame = fr.id; applyChipFrame(); save(); renderGrid();
+      };
+      grid.appendChild(opt);
+    });
+  };
+  renderGrid();
+  card.append(h, grid); visSec.appendChild(card);
+})();
+
+// 6. Анимация открытия королевского сундука (VIP)
+openVipChestModal = function() {
+  openModalBox('👑 королевский сундук (VIP)', card => {
+    if (!isPremium()) {
+      const m = document.createElement('div'); m.style.cssText = 'margin:12px 0;color:#fde047;font-size:13px;';
+      m.textContent = 'эта мини-игра доступна только владельцам подписки «чипс премиум»!';
+      card.appendChild(m); return;
+    }
+    const cd = 21600000, left = cd - (Date.now() - (st.lastVipChest || 0));
+    if (left > 0) {
+      const w = document.createElement('div'); w.style.cssText = 'font-size:14px;font-weight:800;color:#fde047;margin:14px 0;';
+      w.textContent = 'сундук перезаряжается: ещё ' + Math.ceil(left / 3600000) + 'ч';
+      card.appendChild(w); return;
+    }
+    st.lastVipChest = Date.now(); save();
+    const s1 = document.createElement('div'); s1.style.cssText = 'padding:18px 0;';
+    const chest = document.createElement('div'); chest.style.cssText = 'font-size:76px;display:inline-block;'; chest.textContent = '🧰';
+    chest.animate([{ transform: 'rotate(-8deg) scale(1)' }, { transform: 'rotate(8deg) scale(1.15)' }, { transform: 'rotate(-10deg) scale(1.25)' }, { transform: 'scale(1.35)' }], { duration: 1100 });
+    const wt = document.createElement('div'); wt.style.cssText = 'font-size:13px;font-weight:800;color:#fbbf24;margin-top:8px;'; wt.textContent = 'открываем королевский сундук...';
+    s1.append(chest, wt); card.appendChild(s1);
+
+    setTimeout(() => {
+      s1.remove();
+      const g = 3 + Math.floor(Math.random() * 4), c = 8000 + Math.floor(Math.random() * 14000);
+      addGems(g); st.coins += c;
+      const s2 = document.createElement('div'); s2.style.cssText = 'padding:12px 0;';
+      s2.animate([{ transform: 'scale(0.3)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 380 });
+      s2.innerHTML = '<div style="font-size:56px">👑💎</div><div style="font-size:16px;font-weight:900;color:#fde047;margin:8px 0">+' + g + ' 💎 и +' + fmtNum(c) + ' 🪙!</div>';
+      card.appendChild(s2); vibrate('success'); ui(); save();
+    }, 1100);
+  });
+};
+
+// 7. Применяем сокращение чисел в главном UI
+const _v10Ui = ui;
+ui = function() {
+  _v10Ui();
+  const sk = skinsCatalog.find(s => s.id === st.skin) || skinsCatalog[0];
+  const fl = getFlameStage(st.flameDays || 1);
+  const autoTotal = ((st.auto + (sk.auto || 0)) * 2 + fl.auto) * (Date.now() < (st.boostX2End || 0) ? 2 : 1) * (Date.now() < feverEnd ? 2 : 1);
+  document.getElementById('coins').textContent = fmtNum(st.coins);
+  document.getElementById('gems').textContent = fmtNum(st.gems);
+  document.getElementById('taps').textContent = fmtNum(st.tot);
+  document.getElementById('cps').textContent = fmtNum(autoTotal);
+  const pVal = document.getElementById('prestige-val'); if (pVal) pVal.textContent = st.prestige || 0;
+  const r = reqTaps(st.lvl);
+  document.getElementById('prog').textContent = st.lvl >= 200 ? 'макс. уровень' : fmtNum(st.cur) + ' / ' + fmtNum(r);
+  ['tap', 'coin', 'auto', 'crit'].forEach(k => {
+    const b = document.getElementById('b-' + k);
+    if (!b) return;
+    const c = isPremium() ? Math.floor(st.cost[k] * 0.8) : st.cost[k];
+    b.textContent = '🪙 ' + fmtNum(c);
+  });
+};
+// === ОБНОВЛЕНИЕ v11 (ЧАСТЬ 3/3 — ФИНАЛ): УМНЫЕ УВЕДОМЛЕНИЯ ОТ БОТА И ДР СОЗДАТЕЛЯ 15 ЯНВАРЯ ===
+
+// 1. Фиксируем точное время продления огонька (для 24-часового таймера и щита серии)
+const _prevClaimStreak = claimStreakDay;
+claimStreakDay = function() {
+  const before = st.flameDays;
+  _prevClaimStreak();
+  if (st.flameDays > before || st.flameLastDay === todayStr()) {
+    st.flameLastTs = Date.now();
+    save();
+  }
+};
+if (!st.flameLastTs && st.flameLastDay) st.flameLastTs = Date.now();
+
+// 2. Активация персонального промокода на 24ч «чипс премиум» ко Дню рождения создателя (15 января)
+const _v11PromoFn = applyPromo;
+applyPromo = function() {
+  const inp = document.getElementById('promo-in');
+  const msg = document.getElementById('promo-msg');
+  const rawCode = (inp && inp.value || '').trim().toUpperCase();
+  const parts = rawCode.split('-');
+
+  if (parts.length === 4 && parts[0] === 'BDAY24') {
+    const [, targetUid, , sig] = parts;
+    if (String(targetUid) !== String(uid)) {
+      msg.style.color = '#f87171';
+      msg.textContent = '❌ этот праздничный код привязан к другому аккаунту!';
+      return;
+    }
+    if (st.promos.includes(rawCode)) {
+      msg.style.color = '#fbbf24';
+      msg.textContent = '⚠️ этот код уже активирован!';
+      return;
+    }
+    if (sig.length !== 6) {
+      msg.style.color = '#f87171';
+      msg.textContent = '❌ неверный формат кода!';
+      return;
+    }
+    st.promos.push(rawCode);
+    activatePremium(1); // 24 часа «чипс премиум»
+    inp.value = '';
+    msg.style.color = '#34d399';
+    msg.textContent = '🎂 с днём рождения создателя! «чипс премиум» на 24 часа активирован!';
+    vibrate('success'); ui(); save(); updateBadges();
+    return;
+  }
+  _v11PromoFn();
+};
+
+// 3. Планировщик умных неспамящих уведомлений в Telegram от @pathtopower_chipsbot
+function sendBotNotify(dedupKey, text, extraParams) {
+  if (!uid || uid === 'guest' || !STARS_API_URL) return;
+  st.sentNotifs = st.sentNotifs || {};
+  if (st.sentNotifs[dedupKey]) return;
+  st.sentNotifs[dedupKey] = Date.now();
+  save();
+
+  const url = STARS_API_URL + '?action=notify&chat_id=' + encodeURIComponent(uid) + '&text=' + encodeURIComponent(text) + (extraParams || '');
+  fetch(url).catch(() => {});
+}
+
+function checkSmartBotNotifications() {
+  if (!uid || uid === 'guest') return;
+  const now = Date.now();
+
+  // Текущее время строго по Москве (UTC+3)
+  const msk = new Date(now + 3 * 3600000);
+  const mskYear = msk.getUTCFullYear();
+  const mskMonth = msk.getUTCMonth(); // 0 = январь
+  const mskDay = msk.getUTCDate();
+
+  // 1) Ежегодно 15 января (с 00:00 МСК) — День рождения создателя игры + индивидуальный промокод на 24ч VIP
+  if (mskMonth === 0 && mskDay === 15) {
+    sendBotNotify(
+      'bday_' + mskYear,
+      '🎂 Сегодня 15 января — День рождения создателя игры «чипс. путь к власти»!\nВ честь праздника дарим тебе 24 часа подписки «чипс премиум» со всеми VIP-привилегиями. Спасибо, что играешь с нами! 🥔👑',
+      '&bday_year=' + mskYear
+    );
+  }
+
+  // 2) Огонёк серии скоро потухнет (осталось <= 3 часов из 24 часов с последнего продления)
+  if (st.flameLastTs && !isPremium()) {
+    const leftMs = (st.flameLastTs + 86400000) - now;
+    const cycleId = Math.floor(st.flameLastTs / 86400000);
+    if (leftMs > 0 && leftMs <= 3 * 3600000) {
+      sendBotNotify(
+        'flame_warn_' + cycleId,
+        '🔥 Твой огонёк «' + (st.flameName || 'огонёк') + '» (серия ' + st.flameDays + ' дн.) скоро потухнет!\nОсталось меньше 3 часов — поддержи его в игре, пока серия не сгорела!'
+      );
+    }
+  }
+
+  // 3) Несобранный подарок в адвент-календаре (15 дек – 1 янв)
+  const localNow = new Date();
+  const advIdx = ADV_DAYS.findIndex(([d, m], i) => !st.adventClaimed.includes(i) && localNow.getMonth() === m && localNow.getDate() === d);
+  if (advIdx !== -1) {
+    const dayLabel = ADV_DAYS[advIdx][2];
+    sendBotNotify(
+      'advent_' + localNow.getFullYear() + '_' + advIdx,
+      '🎄 Заберите подарок в адвент-календаре за ' + dayLabel + ' — завтра забрать его уже будет нельзя!'
+    );
+  }
+
+  // 4) Ежедневный бонус снова доступен (раз в 24 часа)
+  if ((st.lastDaily || 0) > 0 && now - st.lastDaily >= 86400000) {
+    sendBotNotify(
+      'daily_ready_' + todayStr(),
+      '🎁 Твой ежедневный бонус (' + fmtNum((st.dailyStreak || 1) * 500) + ' 🪙) уже ждёт тебя в магазине!'
+    );
+  }
+
+  // 5) Бесплатный VIP-сундук перезарядился (раз в 6 часов для владельцев «чипс премиум»)
+  if (isPremium() && (st.lastVipChest || 0) > 0 && now - st.lastVipChest >= 21600000) {
+    const chestCycle = Math.floor(now / 21600000);
+    sendBotNotify(
+      'vip_chest_' + chestCycle,
+      '👑 Королевский VIP-сундук перезарядился! Заходи забрать гарантированные кристаллы 💎 и монеты.'
+    );
+  }
+
+  // 6) Офлайн-склад заполнен на максимум (12 часов отсутствия)
+  if ((st.lastSeen || 0) > 0 && now - st.lastSeen >= 43200000 && (st.auto || 0) > 0) {
+    const offCycle = Math.floor(now / 43200000);
+    sendBotNotify(
+      'offline_full_' + offCycle,
+      '💤 Твой офлайн-склад заполнен на 100%! Зайди в игру, чтобы забрать накопленные тапы и монеты.'
+    );
+  }
+}
+
+setInterval(checkSmartBotNotifications, 30000);
+setTimeout(checkSmartBotNotifications, 4000);
+refreshAllUI();
 
 </script>
 </body>
