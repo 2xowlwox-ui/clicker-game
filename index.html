@@ -4078,156 +4078,138 @@ drawProChip = function(l, skinId) {
 
 renderShopSkins();
 lastL = -1; lastSk = ''; ui();
-// === ОБНОВЛЕНИЕ v11 (ЧАСТЬ 1/3): СОКРАЩЕНИЕ ЧИСЕЛ, ПРЕСТИЖ В ШАПКЕ, КОЛЬЦО СУПЕР-ТАПА И РАМКИ ===
+// === ЕДИНЫЙ ВОССТАНАВЛИВАЮЩИЙ МОДУЛЬ (ЧАСТЬ 2.1/2): ЧЕЛОВЕЧЕСКИЕ СКИНЫ И ВОЗРАСТЫ ===
+const newHumanSkins = [
+  { id: 'baby', ru: 'чипс - малыш', rar: 'common', cur: 'coins', price: 18000, drop: 15, tap: 2, coin: 0, auto: 4, crit: 1, fx: '+2 тап, +4 авто/с и +1% крит (шанс в пачке: 15%)', c1: '#fef9c3', c2: '#fde047', c3: '#eab308', stroke: '#ca8a04' },
+  { id: 'skinny', ru: 'худощавый чипс', rar: 'rare', cur: 'coins', price: 48000, drop: 10, tap: 4, coin: 0, auto: 8, crit: 3, fx: '+4 тап, +8 авто/с и +3% крит (шанс в пачке: 10%)', c1: '#fef08a', c2: '#eab308', c3: '#a16207', stroke: '#854d0e' },
+  { id: 'teen', ru: 'чипс - подросток', rar: 'rare', cur: 'coins', price: 58000, drop: 9, tap: 5, coin: 1, auto: 9, crit: 3, fx: '+5 тап, +1 монета, +9 авто/с и +3% крит (шанс: 9%)', c1: '#fef08a', c2: '#facc15', c3: '#ca8a04', stroke: '#854d0e' },
+  { id: 'adult', ru: 'чипс - взрослый', rar: 'epic', cur: 'coins', price: 130000, drop: 5, tap: 12, coin: 3, auto: 16, crit: 5, fx: '+12 тап, +3 монеты, +16 авто/с и +5% крит (шанс: 5%)', c1: '#fde047', c2: '#eab308', c3: '#a16207', stroke: '#78350f' },
+  { id: 'buff', ru: 'накаченный чипс', rar: 'epic', cur: 'coins', price: 145000, drop: 4.5, tap: 14, coin: 3, auto: 12, crit: 6, fx: '+14 тап, +3 монеты, +12 авто/с и +6% крит (шанс: 4.5%)', c1: '#fde047', c2: '#f59e0b', c3: '#b45309', stroke: '#78350f' },
+  { id: 'fat', ru: 'толстый чипс', rar: 'epic', cur: 'coins', price: 185000, drop: 3.5, tap: 10, coin: 5, auto: 22, crit: 4, fx: '+10 тап, +5 монет, +22 авто/с и +4% крит (шанс: 3.5%)', c1: '#fef9c3', c2: '#facc15', c3: '#ca8a04', stroke: '#854d0e' },
+  { id: 'elder', ru: 'чипс - старик', rar: 'legendary', cur: 'gems', price: 75, drop: 1.5, tap: 26, coin: 7, auto: 28, crit: 12, fx: '+26 тап, +7 монет, +28 авто/с и +12% крит (шанс: 1.5%)', c1: '#fef3c7', c2: '#d97706', c3: '#92400e', stroke: '#78350f' }
+];
+newHumanSkins.forEach(s => { if (!skinsCatalog.find(x => x.id === s.id)) skinsCatalog.push(s); });
 
-// 1. Форматирование больших чисел (K, M, B, T, Qa)
-function fmtNum(n) {
-  n = Math.floor(Number(n) || 0);
-  if (n < 10000) return n.toLocaleString();
-  const units = [[1e15, 'Qa'], [1e12, 'T'], [1e9, 'B'], [1e6, 'M'], [1e3, 'K']];
-  for (const [div, suf] of units) {
-    if (n >= div) return (n / div).toFixed(n >= div * 100 ? 0 : n >= div * 10 ? 1 : 2).replace(/\.0+$/, '') + suf;
-  }
-  return n.toLocaleString();
+function getHumanDefs(u) {
+  return '<defs>' +
+    '<radialGradient id="hSkin' + u + '" cx="38%" cy="25%" r="75%"><stop offset="0%" stop-color="#fef9c3"/><stop offset="45%" stop-color="#facc15"/><stop offset="82%" stop-color="#eab308"/><stop offset="100%" stop-color="#854d0e"/></radialGradient>' +
+    '<linearGradient id="hRim' + u + '" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="rgba(113,63,18,0.48)"/><stop offset="26%" stop-color="rgba(113,63,18,0)"/><stop offset="74%" stop-color="rgba(113,63,18,0)"/><stop offset="100%" stop-color="rgba(113,63,18,0.52)"/></linearGradient>' +
+    '<radialGradient id="hPec' + u + '" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#fef08a"/><stop offset="60%" stop-color="#eab308"/><stop offset="100%" stop-color="#78350f"/></radialGradient>' +
+    '</defs>';
 }
 
-// 2. Добавляем значок престижа 👑 в верхнюю шапку рядом с монетами и кристаллами
-(function addPrestigeHeaderBadge() {
-  const row = document.querySelector('.wallet-row');
-  if (!row || document.getElementById('hdr-prestige')) return;
-  const pEl = document.createElement('div');
-  pEl.id = 'hdr-prestige';
-  pEl.style.cssText = 'font-size:17px;font-weight:900;color:#fb923c;text-shadow:0 1px 6px rgba(0,0,0,.4);cursor:pointer;';
-  pEl.innerHTML = '👑 <span id="prestige-val">0</span>';
-  pEl.onclick = () => { if (typeof openPrestigeModal === 'function') openPrestigeModal(); };
-  row.appendChild(pEl);
-})();
-
-// 3. Круговая шкала супер-тапа вокруг самой кнопки (заполняется симметрично сверху вниз)
-(function setupTopDownCircleRing() {
-  const oldLinear = document.getElementById('super-ring');
-  if (oldLinear) oldLinear.remove();
-  const oldBar = document.getElementById('super-wrap');
-  if (oldBar) oldBar.style.display = 'none';
-  if (document.getElementById('super-svg-ring')) return;
-
-  const ns = 'http://w3.org';
-  const svg = document.createElementNS(ns, 'svg');
-  svg.id = 'super-svg-ring';
-  svg.setAttribute('viewBox', '0 0 240 240');
-  svg.style.cssText = 'position:absolute;inset:-10px;width:calc(100% + 20px);height:calc(100% + 20px);pointer-events:none;z-index:5;opacity:0;transition:opacity .15s;';
-
-  const defs = document.createElementNS(ns, 'defs');
-  const grad = document.createElementNS(ns, 'linearGradient');
-  grad.id = 'supGrad'; grad.setAttribute('x1', '0%'); grad.setAttribute('y1', '0%'); grad.setAttribute('x2', '0%'); grad.setAttribute('y2', '100%');
-  grad.innerHTML = '<stop offset="0%" stop-color="#22d3ee"/><stop offset="50%" stop-color="#ec4899"/><stop offset="100%" stop-color="#fbbf24"/>';
-  defs.appendChild(grad); svg.appendChild(defs);
-
-  // Две полуокружности (левая и правая), обе идут от верхней точки (120, 8) к нижней (120, 232)
-  const halfLen = Math.PI * 112;
-  const makeHalf = (sweep) => {
-    const p = document.createElementNS(ns, 'path');
-    p.setAttribute('d', 'M 120 8 A 112 112 0 0 ' + sweep + ' 120 232');
-    p.setAttribute('fill', 'none');
-    p.setAttribute('stroke', 'url(#supGrad)');
-    p.setAttribute('stroke-width', '7');
-    p.setAttribute('stroke-linecap', 'round');
-    p.setAttribute('stroke-dasharray', String(halfLen));
-    p.setAttribute('stroke-dashoffset', String(halfLen));
-    return p;
-  };
-  const leftArc = makeHalf(0), rightArc = makeHalf(1);
-  svg.append(leftArc, rightArc);
-  tapBtn.appendChild(svg);
-
-  tapBtn.addEventListener('pointerdown', () => {
-    if (Date.now() < (st.superCdEnd || 0) || Date.now() < (st.banUntil || 0)) return;
-    svg.style.opacity = '1';
-    clearInterval(window._ringWatch);
-    window._ringWatch = setInterval(() => {
-      const pct = Math.min(1, (Date.now() - holdStart) / 5000);
-      const off = String(halfLen * (1 - pct));
-      leftArc.setAttribute('stroke-dashoffset', off);
-      rightArc.setAttribute('stroke-dashoffset', off);
-      if (pct >= 1 || !holdTimer) { clearInterval(window._ringWatch); svg.style.opacity = '0'; }
-    }, 35);
-  });
-  const resetRing = () => {
-    clearInterval(window._ringWatch);
-    svg.style.opacity = '0';
-    leftArc.setAttribute('stroke-dashoffset', String(halfLen));
-    rightArc.setAttribute('stroke-dashoffset', String(halfLen));
-  };
-  tapBtn.addEventListener('pointerup', resetRing);
-  tapBtn.addEventListener('pointercancel', resetRing);
-})();
-
-// 4. Фикс гардероба (убираем рекурсию при нажатии "надеть" и убираем рамки из гардероба)
-openWardrobe = function() {
-  st.newSkins = []; updateBadges(); save();
-  openModalBox('🧥 гардероб чипса', card => {
-    const list = document.createElement('div');
-    list.style.cssText = 'display:flex;flex-direction:column;gap:8px;max-height:66vh;overflow-y:auto;padding-right:4px;';
-    const renderRows = () => {
-      while (list.firstChild) list.removeChild(list.firstChild);
-      skinsCatalog.forEach(sk => {
-        const owned = st.skins.includes(sk.id), eq = st.skin === sk.id, ri = getRarInfo(sk.rar);
-        const row = document.createElement('div');
-        row.style.cssText = 'display:flex;align-items:center;gap:8px;padding:8px;border-radius:16px;background:rgba(255,255,255,0.08);border:1.5px solid ' + (eq ? '#fbbf24' : 'rgba(255,255,255,0.16)') + ';opacity:' + (owned ? '1' : '0.48');
-        const pic = document.createElement('div'); pic.style.cssText = 'width:44px;height:44px;flex-shrink:0;';
-        pic.innerHTML = drawProChip(sk.id);
-        const info = document.createElement('div'); info.style.cssText = 'flex:1;text-align:left;min-width:0;';
-        const nm = document.createElement('div'); nm.style.cssText = 'font-weight:800;font-size:12px;'; nm.textContent = sk.ru;
-        const rr = document.createElement('div'); rr.style.cssText = 'font-size:11px;font-weight:800;color:' + ri.col; rr.textContent = ri.ru;
-        info.append(nm, rr);
-        const q = document.createElement('button'); q.className = 'buy-btn'; q.style.cssText = 'padding:6px 10px;font-weight:900;'; q.textContent = '!';
-        q.onclick = (e) => { e.stopPropagation(); showSkinFx(sk.id); };
-        const b = document.createElement('button'); b.className = 'buy-btn'; b.style.cssText = 'padding:6px 10px;font-size:11px;';
-        b.textContent = eq ? 'надето' : owned ? 'надеть' : 'закрыто';
-        b.disabled = !owned || eq;
-        b.onclick = (e) => {
-          e.stopPropagation();
-          if (!owned) return;
-          st.skin = sk.id; lastL = -1; lastSk = '';
-          vibrate('success'); save(); ui(); renderRows();
-        };
-        row.append(pic, info, q, b); list.appendChild(row);
-      });
+function drawHumanPartA(sid, u) {
+  if (sid === 'baby') {
+    return {
+      headY: 74,
+      body: '<path d="M74,114 C56,118 52,134 62,142 M126,114 C144,118 148,134 138,142" fill="none" stroke="url(#hSkin' + u + ')" stroke-width="11" stroke-linecap="round"/><path d="M84,154 C80,168 82,178 82,184 L72,184 M116,154 C120,168 118,178 118,184 L128,184" fill="none" stroke="url(#hSkin' + u + ')" stroke-width="12" stroke-linecap="round"/><ellipse cx="100" cy="134" rx="28" ry="26" fill="url(#hSkin' + u + ')" stroke="#a16207" stroke-width="2"/><circle cx="88" cy="122" r="2.2" fill="#92400e"/><circle cx="112" cy="122" r="2.2" fill="#92400e"/><circle cx="100" cy="138" r="2" fill="#78350f"/><path d="M73,140 Q100,148 127,140 L123,158 Q100,166 77,158 Z" fill="#fff" stroke="#cbd5e1" stroke-width="1.8"/><circle cx="100" cy="74" r="27" fill="url(#hSkin' + u + ')" stroke="#a16207" stroke-width="2.2"/><path d="M96,47 Q100,36 106,45 Q102,42 100,48" fill="none" stroke="#ca8a04" stroke-width="2.5" stroke-linecap="round"/>',
+      face: '<circle cx="89" cy="72" r="6.5" fill="#fff"/><circle cx="90" cy="72" r="3.6" fill="#111"/><circle cx="88.5" cy="70.5" r="1.3" fill="#fff"/><circle cx="111" cy="72" r="6.5" fill="#fff"/><circle cx="110" cy="72" r="3.6" fill="#111"/><circle cx="108.5" cy="70.5" r="1.3" fill="#fff"/><ellipse cx="81" cy="80" rx="4.5" ry="2.5" fill="#f43f5e" opacity="0.35"/><ellipse cx="119" cy="80" rx="4.5" ry="2.5" fill="#f43f5e" opacity="0.35"/><circle cx="100" cy="85" r="5" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/><circle cx="100" cy="85" r="2.5" fill="none" stroke="#e0f2fe" stroke-width="1.5"/>'
     };
-    renderRows();
-    card.appendChild(list);
-  });
+  }
+  if (sid === 'skinny') {
+    return {
+      headY: 62,
+      body: '<path d="M84,96 L64,122 L56,152 M116,96 L136,122 L144,152" fill="none" stroke="url(#hSkin' + u + ')" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M91,150 L89,172 L87,192 L78,192 M109,150 L111,172 L113,192 L122,192" fill="none" stroke="url(#hSkin' + u + ')" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M94,82 L106,82 L108,96 L92,96 Z" fill="#ca8a04"/><path d="M81,95 Q100,91 119,95 L114,152 Q100,156 86,152 Z" fill="url(#hSkin' + u + ')" stroke="#854d0e" stroke-width="2"/><path d="M81,95 Q100,91 119,95 L114,152 Q100,156 86,152 Z" fill="url(#hRim' + u + ')"/><path d="M84,99 Q94,104 100,101 Q106,104 116,99" fill="none" stroke="#78350f" stroke-width="1.8" stroke-linecap="round"/><path d="M85,116 Q94,119 98,117 M102,117 Q106,119 115,116 M86,123 Q94,126 98,124 M102,124 Q106,126 114,123 M87,130 Q94,133 98,131 M102,131 Q106,133 113,130" fill="none" stroke="#854d0e" stroke-width="1.5" stroke-linecap="round"/><circle cx="88" cy="110" r="2.2" fill="#78350f"/><circle cx="112" cy="110" r="2.2" fill="#78350f"/><ellipse cx="100" cy="142" rx="1.8" ry="2.8" fill="#78350f"/><path d="M77,54 C77,39 123,39 123,54 C124,63 126,68 120,74 C115,79 110,87 100,87 C90,87 85,79 80,74 C74,68 76,63 77,54 Z" fill="url(#hSkin' + u + ')" stroke="#854d0e" stroke-width="2"/><path d="M81,70 Q87,75 85,81 M119,70 Q113,75 115,81" fill="none" stroke="#854d0e" stroke-width="1.6" stroke-linecap="round"/>',
+      face: '<circle cx="88" cy="61" r="5" fill="#fff"/><circle cx="89" cy="61" r="2.6" fill="#111"/><circle cx="112" cy="61" r="5" fill="#fff"/><circle cx="111" cy="61" r="2.6" fill="#111"/><path d="M89,76 Q100,80 111,76" stroke="#111" stroke-width="2.5" fill="none" stroke-linecap="round"/>'
+    };
+  }
+  if (sid === 'buff') {
+    return {
+      headY: 62,
+      body: '<path d="M64,95 C42,95 32,115 44,132 C37,145 48,158 63,154 M136,95 C158,95 168,115 156,132 C163,145 152,158 137,154" fill="url(#hPec' + u + ')" stroke="#78350f" stroke-width="2.2"/><ellipse cx="64" cy="102" rx="14" ry="12" fill="url(#hPec' + u + ')" stroke="#78350f" stroke-width="2"/><ellipse cx="136" cy="102" rx="14" ry="12" fill="url(#hPec' + u + ')" stroke="#78350f" stroke-width="2"/><path d="M82,150 C71,164 73,178 79,191 L66,191 M118,150 C129,164 127,178 121,191 L134,191" fill="url(#hPec' + u + ')" stroke="#78350f" stroke-width="2.5" stroke-linecap="round"/><path d="M80,82 L120,82 L130,96 L70,96 Z" fill="#ca8a04"/><path d="M66,94 L134,94 L120,154 L80,154 Z" fill="url(#hSkin' + u + ')" stroke="#78350f" stroke-width="2.2"/><path d="M66,94 L134,94 L120,154 L80,154 Z" fill="url(#hRim' + u + ')"/><path d="M72,99 Q86,97 99,102 L99,122 Q85,125 72,118 Z M128,99 Q114,97 101,102 L101,122 Q115,125 128,118 Z" fill="url(#hPec' + u + ')" stroke="#78350f" stroke-width="1.8"/><circle cx="79" cy="115" r="2.6" fill="#78350f"/><circle cx="121" cy="115" r="2.6" fill="#78350f"/><rect x="88" y="125" width="11" height="7" rx="3" fill="url(#hPec' + u + ')" stroke="#854d0e" stroke-width="1.3"/><rect x="101" y="125" width="11" height="7" rx="3" fill="url(#hPec' + u + ')" stroke="#854d0e" stroke-width="1.3"/><rect x="89" y="133" width="10" height="7" rx="3" fill="url(#hPec' + u + ')" stroke="#854d0e" stroke-width="1.3"/><rect x="101" y="133" width="10" height="7" rx="3" fill="url(#hPec' + u + ')" stroke="#854d0e" stroke-width="1.3"/><rect x="90" y="141" width="9" height="7" rx="3" fill="url(#hPec' + u + ')" stroke="#854d0e" stroke-width="1.3"/><rect x="101" y="141" width="9" height="7" rx="3" fill="url(#hPec' + u + ')" stroke="#854d0e" stroke-width="1.3"/><circle cx="100" cy="145" r="2.2" fill="#78350f"/><path d="M76,50 C76,37 124,37 124,50 L126,73 L114,86 L86,86 L74,73 Z" fill="url(#hSkin' + u + ')" stroke="#78350f" stroke-width="2"/>',
+      face: '<path d="M81,55 L94,58 M119,55 L106,58" stroke="#78350f" stroke-width="2.5" stroke-linecap="round"/><circle cx="88" cy="61" r="4.8" fill="#fff"/><circle cx="89" cy="61" r="2.5" fill="#111"/><circle cx="112" cy="61" r="4.8" fill="#fff"/><circle cx="111" cy="61" r="2.5" fill="#111"/><path d="M89,76 Q100,81 111,76" stroke="#111" stroke-width="2.8" fill="none" stroke-linecap="round"/>'
+    };
+  }
+  return {
+    headY: 62,
+    body: '<path d="M56,100 C36,110 34,135 48,148 C56,154 64,146 64,134 M144,100 C164,110 166,135 152,148 C144,154 136,146 136,134" fill="url(#hSkin' + u + ')" stroke="#854d0e" stroke-width="2.4"/><path d="M76,156 C70,170 72,182 76,191 L62,191 M124,156 C130,170 128,182 124,191 L138,191" fill="url(#hSkin' + u + ')" stroke="#854d0e" stroke-width="3" stroke-linecap="round"/><path d="M62,94 C42,110 42,155 74,166 C90,172 110,172 126,166 C158,155 158,110 138,94 Z" fill="url(#hSkin' + u + ')" stroke="#854d0e" stroke-width="2.4"/><path d="M62,94 C42,110 42,155 74,166 C90,172 110,172 126,166 C158,155 158,110 138,94 Z" fill="url(#hRim' + u + ')"/><path d="M68,112 Q82,126 97,116 M132,112 Q118,126 103,116" fill="none" stroke="#78350f" stroke-width="2.2" stroke-linecap="round"/><circle cx="79" cy="116" r="2.8" fill="#78350f"/><circle cx="121" cy="116" r="2.8" fill="#78350f"/><path d="M65,145 Q100,168 135,145" fill="none" stroke="#78350f" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="100" cy="146" rx="3.4" ry="2.2" fill="#78350f"/><ellipse cx="100" cy="87" rx="22" ry="8" fill="#eab308" stroke="#854d0e" stroke-width="1.8"/><path d="M72,56 C72,39 128,39 128,56 C134,70 130,86 100,86 C70,86 66,70 72,56 Z" fill="url(#hSkin' + u + ')" stroke="#854d0e" stroke-width="2.2"/>',
+    face: '<circle cx="88" cy="61" r="5" fill="#fff"/><circle cx="89" cy="61" r="2.6" fill="#111"/><circle cx="112" cy="61" r="5" fill="#fff"/><circle cx="111" cy="61" r="2.6" fill="#111"/><path d="M88,75 Q100,84 112,75" stroke="#111" stroke-width="2.8" fill="none" stroke-linecap="round"/>'
+  };
+}
+// === ЕДИНЫЙ ВОССТАНАВЛИВАЮЩИЙ МОДУЛЬ (ЧАСТЬ 2.2/2 — ФИНАЛ) ===
+function drawHumanPartB(sid, u) {
+  if (sid === 'teen') {
+    return {
+      headY: 62,
+      body: '<path d="M80,96 L60,122 L54,150 M120,96 L140,122 L146,150" fill="none" stroke="url(#hSkin' + u + ')" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M90,150 L88,172 L86,191 L76,191 M110,150 L112,172 L114,191 L124,191" fill="none" stroke="url(#hSkin' + u + ')" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><rect x="94" y="82" width="12" height="14" fill="#ca8a04"/><polygon points="100,87 104,90 100,93" fill="#854d0e"/><path d="M78,95 Q100,92 122,95 L116,152 Q100,155 84,152 Z" fill="url(#hSkin' + u + ')" stroke="#854d0e" stroke-width="2"/><circle cx="87" cy="112" r="2.2" fill="#78350f"/><circle cx="113" cy="112" r="2.2" fill="#78350f"/><circle cx="100" cy="142" r="2" fill="#78350f"/><path d="M75,54 C75,39 125,39 125,54 C126,68 120,86 100,86 C80,86 74,68 75,54 Z" fill="url(#hSkin' + u + ')" stroke="#854d0e" stroke-width="2"/><path d="M75,52 Q86,40 102,46 Q116,38 125,52 Q114,46 100,49 Q86,46 75,52 Z" fill="#92400e"/>',
+      face: '<circle cx="88" cy="61" r="5.2" fill="#fff"/><circle cx="89" cy="61" r="2.7" fill="#111"/><circle cx="112" cy="61" r="5.2" fill="#fff"/><circle cx="111" cy="61" r="2.7" fill="#111"/><circle cx="80" cy="69" r="1.4" fill="#ef4444"/><circle cx="83" cy="73" r="1.2" fill="#ef4444"/><circle cx="119" cy="70" r="1.5" fill="#ef4444"/><circle cx="116" cy="74" r="1.1" fill="#ef4444"/><path d="M91,73 Q96,71 99,73 M101,73 Q104,71 109,73" stroke="#78350f" stroke-width="1.3" fill="none" stroke-linecap="round"/><path d="M89,77 Q100,83 111,77" stroke="#111" stroke-width="2.5" fill="none" stroke-linecap="round"/>'
+    };
+  }
+  if (sid === 'adult') {
+    return {
+      headY: 62,
+      body: '<path d="M74,96 L56,122 L52,152 M126,96 L144,122 L148,152" fill="none" stroke="url(#hSkin' + u + ')" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M87,152 L85,174 L84,191 L73,191 M113,152 L115,174 L116,191 L127,191" fill="none" stroke="url(#hSkin' + u + ')" stroke-width="11.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="92" y="82" width="16" height="14" fill="#ca8a04"/><path d="M72,94 L128,94 L120,154 L80,154 Z" fill="url(#hSkin' + u + ')" stroke="#854d0e" stroke-width="2.2"/><path d="M72,94 L128,94 L120,154 L80,154 Z" fill="url(#hRim' + u + ')"/><path d="M77,112 Q88,117 99,113 M101,113 Q112,117 123,112" fill="none" stroke="#854d0e" stroke-width="1.8"/><circle cx="84" cy="110" r="2.4" fill="#78350f"/><circle cx="116" cy="110" r="2.4" fill="#78350f"/><circle cx="100" cy="145" r="2.2" fill="#78350f"/><path d="M74,52 C74,38 126,38 126,52 L126,74 C126,82 114,87 100,87 C86,87 74,82 74,74 Z" fill="url(#hSkin' + u + ')" stroke="#854d0e" stroke-width="2.2"/>',
+      face: '<path d="M86,47 Q100,45 114,47" stroke="#a16207" stroke-width="1.2" fill="none"/><circle cx="88" cy="61" r="5" fill="#fff"/><circle cx="89" cy="61" r="2.6" fill="#111"/><circle cx="112" cy="61" r="5" fill="#fff"/><circle cx="111" cy="61" r="2.6" fill="#111"/><path d="M75,69 C76,82 88,86 100,86 C112,86 124,82 125,69" fill="none" stroke="#78350f" stroke-width="3.5" stroke-dasharray="1.5 2" opacity="0.65"/><path d="M88,76 Q100,81 112,76" stroke="#111" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
+    };
+  }
+  return {
+    headY: 62,
+    body: '<path d="M78,98 L62,126 L58,154 M122,98 L138,126 L142,154" fill="none" stroke="url(#hSkin' + u + ')" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M88,152 L86,174 L85,191 L75,191 M112,152 L114,174 L115,191 L125,191" fill="none" stroke="url(#hSkin' + u + ')" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M76,96 Q100,93 124,96 L118,154 Q100,158 82,154 Z" fill="url(#hSkin' + u + ')" stroke="#854d0e" stroke-width="2"/><path d="M80,115 Q90,122 98,118 M120,115 Q110,122 102,118" fill="none" stroke="#854d0e" stroke-width="1.8"/><circle cx="85" cy="116" r="2.2" fill="#78350f"/><circle cx="115" cy="116" r="2.2" fill="#78350f"/><circle cx="86" cy="130" r="2.5" fill="#92400e" opacity="0.4"/><circle cx="112" cy="136" r="3" fill="#92400e" opacity="0.35"/><ellipse cx="100" cy="144" rx="2.4" ry="2" fill="#78350f"/><path d="M74,54 C74,39 126,39 126,54 C126,70 118,86 100,86 C82,86 74,70 74,54 Z" fill="url(#hSkin' + u + ')" stroke="#854d0e" stroke-width="2.2"/><path d="M70,56 Q72,44 80,45 M130,56 Q128,44 120,45" fill="none" stroke="#e2e8f0" stroke-width="4.5" stroke-linecap="round"/>',
+    face: '<path d="M84,46 Q100,44 116,46 M86,50 Q100,48 114,50" stroke="#92400e" stroke-width="1.3" fill="none"/><circle cx="118" cy="54" r="2" fill="#92400e" opacity="0.45"/><path d="M81,55 L94,57 M119,55 L106,57" stroke="#e2e8f0" stroke-width="2.8" stroke-linecap="round"/><circle cx="88" cy="61" r="4.6" fill="#fff"/><circle cx="89" cy="61" r="2.4" fill="#111"/><circle cx="112" cy="61" r="4.6" fill="#fff"/><circle cx="111" cy="61" r="2.4" fill="#111"/><path d="M77,70 Q80,98 100,104 Q120,98 123,70 Q112,76 100,74 Q88,76 77,70 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>'
+  };
+}
+
+const _baseChipDraw = drawProChip;
+drawProChip = function(l, skinId) {
+  const isPreview = (typeof l === 'string' || l === 0);
+  const lvl = typeof l === 'string' ? 0 : l;
+  const sid = typeof l === 'string' ? l : (skinId || st.skin || 'classic');
+  if (!['skinny', 'buff', 'fat', 'baby', 'teen', 'adult', 'elder'].includes(sid)) return _baseChipDraw(l, skinId);
+
+  const u = ++svgUid, hue = (lvl * 17) % 360;
+  const part = ['baby', 'skinny', 'buff', 'fat'].includes(sid) ? drawHumanPartA(sid, u) : drawHumanPartB(sid, u);
+  if (isPreview) return '<svg viewBox="0 0 200 200">' + getHumanDefs(u) + part.body + part.face + '</svg>';
+
+  const dy = part.headY - 62;
+  let aura = lvl >= 10 ? '<circle cx="100" cy="100" r="90" fill="none" stroke="hsl(' + hue + ',90%,65%)" stroke-width="3" stroke-dasharray="14 6"/>' : '';
+  const wings = lvl >= 30 ? '<path d="M56,96 Q10,48 18,112 Q36,106 54,114 Z" fill="#fef08a" opacity="0.82"/><path d="M144,96 Q190,48 182,112 Q164,106 146,114 Z" fill="#fef08a" opacity="0.82"/>' : '';
+  const glasses = lvl >= 10 && lvl < 22
+    ? '<rect x="72" y="' + (54 + dy) + '" width="24" height="15" rx="3" fill="rgba(255,255,255,0.25)" stroke="#1e293b" stroke-width="2.2"/><rect x="104" y="' + (54 + dy) + '" width="24" height="15" rx="3" fill="rgba(255,255,255,0.25)" stroke="#1e293b" stroke-width="2.2"/><line x1="96" y1="' + (61 + dy) + '" x2="104" y2="' + (61 + dy) + '" stroke="#1e293b" stroke-width="2.2"/>'
+    : (lvl >= 22 ? '<polygon points="70,' + (54 + dy) + ' 97,' + (54 + dy) + ' 94,' + (69 + dy) + ' 73,' + (69 + dy) + '" fill="#09090b" stroke="#fbbf24" stroke-width="2"/><polygon points="103,' + (54 + dy) + ' 130,' + (54 + dy) + ' 127,' + (69 + dy) + ' 106,' + (69 + dy) + '" fill="#09090b" stroke="#fbbf24" stroke-width="2"/><line x1="97" y1="' + (59 + dy) + '" x2="103" y2="' + (59 + dy) + '" stroke="#fbbf24" stroke-width="2.2"/>' : '');
+
+  let acc = '';
+  if (lvl >= 12 && lvl < 28 && sid !== 'baby') acc += '<polygon points="100,94 94,100 100,126 106,100" fill="#ef4444"/>';
+  if (lvl >= 16 && lvl < 35) acc += '<rect x="152" y="136" width="22" height="16" rx="3" fill="#78350f" stroke="#451a03" stroke-width="2"/>';
+  if (lvl >= 28) acc += '<path d="M78,94 Q100,114 122,94" stroke="#fbbf24" stroke-width="4" fill="none" stroke-dasharray="4 2"/><circle cx="100" cy="106" r="5" fill="#fbbf24"/>';
+  if (lvl >= 40) acc += '<line x1="166" y1="74" x2="166" y2="174" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/><circle cx="166" cy="70" r="8" fill="#22d3ee" stroke="#fef08a" stroke-width="2"/>';
+  if (lvl >= 60) acc += '<path d="M22,126 L40,126 L37,144 L25,144 Z" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/>';
+
+  let hat = '';
+  if (lvl <= 3) hat = '<polygon points="78,' + (44 + dy) + ' 85,' + (16 + dy) + ' 115,' + (16 + dy) + ' 122,' + (44 + dy) + '" fill="#71717a" stroke="#3f3f46" stroke-width="2"/>';
+  else if (lvl < 12) hat = '<path d="M70,' + (46 + dy) + ' Q100,' + (24 + dy) + ' 130,' + (46 + dy) + ' Z" fill="#2563eb"/><path d="M96,' + (44 + dy) + ' L142,' + (48 + dy) + ' L132,' + (41 + dy) + ' Z" fill="#1d4ed8"/>';
+  else if (lvl < 25) hat = '<rect x="76" y="' + (14 + dy) + '" width="48" height="25" rx="3" fill="#18181b"/><rect x="76" y="' + (33 + dy) + '" width="48" height="5" fill="#fbbf24"/><rect x="62" y="' + (38 + dy) + '" width="76" height="6" rx="3" fill="#18181b"/>';
+  else {
+    hat = '<polygon points="70,' + (44 + dy) + ' 82,' + (16 + dy) + ' 100,' + (34 + dy) + ' 118,' + (16 + dy) + ' 130,' + (44 + dy) + '" fill="#fbbf24" stroke="#fff" stroke-width="2"/>';
+    if (lvl >= 50) hat += '<ellipse cx="100" cy="' + (10 + dy) + '" rx="32" ry="6" fill="none" stroke="#fef08a" stroke-width="3"/>';
+  }
+
+  return '<svg viewBox="0 0 200 200">' + getHumanDefs(u) + aura + wings + part.body + part.face + glasses + acc + hat + '</svg>';
 };
 
-// 5. Настройки: убираем слово "язык" из заголовка и переносим визуальный выбор рамок в "оформление и эффекты"
-(function setupFramesInSettings() {
+// Перенос визуального выбора рамок в «Настройки → Оформление и эффекты» + убираем слово «язык»
+(function fixSettingsFramesAndTitle() {
   const setTab = document.getElementById('tab-settings');
   if (!setTab) return;
   setTab.querySelectorAll('.sec-btn span:first-child').forEach(sp => {
     if (sp.textContent.includes('язык')) sp.textContent = '🎟️ промокоды и ID';
   });
-
   const visSec = document.getElementById('sec-grp-visual');
   if (!visSec || document.getElementById('settings-frame-card')) return;
-
   const card = document.createElement('div'); card.className = 'card'; card.id = 'settings-frame-card';
   card.style.cssText = 'flex-direction:column;align-items:stretch;gap:8px;';
   const h = document.createElement('b'); h.textContent = '⭕ рамка вокруг кнопки чипса';
   const grid = document.createElement('div'); grid.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:8px;';
-
   const frames = [
     { id: 'none', name: 'стандарт', vip: false, ring: 'border:2px solid rgba(255,255,255,0.35);' },
     { id: 'cyber', name: 'кибер-неон', vip: false, ring: 'border:2.5px solid #22d3ee;box-shadow:0 0 14px #22d3ee,inset 0 0 8px #22d3ee;' },
     { id: 'fire', name: 'адское пламя', vip: false, ring: 'border:2.5px solid #ef4444;box-shadow:0 0 14px #f97316,inset 0 0 8px #ef4444;' },
     { id: 'vip_crown', name: '👑 золото (VIP)', vip: true, ring: 'border:2.5px solid #fbbf24;box-shadow:0 0 16px #fbbf24,inset 0 0 10px #fde047;' }
   ];
-
-  const renderGrid = () => {
+  const drawF = () => {
     while (grid.firstChild) grid.removeChild(grid.firstChild);
     frames.forEach(fr => {
       const opt = document.createElement('div');
-      const active = (st.chipFrame || 'none') === fr.id;
-      opt.className = 'theme-opt' + (fr.vip ? ' vip-card' : '') + (active ? ' active' : '');
+      opt.className = 'theme-opt' + (fr.vip ? ' vip-card' : '') + ((st.chipFrame || 'none') === fr.id ? ' active' : '');
       opt.style.cssText = 'flex-direction:column;justify-content:center;padding:10px 6px;gap:6px;';
       const prev = document.createElement('div');
       prev.style.cssText = 'width:38px;height:38px;border-radius:50%;background:radial-gradient(circle,#fde047,#d97706);' + fr.ring;
@@ -4235,203 +4217,59 @@ openWardrobe = function() {
       opt.append(prev, lbl);
       opt.onclick = () => {
         if (fr.vip && !isPremium()) return showVipInfo('👑 чипс премиум', 'VIP-рамка', ['доступно только с подпиской «чипс премиум»!']);
-        st.chipFrame = fr.id; applyChipFrame(); save(); renderGrid();
+        st.chipFrame = fr.id; applyChipFrame(); save(); drawF();
       };
       grid.appendChild(opt);
     });
   };
-  renderGrid();
-  card.append(h, grid); visSec.appendChild(card);
+  drawF(); card.append(h, grid); visSec.appendChild(card);
 })();
 
-// 6. Анимация открытия королевского сундука (VIP)
-openVipChestModal = function() {
-  openModalBox('👑 королевский сундук (VIP)', card => {
-    if (!isPremium()) {
-      const m = document.createElement('div'); m.style.cssText = 'margin:12px 0;color:#fde047;font-size:13px;';
-      m.textContent = 'эта мини-игра доступна только владельцам подписки «чипс премиум»!';
-      card.appendChild(m); return;
-    }
-    const cd = 21600000, left = cd - (Date.now() - (st.lastVipChest || 0));
-    if (left > 0) {
-      const w = document.createElement('div'); w.style.cssText = 'font-size:14px;font-weight:800;color:#fde047;margin:14px 0;';
-      w.textContent = 'сундук перезаряжается: ещё ' + Math.ceil(left / 3600000) + 'ч';
-      card.appendChild(w); return;
-    }
-    st.lastVipChest = Date.now(); save();
-    const s1 = document.createElement('div'); s1.style.cssText = 'padding:18px 0;';
-    const chest = document.createElement('div'); chest.style.cssText = 'font-size:76px;display:inline-block;'; chest.textContent = '🧰';
-    chest.animate([{ transform: 'rotate(-8deg) scale(1)' }, { transform: 'rotate(8deg) scale(1.15)' }, { transform: 'rotate(-10deg) scale(1.25)' }, { transform: 'scale(1.35)' }], { duration: 1100 });
-    const wt = document.createElement('div'); wt.style.cssText = 'font-size:13px;font-weight:800;color:#fbbf24;margin-top:8px;'; wt.textContent = 'открываем королевский сундук...';
-    s1.append(chest, wt); card.appendChild(s1);
-
-    setTimeout(() => {
-      s1.remove();
-      const g = 3 + Math.floor(Math.random() * 4), c = 8000 + Math.floor(Math.random() * 14000);
-      addGems(g); st.coins += c;
-      const s2 = document.createElement('div'); s2.style.cssText = 'padding:12px 0;';
-      s2.animate([{ transform: 'scale(0.3)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 380 });
-      s2.innerHTML = '<div style="font-size:56px">👑💎</div><div style="font-size:16px;font-weight:900;color:#fde047;margin:8px 0">+' + g + ' 💎 и +' + fmtNum(c) + ' 🪙!</div>';
-      card.appendChild(s2); vibrate('success'); ui(); save();
-    }, 1100);
-  });
-};
-
-// 7. Применяем сокращение чисел в главном UI
-const _v10Ui = ui;
-ui = function() {
-  _v10Ui();
-  const sk = skinsCatalog.find(s => s.id === st.skin) || skinsCatalog[0];
-  const fl = getFlameStage(st.flameDays || 1);
-  const autoTotal = ((st.auto + (sk.auto || 0)) * 2 + fl.auto) * (Date.now() < (st.boostX2End || 0) ? 2 : 1) * (Date.now() < feverEnd ? 2 : 1);
-  document.getElementById('coins').textContent = fmtNum(st.coins);
-  document.getElementById('gems').textContent = fmtNum(st.gems);
-  document.getElementById('taps').textContent = fmtNum(st.tot);
-  document.getElementById('cps').textContent = fmtNum(autoTotal);
-  const pVal = document.getElementById('prestige-val'); if (pVal) pVal.textContent = st.prestige || 0;
-  const r = reqTaps(st.lvl);
-  document.getElementById('prog').textContent = st.lvl >= 200 ? 'макс. уровень' : fmtNum(st.cur) + ' / ' + fmtNum(r);
-  ['tap', 'coin', 'auto', 'crit'].forEach(k => {
-    const b = document.getElementById('b-' + k);
-    if (!b) return;
-    const c = isPremium() ? Math.floor(st.cost[k] * 0.8) : st.cost[k];
-    b.textContent = '🪙 ' + fmtNum(c);
-  });
-};
-// === ОБНОВЛЕНИЕ v11 (ЧАСТЬ 3/3 — ФИНАЛ): УМНЫЕ УВЕДОМЛЕНИЯ ОТ БОТА И ДР СОЗДАТЕЛЯ 15 ЯНВАРЯ ===
-
-// 1. Фиксируем точное время продления огонька (для 24-часового таймера и щита серии)
-const _prevClaimStreak = claimStreakDay;
-claimStreakDay = function() {
-  const before = st.flameDays;
-  _prevClaimStreak();
-  if (st.flameDays > before || st.flameLastDay === todayStr()) {
-    st.flameLastTs = Date.now();
-    save();
-  }
-};
-if (!st.flameLastTs && st.flameLastDay) st.flameLastTs = Date.now();
-
-// 2. Активация персонального промокода на 24ч «чипс премиум» ко Дню рождения создателя (15 января)
-const _v11PromoFn = applyPromo;
+// Активация кода ДР создателя 15 января + умные неспамящие уведомления от бота
+const _finalPromoFn = applyPromo;
 applyPromo = function() {
-  const inp = document.getElementById('promo-in');
-  const msg = document.getElementById('promo-msg');
-  const rawCode = (inp && inp.value || '').trim().toUpperCase();
-  const parts = rawCode.split('-');
-
+  const inp = document.getElementById('promo-in'), msg = document.getElementById('promo-msg');
+  const rawCode = (inp && inp.value || '').trim().toUpperCase(), parts = rawCode.split('-');
   if (parts.length === 4 && parts[0] === 'BDAY24') {
-    const [, targetUid, , sig] = parts;
-    if (String(targetUid) !== String(uid)) {
-      msg.style.color = '#f87171';
-      msg.textContent = '❌ этот праздничный код привязан к другому аккаунту!';
-      return;
-    }
-    if (st.promos.includes(rawCode)) {
-      msg.style.color = '#fbbf24';
-      msg.textContent = '⚠️ этот код уже активирован!';
-      return;
-    }
-    if (sig.length !== 6) {
-      msg.style.color = '#f87171';
-      msg.textContent = '❌ неверный формат кода!';
-      return;
-    }
-    st.promos.push(rawCode);
-    activatePremium(1); // 24 часа «чипс премиум»
-    inp.value = '';
-    msg.style.color = '#34d399';
-    msg.textContent = '🎂 с днём рождения создателя! «чипс премиум» на 24 часа активирован!';
-    vibrate('success'); ui(); save(); updateBadges();
-    return;
+    if (String(parts[1]) !== String(uid)) { msg.style.color = '#f87171'; msg.textContent = '❌ код привязан к другому аккаунту!'; return; }
+    if (st.promos.includes(rawCode)) { msg.style.color = '#fbbf24'; msg.textContent = '⚠️ код уже активирован!'; return; }
+    if (parts[3].length !== 6) { msg.style.color = '#f87171'; msg.textContent = '❌ неверный формат кода!'; return; }
+    st.promos.push(rawCode); activatePremium(1); inp.value = '';
+    msg.style.color = '#34d399'; msg.textContent = '🎂 с днём рождения создателя! «чипс премиум» на 24 часа активирован!';
+    vibrate('success'); ui(); save(); updateBadges(); return;
   }
-  _v11PromoFn();
+  _finalPromoFn();
 };
 
-// 3. Планировщик умных неспамящих уведомлений в Telegram от @pathtopower_chipsbot
-function sendBotNotify(dedupKey, text, extraParams) {
+function sendBotNotify(dedupKey, text, extra) {
   if (!uid || uid === 'guest' || !STARS_API_URL) return;
   st.sentNotifs = st.sentNotifs || {};
   if (st.sentNotifs[dedupKey]) return;
-  st.sentNotifs[dedupKey] = Date.now();
-  save();
-
-  const url = STARS_API_URL + '?action=notify&chat_id=' + encodeURIComponent(uid) + '&text=' + encodeURIComponent(text) + (extraParams || '');
-  fetch(url).catch(() => {});
+  st.sentNotifs[dedupKey] = Date.now(); save();
+  fetch(STARS_API_URL + '?action=notify&chat_id=' + encodeURIComponent(uid) + '&text=' + encodeURIComponent(text) + (extra || '')).catch(() => {});
 }
 
 function checkSmartBotNotifications() {
   if (!uid || uid === 'guest') return;
-  const now = Date.now();
-
-  // Текущее время строго по Москве (UTC+3)
-  const msk = new Date(now + 3 * 3600000);
-  const mskYear = msk.getUTCFullYear();
-  const mskMonth = msk.getUTCMonth(); // 0 = январь
-  const mskDay = msk.getUTCDate();
-
-  // 1) Ежегодно 15 января (с 00:00 МСК) — День рождения создателя игры + индивидуальный промокод на 24ч VIP
-  if (mskMonth === 0 && mskDay === 15) {
-    sendBotNotify(
-      'bday_' + mskYear,
-      '🎂 Сегодня 15 января — День рождения создателя игры «чипс. путь к власти»!\nВ честь праздника дарим тебе 24 часа подписки «чипс премиум» со всеми VIP-привилегиями. Спасибо, что играешь с нами! 🥔👑',
-      '&bday_year=' + mskYear
-    );
+  const now = Date.now(), msk = new Date(now + 3 * 3600000);
+  if (msk.getUTCMonth() === 0 && msk.getUTCDate() === 15) {
+    sendBotNotify('bday_' + msk.getUTCFullYear(), '🎂 сегодня 15 января — день рождения создателя игры «чипс. путь к власти»!\nдарим тебе 24 часа подписки «чипс премиум». спасибо, что играешь с нами! 🥔👑', '&bday_year=' + msk.getUTCFullYear());
   }
-
-  // 2) Огонёк серии скоро потухнет (осталось <= 3 часов из 24 часов с последнего продления)
   if (st.flameLastTs && !isPremium()) {
-    const leftMs = (st.flameLastTs + 86400000) - now;
-    const cycleId = Math.floor(st.flameLastTs / 86400000);
-    if (leftMs > 0 && leftMs <= 3 * 3600000) {
-      sendBotNotify(
-        'flame_warn_' + cycleId,
-        '🔥 Твой огонёк «' + (st.flameName || 'огонёк') + '» (серия ' + st.flameDays + ' дн.) скоро потухнет!\nОсталось меньше 3 часов — поддержи его в игре, пока серия не сгорела!'
-      );
-    }
+    const left = (st.flameLastTs + 86400000) - now;
+    if (left > 0 && left <= 3 * 3600000) sendBotNotify('flame_' + Math.floor(st.flameLastTs / 86400000), '🔥 твой огонёк скоро потухнет! поддержи его в игре, пока серия не сгорела!');
   }
-
-  // 3) Несобранный подарок в адвент-календаре (15 дек – 1 янв)
-  const localNow = new Date();
-  const advIdx = ADV_DAYS.findIndex(([d, m], i) => !st.adventClaimed.includes(i) && localNow.getMonth() === m && localNow.getDate() === d);
-  if (advIdx !== -1) {
-    const dayLabel = ADV_DAYS[advIdx][2];
-    sendBotNotify(
-      'advent_' + localNow.getFullYear() + '_' + advIdx,
-      '🎄 Заберите подарок в адвент-календаре за ' + dayLabel + ' — завтра забрать его уже будет нельзя!'
-    );
-  }
-
-  // 4) Ежедневный бонус снова доступен (раз в 24 часа)
-  if ((st.lastDaily || 0) > 0 && now - st.lastDaily >= 86400000) {
-    sendBotNotify(
-      'daily_ready_' + todayStr(),
-      '🎁 Твой ежедневный бонус (' + fmtNum((st.dailyStreak || 1) * 500) + ' 🪙) уже ждёт тебя в магазине!'
-    );
-  }
-
-  // 5) Бесплатный VIP-сундук перезарядился (раз в 6 часов для владельцев «чипс премиум»)
-  if (isPremium() && (st.lastVipChest || 0) > 0 && now - st.lastVipChest >= 21600000) {
-    const chestCycle = Math.floor(now / 21600000);
-    sendBotNotify(
-      'vip_chest_' + chestCycle,
-      '👑 Королевский VIP-сундук перезарядился! Заходи забрать гарантированные кристаллы 💎 и монеты.'
-    );
-  }
-
-  // 6) Офлайн-склад заполнен на максимум (12 часов отсутствия)
-  if ((st.lastSeen || 0) > 0 && now - st.lastSeen >= 43200000 && (st.auto || 0) > 0) {
-    const offCycle = Math.floor(now / 43200000);
-    sendBotNotify(
-      'offline_full_' + offCycle,
-      '💤 Твой офлайн-склад заполнен на 100%! Зайди в игру, чтобы забрать накопленные тапы и монеты.'
-    );
-  }
+  const ln = new Date();
+  const advIdx = ADV_DAYS.findIndex(([d, m], i) => !st.adventClaimed.includes(i) && ln.getMonth() === m && ln.getDate() === d);
+  if (advIdx !== -1) sendBotNotify('adv_' + ln.getFullYear() + '_' + advIdx, '🎄 заберите подарок в адвент-календаре за ' + ADV_DAYS[advIdx][2] + ' — завтра забрать его уже будет нельзя!');
 }
-
 setInterval(checkSmartBotNotifications, 30000);
 setTimeout(checkSmartBotNotifications, 4000);
+
+lastL = -1; lastSk = '';
+renderShopSkins();
 refreshAllUI();
+
 
 </script>
 </body>
