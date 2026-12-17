@@ -6325,6 +6325,138 @@ syncProfileEverywhere();
   btn.addEventListener('pointerup', hideOrbit);
   btn.addEventListener('pointercancel', hideOrbit);
 })();
+// === ФИКС v16: ЗАЩИТА ОТ ОТКАТА ИЗ ОБЛАКА TELEGRAM И ОДИНОЧНОЕ ОКНО АДВЕНТА ===
+
+// 1. Чиним адвент-календарь (обновляет текущее окно вместо открытия дублей поверх)
+openAdvent = function() {
+  const mainM = document.getElementById('uni-modal');
+  const subM = document.getElementById('sub-modal');
+  if (subM) subM.style.display = 'none';
+  if (mainM) mainM.style.display = 'none';
+
+  openModalBox('🎄 адвент-календарь', card => {
+    const grid = document.createElement('div');
+    grid.style.cssText = 'display:grid;grid-template-columns:repeat(3,1fr);gap:8px;';
+    const now = new Date();
+    ADV_DAYS.forEach(([d, m, dt, c, g], i) => {
+      const done = st.adventClaimed.includes(i);
+      const ok = !done && now.getMonth() === m && now.getDate() === d;
+      const b = document.createElement('button');
+      b.className = 'buy-btn keep-case';
+      b.style.cssText = 'height:82px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;font-size:11px;opacity:' + (done ? '0.55' : ok ? '1' : '0.82');
+      const s1 = document.createElement('span'); s1.textContent = done ? '✅' : ok ? '🎁' : '🔒';
+      const s2 = document.createElement('span'); s2.textContent = dt;
+      const s3 = document.createElement('span'); s3.style.color = '#fde047';
+      s3.textContent = c ? fmtNum(c) + ' 🪙' : g ? g + ' 💎' : 'новый год - 2027';
+      b.append(s1, s2, s3);
+      b.disabled = !ok;
+      b.onclick = () => {
+        if (st.adventClaimed.includes(i)) return;
+        st.adventClaimed.push(i);
+        st.coins += c;
+        if (g) addGems(g);
+        if (i === 17 && !st.skins.includes('ny2027')) {
+          st.skins.push('ny2027');
+          st.newSkins.push('ny2027');
+        }
+        vibrate('success');
+        ui(); renderShopSkins(); updateBadges(); save();
+        openAdvent();
+      };
+      grid.appendChild(b);
+    });
+    card.appendChild(grid);
+  });
+};
+
+// 2. Железобетонный слот сохранений v16 + блокировка старых ответов из CloudStorage
+(function lockMasterSaveV16() {
+  const M_KEY = 'chips_master_v16_' + uid;
+  const AV_KEY = 'chips_av_v16_' + uid;
+
+  // Блокируем старые ключи v6 и v7 в Telegram CloudStorage, чтобы их поздний ответ не затирал st
+  if (tg && tg.CloudStorage) {
+    const origGetItem = tg.CloudStorage.getItem.bind(tg.CloudStorage);
+    tg.CloudStorage.getItem = function(key, cb) {
+      if (key === 'save_v6' || key === 'save_v7') {
+        if (cb) cb(null, '');
+        return;
+      }
+      return origGetItem(key, cb);
+    };
+    try {
+      tg.CloudStorage.removeItem('save_v6');
+      tg.CloudStorage.removeItem('save_v7');
+    } catch (e) {}
+  }
+
+  try {
+    localStorage.removeItem('chips_v6_' + uid);
+    localStorage.removeItem('chipsClicker_Save_' + uid);
+  } catch (e) {}
+
+  // Загружаем данные из нового мастер-слота v16 (если есть), иначе берём из v14
+  const loadMaster = () => {
+    try {
+      const raw16 = localStorage.getItem(M_KEY);
+      const raw14 = localStorage.getItem('chips_clean_v14_' + uid);
+      const src = raw16 || raw14;
+      if (src) {
+        const parsed = JSON.parse(src);
+        st = Object.assign(st, parsed);
+      }
+      const av = localStorage.getItem(AV_KEY) || localStorage.getItem('chips_av_v14_' + uid);
+      if (av) st.customAvatarDataUrl = av;
+    } catch (e) {}
+  };
+  loadMaster();
+
+  // Переопределяем save() на новый слот v16 (локально + в облако Telegram)
+  save = function() {
+    if (isLoading) return;
+    st.lastSeen = Date.now();
+    try {
+      if (st.customAvatarDataUrl) localStorage.setItem(AV_KEY, st.customAvatarDataUrl);
+      else localStorage.removeItem(AV_KEY);
+
+      const cleanCopy = Object.assign({}, st);
+      delete cleanCopy.customAvatarDataUrl;
+      const json = JSON.stringify(cleanCopy);
+      localStorage.setItem(M_KEY, json);
+
+      if (tg && tg.CloudStorage && json.length < 4000) {
+        tg.CloudStorage.setItem('save_v16', json);
+      }
+    } catch (e) {}
+  };
+
+  // Проверяем свежее сохранение из CloudStorage v16
+  if (tg && tg.CloudStorage) {
+    tg.CloudStorage.getItem('save_v16', (err, val) => {
+      if (!err && val) {
+        try {
+          const cloudData = JSON.parse(val);
+          if ((cloudData.lastSeen || 0) > (st.lastSeen || 0)) {
+            const keepAv = st.customAvatarDataUrl;
+            st = Object.assign(st, cloudData);
+            if (keepAv) st.customAvatarDataUrl = keepAv;
+            save();
+            if (typeof syncProfileEverywhere === 'function') syncProfileEverywhere();
+            if (typeof refreshAllUI === 'function') refreshAllUI();
+          }
+        } catch (e) {}
+      }
+    });
+  }
+
+  // Принудительно сохраняем текущее состояние и обновляем экран
+  const wasLoading = isLoading;
+  isLoading = false;
+  save();
+  isLoading = wasLoading;
+  if (typeof syncProfileEverywhere === 'function') syncProfileEverywhere();
+  if (typeof refreshAllUI === 'function') refreshAllUI();
+})();
 
   
 
